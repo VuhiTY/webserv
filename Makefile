@@ -1,4 +1,4 @@
-MS = main.cpp 
+MS = $(shell find ./ -name \*.cpp)
 
 SRCS = $(MS)
 
@@ -31,7 +31,7 @@ fclean:	clean
 
 leak: all
 	@echo "\033[1;35mEntering the super dangerous zone 😎\n​\033[0m"
-	@valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --track-origins=yes --log-file="leaks.log" ./webserv 
+	@valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --track-origins=yes --log-file="leaks.log" ./$(NAME) 
 	@echo "\033[1;31m\nWowie what a dangerous​🥵​\033[0m"
 
 re: fclean all
