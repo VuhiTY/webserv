@@ -6,7 +6,7 @@
 /*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 21:18:50 by nroussel         ###   ########.fr       */
+/*   Updated: 2026/02/05 21:51:22 by nroussel         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@ int	webserv::init()
 {
 	int err = 0;
 	s = socket(AF_INET, SOCK_STREAM, 0);
+	//s = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);//linux only
 	if (s < 0)
 		perror("socket() failed in init");
 	int on = 1;
@@ -42,7 +43,7 @@ int	webserv::init()
 	err = listen(s, SOMAXCONN);
 	if (err < 0)
 		perror("listen() failed in init");
-	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);
+	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);//for mac
 	pollfd add;
 	add.fd = s;
 	add.events = POLLIN;
@@ -91,7 +92,7 @@ int webserv::run()
 							cout << "Invalid connection" << endl;
 						break ;
 					}
-					fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
+					//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
 					pollfd add;
 					add.fd = ns;
 					add.events = POLLIN;
