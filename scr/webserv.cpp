@@ -49,89 +49,105 @@ webserv::~webserv()
 		freeaddrinfo(res);
 }
 
+int	webserv::onConnect()//adds new socket to master[]
+{
+	int ns = 1;
+	while (ns >= 0)//handles every connection in one go
+	{
+		ns = accept(s, NULL, NULL);
+		if (ns < 0)
+		{
+			if (errno != EWOULDBLOCK)
+				cout << "Invalid connection" << endl;
+			break ;
+		}
+		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
+		pollfd add;
+		add.fd = ns;
+		add.events = POLLIN;
+		add.revents = 0;
+		m.push_back(add);
+		cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
+	}
+	return (0);
+}
+int	webserv::onDisconnect(int i)//remove socket from master[]
+{
+	cout << "Disconnect" << endl;
+	close(m[i].fd);
+	vector<pollfd> n;
+	for (int k = 0; k < (int)m.size(); k++)
+	{
+		if (i != k)
+			n.push_back(m[k]);
+	}
+	i--;
+	m = n;
+	return (0);
+}
+
+int	webserv::onRecieve(int i)//read message => Disconnect or other
+{
+	char buffer[4096];
+	int len = recv(m[i].fd, buffer, 4096, 0);
+	if (len < 0)
+	{ return (cerr << "recv() error" << endl, 1); }
+	else if (len == 0)
+	{ onDisconnect(i); }
+	else
+	{
+		buffer[len] = '\0';
+		len++;
+		onSend(i);
+	}
+	return (0);
+}
+int	webserv::onSend(int i)//send message to client
+{
+	std::ostringstream tmp;
+	tmp << "<h1>mamamiiiiia<h1>";
+	string content = tmp.str();
+
+    std::ostringstream oss;
+    oss << "HTTP/1.1 200 OK\r\n";
+    oss << "Cache-Control: no-cache, private\r\n";
+    oss << "Content-Type: text/html\r\n";//needs to be modified for content
+    oss << "Content-Length: " << content.size() << "\r\n";
+    oss << "\r\n";
+    oss << content;
+    string msg = oss.str();//temporary easy html => needs to read from real html
+
+	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
+	if (bs < (int)msg.size())
+		cout << "Issue with send" << endl;
+	return (0);
+}
+
 int webserv::run()
 {
 	errno = 0;
-	int err = 0;
-	bool running = true;
-	while (running)//POLL IS IN TESTING AND IS EWWWWWWWW but it works.
+	int cw = 0;//clients waiting
+	while (1)//beautiful server
 	{
-		err = poll(m.data(), m.size(), (3 * 60 * 1000));//time is 3min but default should be in config
-		if (err < 0)
-		{
-			cout << "Poll failed in run" << endl;
-			running = false;
-			break ;
-		}
-		if (err == 0)
-			break ;//could kill running too btw
+		cw = poll(m.data(), m.size(), (1 * 60 * 1000));//time is 1min but default should be in config
+		if (cw < 0)
+		{ return (cerr << "Poll failed" << endl, 1); }
+		if (cw == 0)
+		{ return (cout << "server timeout (programmed)" << endl, 0); }
 		for (int i = 0; i < (int)m.size(); i++)//check connection belongs to who
 		{
 			if (m[i].revents == 0)//not me
-				continue ;
+			{ continue ; }
 			if (m[i].revents == POLLERR)
 			//if (m[i].revents != POLLIN)//HUHH
-			{
-				cout << "revents failed in run" << endl;
-				running = false;
-				break ;
-			}
+			{ return (cerr << "revents failed in run" << endl, 1); }
 			if (m[i].fd == s)//new connection
-			{
-				int ns = 1;
-				while (ns >= 0)//handles every connection in one go
-				{
-					ns = accept(s, NULL, NULL);
-					if (ns < 0)
-					{
-						if (errno != EWOULDBLOCK)
-							cout << "Invalid connection" << endl;
-						break ;
-					}
-					//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
-					pollfd add;
-					add.fd = ns;
-					add.events = POLLIN;
-					add.revents = 0;
-					m.push_back(add);
-					cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
-				}
-			}
+			{ onConnect(); }
 			else//recieve msg
-			{
-				char buffer[4096];
-				int len = recv(m[i].fd, buffer, 4096, 0);
-				if (len < 0)
-				{
-					cout << "error" << endl;
-					return (1);//temporary
-				}
-				else if (len == 0)
-				{
-					cout << "Disconnect" << endl;
-					close(m[i].fd);
-					vector<pollfd> n;
-					for (int k = 0; k < (int)m.size(); k++)
-					{
-						if (i != k)
-							n.push_back(m[k]);
-					}
-					i--;
-					m = n;
-				}
-				else
-				{
-					buffer[len] = '\0';
-					len++;
-					std::cout << buffer << std::endl;
-					int bs = send(m[i].fd, "HTTP/1.1 200 OK\r\n", len, 0);
-					if (bs < len)
-						cout << "Issue with send" << endl;
-				}
-			}
+			{ onRecieve(i); }
 		}
 	}
-	return (running);
+	return (0);
 }
 
 int	main(int ac, char **av)// D:< *stab stab*

@@ -10,6 +10,7 @@
 #include <netdb.h>
 #include <fcntl.h>
 #include <cstring>
+#include <sstream>
 #include <signal.h>
 #include <dirent.h>
 #include <unistd.h>
@@ -44,14 +45,13 @@ class webserv
 
 		webserv(const string, string);
 		~webserv();
-		//virtual method init()
+
 		int		init();
-		//virtual method run()
 		int		run();
-		//virtual method send()
-		//virtual method receive()
-		//virtual method connect()
-		//virtual method disconnect()
+		int		onConnect();
+		int		onDisconnect(int);//int is client index
+		int		onRecieve(int);
+		int		onSend(int);
 };
 
 //#endif
