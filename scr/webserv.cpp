@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 16:35:08 by nroussel         ###   ########.fr       */
+/*   Updated: 2026/02/05 17:39:42 by saqupo           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,6 +67,11 @@ int webserv::run()
 		if (err == 0)
 			break ;//could kill running too btw
 		int fds = m.size();
+		int client = accept(s, res->ai_addr, &res->ai_addrlen);
+		char buffer[4096];
+		cout << "accept() = " << client << endl;
+		recv(client, buffer, 4096, 0);
+		std::cout << buffer << std::endl;
 		for (int i = 0; i < fds; i++)
 		{
 			if (m[i].revents == 0)
