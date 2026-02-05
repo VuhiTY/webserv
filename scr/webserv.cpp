@@ -6,7 +6,7 @@
 /*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 20:03:48 by nroussel         ###   ########.fr       */
+/*   Updated: 2026/02/05 21:18:50 by nroussel         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,7 @@ int	webserv::init()
 	err = listen(s, SOMAXCONN);
 	if (err < 0)
 		perror("listen() failed in init");
+	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);
 	pollfd add;
 	add.fd = s;
 	add.events = POLLIN;
@@ -52,6 +53,7 @@ int	webserv::init()
 
 int webserv::run()
 {
+	errno = 0;
 	int err = 0;
 	bool running = true;
 
@@ -66,8 +68,8 @@ int webserv::run()
 		}
 		if (err == 0)
 			break ;//could kill running too btw
-		int fds = m.size();
-		for (int i = 0; i < fds; i++)
+		//int fds = m.size();
+		for (int i = 0; i < (int)m.size(); i++)
 		{
 			if (m[i].revents == 0)
 				continue ;
@@ -79,24 +81,25 @@ int webserv::run()
 			}
 			if (m[i].fd == s)//new connection
 			{
-				cout << m[i].fd << " = " << s << endl;
 				int ns = 1;
-				//while (ns >= 0)
-				//{
-					ns = accept(s, res->ai_addr, &res->ai_addrlen);
+				while (ns >= 0)//handles every connection in one go
+				{
+					ns = accept(s, NULL, NULL);
 					if (ns < 0)
 					{
-						cout << "Invalid connection" << endl;
+						if (errno != EWOULDBLOCK)
+							cout << "Invalid connection" << endl;
 						break ;
 					}
+					fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
 					pollfd add;
 					add.fd = ns;
 					add.events = POLLIN;
 					add.revents = 0;
 					m.push_back(add);
-					fds++;
+					//fds++;
 					cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
-				//}
+				}
 			}
 			else
 			{
@@ -110,7 +113,15 @@ int webserv::run()
 				else if (len == 0)
 				{
 					cout << "Disconnect" << endl;
-					return (0);//tmp
+					close(m[i].fd);
+					vector<pollfd> n;
+					for (int k = 0; k < (int)m.size(); k++)
+					{
+						if (i != k)
+							n.push_back(m[k]);
+					}
+					i--;
+					m = n;
 				}
 				else
 				{
