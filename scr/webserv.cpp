@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 20:03:48 by nroussel         ###   ########.fr       */
+/*   Updated: 2026/02/05 22:39:14 by saqupo           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,20 @@ int	webserv::init()
 	add.revents = 0;
 	m.push_back(add);//push_back the full pollfd struct
 	return (0);
+}
+
+string	webserv::pg_tst()
+{
+	std::ostringstream oss;
+	oss << "HTTP/1.1 200 OK\r\n";
+	oss << "Cache-Control: no-cache, private\r\n";
+	oss << "Content-Type: text/html\r\n";
+	oss << "Content-Length: 20\r\n";
+	oss << "\r\n";
+	oss << "<h1>mamamiiiiia<h1>";
+	string mama = oss.str();
+	return (mama);
+	// 
 }
 
 int webserv::run()
@@ -102,6 +116,7 @@ int webserv::run()
 			{
 				char buffer[4096];
 				int len = recv(m[i].fd, buffer, 4096, 0);
+				buffer[len] = '\0';
 				if (len < 0)
 				{
 					cout << "error" << endl;
@@ -110,13 +125,15 @@ int webserv::run()
 				else if (len == 0)
 				{
 					cout << "Disconnect" << endl;
-					return (0);//tmp
+					return (freeaddrinfo(res), close(s), close(m[i].fd),  0);//tmp
 				}
 				else
 				{
-					std::cout << buffer << std::endl;
-					int bs = send(m[i].fd, "HTTP/1.1 200 OK\r\n", len, 0);
-					if (bs < len)
+					cout << buffer << endl;
+					string msg = pg_tst();
+					int bs = send(m[i].fd, msg.c_str(), msg.size() + 1, 0);
+					cout << bs << " " << msg.size() << endl;
+					if (bs < (int)msg.size())
 						cout << "Issue with send" << endl;
 				}
 			}

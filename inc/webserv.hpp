@@ -6,7 +6,7 @@
 /*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 16:24:17 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 19:03:17 by saqupo           ###   ########.fr       */
+/*   Updated: 2026/02/05 21:36:24 by saqupo           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <iostream>
+#include <sstream>
 #include <sys/wait.h>
 #include <sys/stat.h>
 #include <arpa/inet.h>
@@ -38,6 +39,7 @@ using std::cout;
 using std::endl;
 using std::string;
 using std::vector;
+using std::ostringstream;
 
 class webserv
 {
@@ -60,6 +62,7 @@ class webserv
 		int		init();
 		//virtual method run()
 		int		run();
+		string	pg_tst();
 		//virtual method send()
 		//virtual method receive()
 		//virtual method connect()
