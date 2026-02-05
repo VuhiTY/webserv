@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 16:24:17 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 16:38:27 by nroussel         ###   ########.fr       */
+/*   Updated: 2026/02/05 19:03:17 by saqupo           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 #ifndef __WEBSERV_HPP__
 #define __WEBSERV_HPP__
 
+#include <vector>
+#include <cerrno>
 #include <poll.h>
 #include <stdio.h>
 #include <netdb.h>
@@ -30,7 +32,6 @@
 #include <sys/epoll.h>
 #include <sys/socket.h>
 #include <sys/select.h>
-#include <vector>
 // #include <sys/event.h> // ?????
 
 using std::cout;

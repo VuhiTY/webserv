@@ -6,7 +6,7 @@
 /*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 17:39:42 by saqupo           ###   ########.fr       */
+/*   Updated: 2026/02/05 19:08:18 by saqupo           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,11 +67,6 @@ int webserv::run()
 		if (err == 0)
 			break ;//could kill running too btw
 		int fds = m.size();
-		int client = accept(s, res->ai_addr, &res->ai_addrlen);
-		char buffer[4096];
-		cout << "accept() = " << client << endl;
-		recv(client, buffer, 4096, 0);
-		std::cout << buffer << std::endl;
 		for (int i = 0; i < fds; i++)
 		{
 			if (m[i].revents == 0)
@@ -84,11 +79,23 @@ int webserv::run()
 			}
 			if (m[i].fd == s)
 			{
+				pollfd add;
+				add.fd = accept(s, res->ai_addr, &res->ai_addrlen);
+				add.events = POLLIN;
+				add.revents = 0;
+				m.push_back(add);
 				cout << "LISTENING" << endl;
 			}
 			else
 			{
-				cout << "idk bro tbh" << endl;
+				// cout << "accept() = " << client << endl;
+				char buffer[4096];
+				int l = recv(m[i].fd, buffer, 4096, 0);
+				std::cout << buffer << std::endl;
+				if (m[i].revents != POLLIN)
+					cout << "idk bro tbh" << endl;
+				int dada = send(m[i].fd, "HTTP/1.1 200 OK\r\n", l + 1, 0);
+				cout << "lalalalalala = " << dada << " = " << errno << endl;
 			}
 		}
 	}
