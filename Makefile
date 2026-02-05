@@ -22,6 +22,7 @@ $(NAME): $(OBJECT)
 
 clean:
 	@$(RM) $(OBJECT)
+	@$(RM) leaks.log
 	@echo "\033[1;38;5;117mStarting to clean...​\033[0m"
 	@echo "\033[1;38;5;219mAlmost there...?​\033[0m"
 
@@ -29,7 +30,7 @@ fclean:	clean
 	@$(RM) $(NAME)
 	@echo "\033[1;35m🧹Poof all gone !!!!💨​\033[0m"
 
-leak: all
+leak: re
 	@echo "\033[1;35mEntering the super dangerous zone 😎\n​\033[0m"
 	@valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --track-origins=yes --log-file="leaks.log" ./$(NAME) 
 	@echo "\033[1;31m\nWowie what a dangerous​🥵​\033[0m"

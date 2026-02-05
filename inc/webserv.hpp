@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
+/*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 16:24:17 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/04 18:04:42 by saqupo           ###   ########.fr       */
+/*   Updated: 2026/02/05 15:55:30 by nroussel         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,30 +30,41 @@
 #include <sys/epoll.h>
 #include <sys/socket.h>
 #include <sys/select.h>
+#include <vector>
+//#include <set>
 // #include <sys/event.h> // ?????
 
 using std::cout;
 using std::endl;
 using std::string;
+using std::vector;
+//using std::set;
 
-class webserv {
+class webserv
+{
+	private:
 
-private:
+		// const char*	m_ipAddress;
+		const string	ipa;
+		// int			m_port;
+		string			p;
+		// int			m_socket;
+		int				s;
+		// fd_set		m_master;
+		vector<pollfd>	m;//needs to be an array but but :(
+		addrinfo		hints, *res;//for the free really
 
-	// const char*	m_ipAddress;
-	// int			m_port;
-	// int			m_socket;
-	// fd_set		m_master;
+	public:
 
-public:
-
-	//virtual method run()
-	//virtual method init()
-	//virtual method send()
-	//virtual method receive()
-	//virtual method connect()
-	//virtual method disconnect()
-	
+		webserv(const string, string);
+		//virtual method init()
+		int		init();
+		//virtual method run()
+		int		run();
+		//virtual method send()
+		//virtual method receive()
+		//virtual method connect()
+		//virtual method disconnect()
 };
 
 #endif
