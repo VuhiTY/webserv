@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
+/*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 19:08:18 by saqupo           ###   ########.fr       */
+/*   Updated: 2026/02/05 20:03:48 by nroussel         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,25 +77,48 @@ int webserv::run()
 				running = false;
 				break ;
 			}
-			if (m[i].fd == s)
+			if (m[i].fd == s)//new connection
 			{
-				pollfd add;
-				add.fd = accept(s, res->ai_addr, &res->ai_addrlen);
-				add.events = POLLIN;
-				add.revents = 0;
-				m.push_back(add);
-				cout << "LISTENING" << endl;
+				cout << m[i].fd << " = " << s << endl;
+				int ns = 1;
+				//while (ns >= 0)
+				//{
+					ns = accept(s, res->ai_addr, &res->ai_addrlen);
+					if (ns < 0)
+					{
+						cout << "Invalid connection" << endl;
+						break ;
+					}
+					pollfd add;
+					add.fd = ns;
+					add.events = POLLIN;
+					add.revents = 0;
+					m.push_back(add);
+					fds++;
+					cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
+				//}
 			}
 			else
 			{
-				// cout << "accept() = " << client << endl;
 				char buffer[4096];
-				int l = recv(m[i].fd, buffer, 4096, 0);
-				std::cout << buffer << std::endl;
-				if (m[i].revents != POLLIN)
-					cout << "idk bro tbh" << endl;
-				int dada = send(m[i].fd, "HTTP/1.1 200 OK\r\n", l + 1, 0);
-				cout << "lalalalalala = " << dada << " = " << errno << endl;
+				int len = recv(m[i].fd, buffer, 4096, 0);
+				if (len < 0)
+				{
+					cout << "error" << endl;
+					return (1);//temporary
+				}
+				else if (len == 0)
+				{
+					cout << "Disconnect" << endl;
+					return (0);//tmp
+				}
+				else
+				{
+					std::cout << buffer << std::endl;
+					int bs = send(m[i].fd, "HTTP/1.1 200 OK\r\n", len, 0);
+					if (bs < len)
+						cout << "Issue with send" << endl;
+				}
 			}
 		}
 	}
