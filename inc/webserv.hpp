@@ -6,7 +6,7 @@
 /*   By: nroussel <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 16:24:17 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 15:55:30 by nroussel         ###   ########.fr       */
+/*   Updated: 2026/02/05 16:38:27 by nroussel         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,14 +31,12 @@
 #include <sys/socket.h>
 #include <sys/select.h>
 #include <vector>
-//#include <set>
 // #include <sys/event.h> // ?????
 
 using std::cout;
 using std::endl;
 using std::string;
 using std::vector;
-//using std::set;
 
 class webserv
 {
