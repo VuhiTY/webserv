@@ -6,7 +6,7 @@
 /*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 22:39:14 by saqupo           ###   ########.fr       */
+/*   Updated: 2026/02/05 23:23:10 by saqupo           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,6 @@ string	webserv::pg_tst()
 	oss << "<h1>mamamiiiiia<h1>";
 	string mama = oss.str();
 	return (mama);
-	// 
 }
 
 int webserv::run()
@@ -129,7 +128,6 @@ int webserv::run()
 				}
 				else
 				{
-					cout << buffer << endl;
 					string msg = pg_tst();
 					int bs = send(m[i].fd, msg.c_str(), msg.size() + 1, 0);
 					cout << bs << " " << msg.size() << endl;
