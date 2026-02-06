@@ -1,18 +1,7 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   webserv.hpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/04 16:24:17 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 23:26:05 by saqupo           ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
 
 #pragma once
-#ifndef __WEBSERV_HPP__
-#define __WEBSERV_HPP__
+/*#ifndef __WEBSERV_HPP__
+#define __WEBSERV_HPP__*/
 
 #include <vector>
 #include <cerrno>
@@ -36,6 +25,7 @@
 // #include <sys/event.h> // ?????
 
 using std::cout;
+using std::cerr;
 using std::endl;
 using std::string;
 using std::vector;
@@ -45,28 +35,24 @@ class webserv
 {
 	private:
 
-		// const char*	m_ipAddress;
 		const string	ipa;
-		// int			m_port;
 		string			p;
-		// int			m_socket;
 		int				s;
-		// fd_set		m_master;
 		vector<pollfd>	m;//needs to be an array but but :(
-		addrinfo		hints, *res;//for the free really
+		addrinfo		hints;
+		addrinfo		*res;//for the free really
 
 	public:
 
 		webserv(const string, string);
-		//virtual method init()
+		~webserv();
+
 		int		init();
-		//virtual method run()
 		int		run();
-		string	pg_tst();
-		//virtual method send()
-		//virtual method receive()
-		//virtual method connect()
-		//virtual method disconnect()
+		int		onConnect();
+		int		onDisconnect(int);//int is client index
+		int		onRecieve(int);
+		int		onSend(int);
 };
 
-#endif
+//#endif

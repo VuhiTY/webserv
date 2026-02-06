@@ -1,30 +1,18 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   webserv.cpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: saqupo <saqupo@student.42.fr>              +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/04 17:19:04 by saqupo            #+#    #+#             */
-/*   Updated: 2026/02/05 23:23:10 by saqupo           ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
 
 #include "../inc/webserv.hpp"
 
 //"0.0.0.0", 54000 => default values to put in config
-webserv::webserv(const string ipAddress, string port) : ipa(ipAddress), p(port) {}
+webserv::webserv(const string ipAddress, string port) : ipa(ipAddress), p(port), res(NULL) {}
 int	webserv::init()
 {
-	int err = 0;
 	s = socket(AF_INET, SOCK_STREAM, 0);
+	//s = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);//linux only
 	if (s < 0)
-		perror("socket() failed in init");
+		return (cerr << "socket() failed in init" << endl, 1);
 	int on = 1;
-	err = setsockopt(s, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+	int err = setsockopt(s, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
 	if (err < 0)
-		perror("reusable sockets failed in init");
-	//err = ioctl(s, FIONBIO, (char *)&on);//nonblocking socket setter unallowed?
+		return (close(s), cerr << "reusable sockets failed in init" << endl, 1);
 	hints.ai_flags     = AI_PASSIVE;
 	hints.ai_protocol  = 0;
 	hints.ai_addrlen   = 0;
@@ -35,13 +23,14 @@ int	webserv::init()
 	hints.ai_socktype = SOCK_STREAM;
 	err = getaddrinfo(NULL, p.c_str(), &hints, &res);//dont forget to freeaddr
 	if (err < 0)
-		perror("getaddrinfo() failed in init");
+		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
 	err = bind(s, res->ai_addr, res->ai_addrlen);
 	if (err < 0)
-		perror("bind() failed in init");
+		return (close(s), freeaddrinfo(res), cerr << "bind() failed in init" << endl, 1);
 	err = listen(s, SOMAXCONN);
 	if (err < 0)
-		perror("listen() failed in init");
+		return (close(s), freeaddrinfo(res), cerr << "listen() failed in init" << endl, 1);
+	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);//for mac
 	pollfd add;
 	add.fd = s;
 	add.events = POLLIN;
@@ -49,97 +38,116 @@ int	webserv::init()
 	m.push_back(add);//push_back the full pollfd struct
 	return (0);
 }
-
-string	webserv::pg_tst()
+webserv::~webserv()
 {
-	std::ostringstream oss;
-	oss << "HTTP/1.1 200 OK\r\n";
-	oss << "Cache-Control: no-cache, private\r\n";
-	oss << "Content-Type: text/html\r\n";
-	oss << "Content-Length: 20\r\n";
-	oss << "\r\n";
-	oss << "<h1>mamamiiiiia<h1>";
-	string mama = oss.str();
-	return (mama);
+	for (size_t k = 0; k < m.size(); k++)
+	{
+		if (m[k].fd > 0)
+		{ close(m[k].fd); }// >:D 
+	}
+	if (res)
+		freeaddrinfo(res);
+}
+
+int	webserv::onConnect()//adds new socket to master[]
+{
+	int ns = 1;
+	while (ns >= 0)//handles every connection in one go
+	{
+		ns = accept(s, NULL, NULL);
+		if (ns < 0)
+		{
+			if (errno != EWOULDBLOCK)
+				cout << "Invalid connection" << endl;
+			break ;
+		}
+		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
+		pollfd add;
+		add.fd = ns;
+		add.events = POLLIN;
+		add.revents = 0;
+		m.push_back(add);
+		cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
+	}
+	return (0);
+}
+int	webserv::onDisconnect(int i)//remove socket from master[]
+{
+	cout << "Disconnect" << endl;
+	close(m[i].fd);
+	vector<pollfd> n;
+	for (int k = 0; k < (int)m.size(); k++)
+	{
+		if (i != k)
+			n.push_back(m[k]);
+	}
+	i--;
+	m = n;
+	return (0);
+}
+
+int	webserv::onRecieve(int i)//read message => Disconnect or other
+{
+	char buffer[4096];
+	int len = recv(m[i].fd, buffer, 4096, 0);
+	if (len < 0)
+	{ return (cerr << "recv() error" << endl, 1); }
+	else if (len == 0)
+	{ onDisconnect(i); }
+	else
+	{
+		buffer[len] = '\0';
+		len++;
+		onSend(i);
+	}
+	return (0);
+}
+int	webserv::onSend(int i)//send message to client
+{
+	std::ostringstream tmp;
+	tmp << "<h1>mamamiiiiia<h1>";
+	string content = tmp.str();
+
+    std::ostringstream oss;
+    oss << "HTTP/1.1 200 OK\r\n";
+    oss << "Cache-Control: no-cache, private\r\n";
+    oss << "Content-Type: text/html\r\n";//needs to be modified for content
+    oss << "Content-Length: " << content.size() << "\r\n";
+    oss << "\r\n";
+    oss << content;
+    string msg = oss.str();//temporary easy html => needs to read from real html
+
+	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
+	if (bs < (int)msg.size())
+		cout << "Issue with send" << endl;
+	return (0);
 }
 
 int webserv::run()
 {
-	int err = 0;
-	bool running = true;
-
-	while (running)//POLL IS IN TESTING AND IS EWWWWWWWW but it works.
+	errno = 0;
+	int cw = 0;//clients waiting
+	while (1)//beautiful server
 	{
-		err = poll(m.data(), m.size(), (3 * 60 * 1000));//time is 3min but default should be in config
-		if (err < 0)
+		cw = poll(m.data(), m.size(), (1 * 60 * 1000));//time is 1min but default should be in config
+		if (cw < 0)
+		{ return (cerr << "Poll failed" << endl, 1); }
+		if (cw == 0)
+		{ return (cout << "server timeout (programmed)" << endl, 0); }
+		for (int i = 0; i < (int)m.size(); i++)//check connection belongs to who
 		{
-			cout << "Poll failed in run" << endl;
-			running = false;
-			break ;
-		}
-		if (err == 0)
-			break ;//could kill running too btw
-		int fds = m.size();
-		for (int i = 0; i < fds; i++)
-		{
-			if (m[i].revents == 0)
-				continue ;
-			if (m[i].revents != POLLIN)
-			{
-				cout << "revents failed in run" << endl;
-				running = false;
-				break ;
-			}
+			if (m[i].revents == 0)//not me
+			{ continue ; }
+			if (m[i].revents == POLLERR)
+			//if (m[i].revents != POLLIN)//HUHH
+			{ return (cerr << "revents failed in run" << endl, 1); }
 			if (m[i].fd == s)//new connection
-			{
-				cout << m[i].fd << " = " << s << endl;
-				int ns = 1;
-				//while (ns >= 0)
-				//{
-					ns = accept(s, res->ai_addr, &res->ai_addrlen);
-					if (ns < 0)
-					{
-						cout << "Invalid connection" << endl;
-						break ;
-					}
-					pollfd add;
-					add.fd = ns;
-					add.events = POLLIN;
-					add.revents = 0;
-					m.push_back(add);
-					fds++;
-					cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
-				//}
-			}
-			else
-			{
-				char buffer[4096];
-				int len = recv(m[i].fd, buffer, 4096, 0);
-				buffer[len] = '\0';
-				if (len < 0)
-				{
-					cout << "error" << endl;
-					return (1);//temporary
-				}
-				else if (len == 0)
-				{
-					cout << "Disconnect" << endl;
-					return (freeaddrinfo(res), close(s), close(m[i].fd),  0);//tmp
-				}
-				else
-				{
-					string msg = pg_tst();
-					int bs = send(m[i].fd, msg.c_str(), msg.size() + 1, 0);
-					cout << bs << " " << msg.size() << endl;
-					if (bs < (int)msg.size())
-						cout << "Issue with send" << endl;
-				}
-			}
+			{ onConnect(); }
+			else//recieve msg
+			{ onRecieve(i); }
 		}
 	}
-	close(s);//close all fds pls
-	freeaddrinfo(res);
-	return (running);
+	return (0);
 }
 
 int	main(int ac, char **av)// D:< *stab stab*
