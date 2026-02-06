@@ -6,7 +6,7 @@ webserv::webserv(const string ipAddress, string port) : ipa(ipAddress), p(port),
 int	webserv::init()
 {
 	s = socket(AF_INET, SOCK_STREAM, 0);
-	//s = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);//linux only
+	//s = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0); //linux only
 	if (s < 0)
 		return (cerr << "socket() failed in init" << endl, 1);
 	int on = 1;
@@ -19,9 +19,9 @@ int	webserv::init()
 	hints.ai_addr      = NULL;
 	hints.ai_canonname = NULL;
 	hints.ai_next      = NULL;
-	hints.ai_family = AF_INET;//check if settings are correct
+	hints.ai_family = AF_INET; //check if settings are correct
 	hints.ai_socktype = SOCK_STREAM;
-	err = getaddrinfo(NULL, p.c_str(), &hints, &res);//dont forget to freeaddr
+	err = getaddrinfo(NULL, p.c_str(), &hints, &res); //dont forget to freeaddr
 	if (err < 0)
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
 	err = bind(s, res->ai_addr, res->ai_addrlen);
@@ -30,12 +30,12 @@ int	webserv::init()
 	err = listen(s, SOMAXCONN);
 	if (err < 0)
 		return (close(s), freeaddrinfo(res), cerr << "listen() failed in init" << endl, 1);
-	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);//for mac
+	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK); //for mac
 	pollfd add;
 	add.fd = s;
 	add.events = POLLIN;
 	add.revents = 0;
-	m.push_back(add);//push_back the full pollfd struct
+	m.push_back(add); //push_back the full pollfd struct
 	return (0);
 }
 webserv::~webserv()
@@ -43,16 +43,16 @@ webserv::~webserv()
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
-		{ close(m[k].fd); }// >:D 
+		{ close(m[k].fd); } // >:D 
 	}
 	if (res)
 		freeaddrinfo(res);
 }
 
-int	webserv::onConnect()//adds new socket to master[]
+int	webserv::onConnect() //adds new socket to master[]
 {
 	int ns = 1;
-	while (ns >= 0)//handles every connection in one go
+	while (ns >= 0) //handles every connection in one go
 	{
 		ns = accept(s, NULL, NULL);
 		if (ns < 0)
@@ -61,7 +61,7 @@ int	webserv::onConnect()//adds new socket to master[]
 				cout << "Invalid connection" << endl;
 			break ;
 		}
-		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
+		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK); //makes socket non blocking
 		pollfd add;
 		add.fd = ns;
 		add.events = POLLIN;
@@ -71,7 +71,7 @@ int	webserv::onConnect()//adds new socket to master[]
 	}
 	return (0);
 }
-int	webserv::onDisconnect(int i)//remove socket from master[]
+int	webserv::onDisconnect(int i) //remove socket from master[]
 {
 	cout << "Disconnect" << endl;
 	close(m[i].fd);
@@ -86,7 +86,7 @@ int	webserv::onDisconnect(int i)//remove socket from master[]
 	return (0);
 }
 
-int	webserv::onRecieve(int i)//read message => Disconnect or other
+int	webserv::onRecieve(int i) //read message => Disconnect or other
 {
 	char buffer[4096];
 	int len = recv(m[i].fd, buffer, 4096, 0);
@@ -102,7 +102,7 @@ int	webserv::onRecieve(int i)//read message => Disconnect or other
 	}
 	return (0);
 }
-int	webserv::onSend(int i)//send message to client
+int	webserv::onSend(int i) //send message to client
 {
 	std::ostringstream tmp;
 	tmp << "<h1>mamamiiiiia<h1>";
@@ -111,11 +111,12 @@ int	webserv::onSend(int i)//send message to client
     std::ostringstream oss;
     oss << "HTTP/1.1 200 OK\r\n";
     oss << "Cache-Control: no-cache, private\r\n";
-    oss << "Content-Type: text/html\r\n";//needs to be modified for content
+    oss << "Content-Type: text/html\r\n"; //needs to be modified for content
     oss << "Content-Length: " << content.size() << "\r\n";
+    oss << "Connection: close\r\n";
     oss << "\r\n";
     oss << content;
-    string msg = oss.str();//temporary easy html => needs to read from real html
+    string msg = oss.str(); //temporary easy html => needs to read from real html
 
 	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
@@ -126,36 +127,36 @@ int	webserv::onSend(int i)//send message to client
 int webserv::run()
 {
 	errno = 0;
-	int cw = 0;//clients waiting
-	while (1)//beautiful server
+	int cw = 0; //clients waiting
+	while (1) //beautiful server
 	{
-		cw = poll(m.data(), m.size(), (1 * 60 * 1000));//time is 1min but default should be in config
+		cw = poll(m.data(), m.size(), (1 * 60 * 1000)); //time is 1min but default should be in config
 		if (cw < 0)
 		{ return (cerr << "Poll failed" << endl, 1); }
 		if (cw == 0)
 		{ return (cout << "server timeout (programmed)" << endl, 0); }
-		for (int i = 0; i < (int)m.size(); i++)//check connection belongs to who
+		for (int i = 0; i < (int)m.size(); i++) //check connection belongs to who
 		{
-			if (m[i].revents == 0)//not me
+			if (m[i].revents == 0) //not me
 			{ continue ; }
-			if (m[i].revents == POLLERR)
-			//if (m[i].revents != POLLIN)//HUHH
+			if (m[i].revents & (POLLERR | POLLHUP | POLLNVAL))
+			//if (m[i].revents != POLLIN) //HUHH
 			{ return (cerr << "revents failed in run" << endl, 1); }
-			if (m[i].fd == s)//new connection
+			if (m[i].fd == s) //new connection
 			{ onConnect(); }
-			else//recieve msg
+			else //recieve msg
 			{ onRecieve(i); }
 		}
 	}
 	return (0);
 }
 
-int	main(int ac, char **av)// D:< *stab stab*
+int	main(int ac, char **av) // D:< *stab stab*
 {
 	(void)av;
 	if (ac < 2)
 		cout << "No config file -> default path" << endl;
-	webserv	serv("0.0.0.0", "54000");//handle errors with exceptions ?
+	webserv	serv("0.0.0.0", "54000"); //handle errors with exceptions ?
 	if (serv.init())
 		return (1);
 	serv.run();
