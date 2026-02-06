@@ -50,9 +50,9 @@ class webserv
 		int		init();
 		int		run();
 		int		onConnect();
-		int		onDisconnect(int);//int is client index
-		int		onRecieve(int);
-		int		onSend(int);
+		int		onDisconnect(int &);//int is client index
+		int		onReceive(int &);
+		int		onSend(int &);
 };
 
 //#endif

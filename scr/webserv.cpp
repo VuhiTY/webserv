@@ -71,7 +71,7 @@ int	webserv::onConnect() //adds new socket to master[]
 	}
 	return (0);
 }
-int	webserv::onDisconnect(int i) //remove socket from master[]
+int	webserv::onDisconnect(int &i) //remove socket from master[]
 {
 	cout << "Disconnect" << endl;
 	close(m[i].fd);
@@ -86,7 +86,7 @@ int	webserv::onDisconnect(int i) //remove socket from master[]
 	return (0);
 }
 
-int	webserv::onRecieve(int i) //read message => Disconnect or other
+int	webserv::onReceive(int &i) //read message => Disconnect or other
 {
 	char buffer[4096];
 	int len = recv(m[i].fd, buffer, 4096, 0);
@@ -102,7 +102,7 @@ int	webserv::onRecieve(int i) //read message => Disconnect or other
 	}
 	return (0);
 }
-int	webserv::onSend(int i) //send message to client
+int	webserv::onSend(int &i) //send message to client
 {
 	std::ostringstream tmp;
 	tmp << "<h1>mamamiiiiia<h1>";
@@ -113,7 +113,7 @@ int	webserv::onSend(int i) //send message to client
     oss << "Cache-Control: no-cache, private\r\n";
     oss << "Content-Type: text/html\r\n"; //needs to be modified for content
     oss << "Content-Length: " << content.size() << "\r\n";
-    oss << "Connection: close\r\n";
+    // oss << "Connection: close\r\n";
     oss << "\r\n";
     oss << content;
     string msg = oss.str(); //temporary easy html => needs to read from real html
@@ -139,13 +139,14 @@ int webserv::run()
 		{
 			if (m[i].revents == 0) //not me
 			{ continue ; }
-			if (m[i].revents & (POLLERR | POLLHUP | POLLNVAL))
+			// if (m[i].revents & (POLLERR | POLLHUP | POLLNVAL))
+			if (m[i].revents & POLLERR)
 			//if (m[i].revents != POLLIN) //HUHH
 			{ return (cerr << "revents failed in run" << endl, 1); }
 			if (m[i].fd == s) //new connection
 			{ onConnect(); }
 			else //recieve msg
-			{ onRecieve(i); }
+			{ onReceive(i); }
 		}
 	}
 	return (0);
