@@ -1,9 +1,15 @@
 
 #include "../inc/webserv.hpp"
+#include "../inc/webconfig.hpp"
+#include<iostream>
+#include<fstream>
+#include<sstream>
+#include<string>//flemme de deplacer pour l'instant c tout 
 
 //"0.0.0.0", 54000 => default values to put in config
+//Ipa is useless, port is used and should be reusable, need to save every res and all their binded s
 webserv::webserv(const string ipAddress, string port) : ipa(ipAddress), p(port), res(NULL) {}
-int	webserv::init()
+int	webserv::init()//implement multiple ports pls
 {
 	s = socket(AF_INET, SOCK_STREAM, 0);
 	//s = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);//linux only
@@ -21,7 +27,7 @@ int	webserv::init()
 	hints.ai_next      = NULL;
 	hints.ai_family = AF_INET;//check if settings are correct
 	hints.ai_socktype = SOCK_STREAM;
-	err = getaddrinfo(NULL, p.c_str(), &hints, &res);//dont forget to freeaddr
+	err = getaddrinfo(NULL, p.c_str(), &hints, &res);//dont forget to freeaddr//NULL is the server name .config
 	if (err < 0)
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
 	err = bind(s, res->ai_addr, res->ai_addrlen);
@@ -73,7 +79,7 @@ int	webserv::onConnect()//adds new socket to master[]
 }
 int	webserv::onDisconnect(int i)//remove socket from master[]
 {
-	cout << "Disconnect" << endl;
+	cout << "Disconnect" << endl;//ERROR NOT TRIGGERED
 	close(m[i].fd);
 	vector<pollfd> n;
 	for (int k = 0; k < (int)m.size(); k++)
@@ -86,10 +92,12 @@ int	webserv::onDisconnect(int i)//remove socket from master[]
 	return (0);
 }
 
-int	webserv::onRecieve(int i)//read message => Disconnect or other
+int	webserv::onReceive(int i)//read message => Disconnect or other
 {
 	char buffer[4096];
 	int len = recv(m[i].fd, buffer, 4096, 0);
+	/*cout << "HIIIH" << endl;
+	cout << "n: " << len << endl;*/
 	if (len < 0)
 	{ return (cerr << "recv() error" << endl, 1); }
 	else if (len == 0)
@@ -98,16 +106,27 @@ int	webserv::onRecieve(int i)//read message => Disconnect or other
 	{
 		buffer[len] = '\0';
 		len++;
+		cout << "\"" << buffer << "\"" << endl;
 		onSend(i);
 	}
 	return (0);
 }
 int	webserv::onSend(int i)//send message to client
 {
-	std::ostringstream tmp;
+	/*std::ostringstream tmp;
 	tmp << "<h1>mamamiiiiia<h1>";
-	string content = tmp.str();
+	string content = tmp.str();*/
 
+	std::ifstream f("Title.html"); 
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+	// Read entire file into stringstream
+		ss<<f.rdbuf();
+	// Convert to string
+		content = ss.str();
+	}
     std::ostringstream oss;
     oss << "HTTP/1.1 200 OK\r\n";
     oss << "Cache-Control: no-cache, private\r\n";
@@ -138,13 +157,15 @@ int webserv::run()
 		{
 			if (m[i].revents == 0)//not me
 			{ continue ; }
-			if (m[i].revents == POLLERR)
+			if ((m[i].revents & POLLHUP) || (m[i].revents & POLLRDHUP))
+				cout << "disco2" << endl;
+			if (m[i].revents & POLLERR)
 			//if (m[i].revents != POLLIN)//HUHH
 			{ return (cerr << "revents failed in run" << endl, 1); }
 			if (m[i].fd == s)//new connection
 			{ onConnect(); }
 			else//recieve msg
-			{ onRecieve(i); }
+			{ onReceive(i); }
 		}
 	}
 	return (0);
@@ -152,9 +173,23 @@ int webserv::run()
 
 int	main(int ac, char **av)// D:< *stab stab*
 {
-	(void)av;
+	webconfig	parser;//.json => map<string, string>
+
 	if (ac < 2)
 		cout << "No config file -> default path" << endl;
+	else
+		parser.up_path(av[1]);
+
+	int err = 0;
+	ConfigC config = parser.parse(err);
+	if (err)
+		return (err);
+	(void)config;
+
+	/*int a = config.getArr()[0].getMap()["id"].getNum();
+	int b = config[0]["id"].getNum();
+	cout << a << " = " << b << endl;*/
+
 	webserv	serv("0.0.0.0", "54000");//handle errors with exceptions ?
 	if (serv.init())
 		return (1);

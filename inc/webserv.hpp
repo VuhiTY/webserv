@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #include <arpa/inet.h>
 #include <sys/types.h>
-#include <sys/epoll.h>
+#include <sys/poll.h>
 #include <sys/socket.h>
 #include <sys/select.h>
 // #include <sys/event.h> // ?????
@@ -50,7 +50,7 @@ class webserv
 		int		run();
 		int		onConnect();
 		int		onDisconnect(int);//int is client index
-		int		onRecieve(int);
+		int		onReceive(int);
 		int		onSend(int);
 };
 

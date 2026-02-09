@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "url": "https://example.com/chapter/12",
+    "dm": "example.com",
+    "src": "https://example.com",
+    "title": "Example Series",
+    "ch": 12,
+    "max": 24,
+    "st": 1,
+    "note": "Paused halfway, good quality",
+    "tag": ["reading", "series", "tech"]
+  	},
+	{
+    "id": 2,
+    "url": "https://example.com/chapter/12",
+    "dm": "example.com",
+    "src": "https://example.com",
+    "title": "Example Series 2",
+    "ch": 12,
+    "max": 24,
+    "st": 1,
+    "note": "Paused halfway, good quality",
+    "tag": ["reading", "series", "tech"]
+  }
+]
