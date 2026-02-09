@@ -18,7 +18,7 @@ $(NAME): $(OBJECT)
 
 %.o: %.cpp
 	@echo "\033[1;31mCO\033[1;38;5;215mMP\033[1;33mIL\033[1;32mIN\033[1;34mG N\033[1;36mYA\033[1;35m :3 \033[1;38;5;199m$<\033[0m"
-	@$(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -I./inc -c $< -o $@
 
 clean:
 	@$(RM) $(OBJECT)

@@ -1,8 +1,9 @@
 
-#include "../inc/webserv.hpp"
+#include "webserv.hpp"
 
 //"0.0.0.0", 54000 => default values to put in config
 webserv::webserv(const string ipAddress, string port) : ipa(ipAddress), p(port), res(NULL) {}
+
 int	webserv::init()
 {
 	s = socket(AF_INET, SOCK_STREAM, 0);
@@ -38,12 +39,13 @@ int	webserv::init()
 	m.push_back(add);//push_back the full pollfd struct
 	return (0);
 }
+
 webserv::~webserv()
 {
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
-		{ close(m[k].fd); }// >:D 
+			close(m[k].fd); // >:D 
 	}
 	if (res)
 		freeaddrinfo(res);
@@ -61,7 +63,7 @@ int	webserv::onConnect()//adds new socket to master[]
 				cout << "Invalid connection" << endl;
 			break ;
 		}
-		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
+		// fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK);//makes socket non blocking
 		pollfd add;
 		add.fd = ns;
 		add.events = POLLIN;
@@ -71,6 +73,7 @@ int	webserv::onConnect()//adds new socket to master[]
 	}
 	return (0);
 }
+
 int	webserv::onDisconnect(int i)//remove socket from master[]
 {
 	cout << "Disconnect" << endl;
@@ -91,21 +94,32 @@ int	webserv::onRecieve(int i)//read message => Disconnect or other
 	char buffer[4096];
 	int len = recv(m[i].fd, buffer, 4096, 0);
 	if (len < 0)
-	{ return (cerr << "recv() error" << endl, 1); }
+		return (cerr << "recv() error" << endl, 1);
 	else if (len == 0)
-	{ onDisconnect(i); }
+		onDisconnect(i);
 	else
 	{
 		buffer[len] = '\0';
 		len++;
-		onSend(i);
+
+		try
+		{
+			HTTParse(buffer);
+			onSend(i);
+		}
+		catch(const std::exception& e)
+		{
+			std::cerr << e.what() << '\n';
+			return (1);
+		}
 	}
 	return (0);
 }
+
 int	webserv::onSend(int i)//send message to client
 {
 	std::ostringstream tmp;
-	tmp << "<h1>mamamiiiiia<h1>";
+	tmp << "<h1>mamamiiiiia</h1>";
 	string content = tmp.str();
 
     std::ostringstream oss;
@@ -120,7 +134,63 @@ int	webserv::onSend(int i)//send message to client
 	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
+
+	onDisconnect(i);
 	return (0);
+}
+
+string webserv::HTTParseElement(char*& buf)
+{
+	string element;
+
+	// calls for headers
+	if (*buf == '\n')
+	{
+		buf++;
+
+		// if not, there should be a new header to add
+		while (*buf && *buf != '\n')
+		{
+			element += *buf;
+			buf++;
+		}
+		return (element);
+	}
+
+	// calls for the first line of the request
+	while (*buf && *buf != ' ' && *buf != '\n')
+	{
+		element += *buf;
+		buf++;
+	}
+	if (*buf != '\n')
+		buf++;
+	return (element);
+}
+
+void webserv::HTTParse(char* buf)
+{
+	if (!(*buf))
+		throw std::invalid_argument("wtf??");
+
+	// first call returns method
+	_req.setMethod(HTTParseElement(buf));
+
+	// second call returns path
+	_req.setPath(HTTParseElement(buf));
+
+	// third call returns HTTP version
+	_req.setHTTPVersion(HTTParseElement(buf));
+
+	// subsequent calls return headers
+	_req.addHeader(HTTParseElement(buf));
+
+	while (*buf)
+	{
+		if (buf[1] == '\n')
+			return;
+		_req.addHeader(HTTParseElement(buf));
+	}
 }
 
 int webserv::run()
@@ -136,28 +206,32 @@ int webserv::run()
 		{ return (cout << "server timeout (programmed)" << endl, 0); }
 		for (int i = 0; i < (int)m.size(); i++)//check connection belongs to who
 		{
-			if (m[i].revents == 0)//not me
-			{ continue ; }
-			if (m[i].revents == POLLERR)
-			//if (m[i].revents != POLLIN)//HUHH
-			{ return (cerr << "revents failed in run" << endl, 1); }
+			short ev = m[i].revents;
+			if (ev == 0)//not me
+				continue ;
+			if (ev & (POLLERR | POLLNVAL))
+			{
+				cerr << "revents failed in run" << endl;
+				return (1);
+			}
+			if (ev & POLLHUP)
+			{
+				cerr << "device has been disconnected" << endl;
+				return (1);
+			}
 			if (m[i].fd == s)//new connection
-			{ onConnect(); }
-			else//recieve msg
-			{ onRecieve(i); }
+				onConnect();
+			else
+				onRecieve(i);
 		}
 	}
 	return (0);
 }
 
-int	main(int ac, char **av)// D:< *stab stab*
+
+// GETTERS
+
+Request webserv::getRequest()
 {
-	(void)av;
-	if (ac < 2)
-		cout << "No config file -> default path" << endl;
-	webserv	serv("0.0.0.0", "54000");//handle errors with exceptions ?
-	if (serv.init())
-		return (1);
-	serv.run();
-	return (0);
+	return _req;
 }

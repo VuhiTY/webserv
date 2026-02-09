@@ -3,32 +3,8 @@
 /*#ifndef __WEBSERV_HPP__
 #define __WEBSERV_HPP__*/
 
-#include <vector>
-#include <cerrno>
-#include <poll.h>
-#include <stdio.h>
-#include <netdb.h>
-#include <fcntl.h>
-#include <cstring>
-#include <sstream>
-#include <signal.h>
-#include <dirent.h>
-#include <unistd.h>
-#include <iostream>
-#include <sys/wait.h>
-#include <sys/stat.h>
-#include <arpa/inet.h>
-#include <sys/types.h>
-#include <sys/poll.h>
-#include <sys/socket.h>
-#include <sys/select.h>
-// #include <sys/event.h> // ?????
-
-using std::cout;
-using std::cerr;
-using std::endl;
-using std::string;
-using std::vector;
+#include "include.h"
+#include "request.hpp"
 
 class webserv
 {
@@ -40,6 +16,9 @@ class webserv
 		vector<pollfd>	m;//needs to be an array but but :(
 		addrinfo		hints;
 		addrinfo		*res;//for the free really
+		Request			_req;
+
+		string HTTParseElement(char*& buf);
 
 	public:
 
@@ -52,6 +31,10 @@ class webserv
 		int		onDisconnect(int);//int is client index
 		int		onRecieve(int);
 		int		onSend(int);
+
+		Request getRequest();
+
+		void HTTParse(char *buffer);
 };
 
 //#endif
