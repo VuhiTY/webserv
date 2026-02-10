@@ -1,0 +1,29 @@
+{
+	"port" : ["54000", "55000", "56000"], <= port entry desired (mandatory, if no port no run())
+	"default" : <= port default config (mandatory, if no default no run())
+	{
+		"id": 1,
+		"url": "https://example.com/chapter/12",
+		"dm": "example.com",
+		"src": "https://example.com",
+		"title": "Example Series",
+		"ch": 12,
+		"max": 24,
+		"st": 1,
+		"note": "Paused halfway, good quality",
+		"tag": ["reading", "series", "tech"]
+  	},
+	"54000" : <= port special configs, will override every default parameter (if entry isn't in port, it won't be found)
+	{
+		"id": 1,
+		"url": "https://example.com/chapter/12",
+		"dm": "example.com",
+		"src": "https://example.com",
+		"title": "Example Series",
+		"ch": 12,
+		"max": 24,
+		"st": 1,
+		"note": "Paused halfway, good quality",
+		"tag": ["reading", "series", "tech"]
+  	}
+}

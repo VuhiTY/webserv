@@ -1,58 +1,44 @@
 
 #pragma once
-/*#ifndef __WEBSERV_HPP__
-#define __WEBSERV_HPP__*/
 
-#include <vector>
-#include <cerrno>
-#include <poll.h>
-#include <stdio.h>
-#include <netdb.h>
-#include <fcntl.h>
-#include <cstring>
-#include <sstream>
-#include <signal.h>
-#include <dirent.h>
-#include <unistd.h>
-#include <iostream>
-#include <sys/wait.h>
-#include <sys/stat.h>
-#include <arpa/inet.h>
-#include <sys/types.h>
-#include <sys/epoll.h>
-#include <sys/socket.h>
-#include <sys/select.h>
-// #include <sys/event.h> // ?????
-
-using std::cout;
-using std::cerr;
-using std::endl;
-using std::string;
-using std::vector;
-using std::ostringstream;
+#include "include.h"
+#include "webconfig.hpp"
+#include "request.hpp"
 
 class webserv
 {
 	private:
 
-		const string	ipa;
-		string			p;
-		int				s;
-		vector<pollfd>	m; //needs to be an array but but :(
-		addrinfo		hints;
-		addrinfo		*res; //for the free really
+		ConfigC					c; //config
+
+		const string			ipa;
+		vector<string>			pl; //port list
+		vector<int>				sl; //listener socket(s) list
+		vector<pollfd>			m; //list of sockets - master
+		addrinfo				hints; //config
+		map<string, addrinfo *>	res; //port - adress
+		vector<Request>			_req;
+
+
+		string HTTParseElement(char*& buf);
 
 	public:
 
-		webserv(const string, string);
+		webserv(ConfigC);
 		~webserv();
 
-		int		init();
+		int		init(string); //port
 		int		run();
-		int		onConnect();
+		int		onConnect(int &); //listening socket
 		int		onDisconnect(int &); //int is client index
 		int		onReceive(int &);
 		int		onSend(int &);
-};
 
-//#endif
+		vector<Request> getRequest();
+
+		void HTTParse(char *buffer);
+
+		class ExInvalidConfig : public std::exception { public :
+		const char *what() const throw()
+		{ return ("Error: config file is incompatible"); } };
+};
