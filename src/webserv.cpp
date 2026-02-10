@@ -12,7 +12,7 @@ webserv::webserv(ConfigC config) : c(config)
 		map<string, ConfigC>& m = c.getMap();
 		if (m.empty())
 			throw ExInvalidConfig();
-		map<string, ConfigC> d = m.at("default").getMap();//check for more needed parameters
+		map<string, ConfigC> d = m.at("default").getMap(); //check for more needed parameters
 		vector<ConfigC> cp = m.at("port").getArr();
 		if (m["port"].getType() != ConfigC::ARR)
 			throw ExInvalidConfig();
@@ -22,7 +22,7 @@ webserv::webserv(ConfigC config) : c(config)
 			if ((*it).getType() != ConfigC::STR)
 				throw ExInvalidConfig();
 			p.push_back((*it).getStr());
-		}//missing default/special config
+		} //missing default/special config
 		for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
 		{
 			if (init(*it))
@@ -33,7 +33,7 @@ webserv::webserv(ConfigC config) : c(config)
 	}
 	catch (...) {}
 }
-int	webserv::init(string p)//implement multiple ports pls
+int	webserv::init(string p) //implement multiple ports pls
 {
 	if (p.empty())
 		return (cerr << "invalid port" << endl, 1);
@@ -56,7 +56,7 @@ int	webserv::init(string p)//implement multiple ports pls
 
 	//res[p] gets created on the spot
 	res[p] = NULL;
-	if (0 > getaddrinfo(NULL, p.c_str(), &hints, &(res[p])))//dont forget to freeaddr//NULL can be replaced by "localhost"
+	if (0 > getaddrinfo(NULL, p.c_str(), &hints, &(res[p]))) //dont forget to freeaddr//NULL can be replaced by "localhost"
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
 	if (0 > bind(s, res[p]->ai_addr, res[p]->ai_addrlen))
 		return (close(s), freeaddrinfo(res[p]), cerr << "bind() failed in init" << endl, 1);
@@ -102,7 +102,7 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 				cout << "Invalid connection" << endl;
 			break ;
 		}
-		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK); //makes socket non blocking
+		// fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK); //makes socket non blocking
 		pollfd add;
 		add.fd = ns;
 		add.events = POLLIN;
@@ -114,7 +114,7 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 }
 int	webserv::onDisconnect(int &i) //remove socket from master[]
 {
-	cout << "Disconnect" << endl;//ERROR NOT TRIGGERED
+	cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
 	close(m[i].fd);
 	vector<pollfd> n;
 	for (int k = 0; k < (int)m.size(); k++)
@@ -174,7 +174,7 @@ int	webserv::onSend(int &i) //send message to client
 	{
 		std::ostringstream ss;
 	// Read entire file into stringstream
-		ss<<f.rdbuf();
+		ss << f.rdbuf();
 	// Convert to string
 		content = ss.str();
 	}
@@ -271,7 +271,7 @@ int webserv::run()
 		for (int i = 0; i < (int)m.size(); i++) //check connection belongs to who
 		{
 			short ev = m[i].revents;
-			if (ev == 0)//not me
+			if (ev == 0) //not me
 				continue ;
 			if (ev & (POLLERR | POLLNVAL))
 			{
