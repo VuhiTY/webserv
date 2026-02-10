@@ -38,9 +38,9 @@ class webserv
 		const string	ipa;
 		string			p;
 		int				s;
-		vector<pollfd>	m;//needs to be an array but but :(
+		vector<pollfd>	m; //needs to be an array but but :(
 		addrinfo		hints;
-		addrinfo		*res;//for the free really
+		addrinfo		*res; //for the free really
 
 	public:
 
@@ -50,7 +50,7 @@ class webserv
 		int		init();
 		int		run();
 		int		onConnect();
-		int		onDisconnect(int &);//int is client index
+		int		onDisconnect(int &); //int is client index
 		int		onReceive(int &);
 		int		onSend(int &);
 };

@@ -100,6 +100,7 @@ int	webserv::onReceive(int &i) //read message => Disconnect or other
 		len++;
 		onSend(i);
 	}
+	cout << buffer << endl;
 	return (0);
 }
 int	webserv::onSend(int &i) //send message to client
