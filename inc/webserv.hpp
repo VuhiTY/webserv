@@ -1,41 +1,44 @@
 
 #pragma once
-/*#ifndef __WEBSERV_HPP__
-#define __WEBSERV_HPP__*/
 
 #include "include.h"
+#include "webconfig.hpp"
 #include "request.hpp"
 
 class webserv
 {
 	private:
 
-		const string	ipa;
-		string			p;
-		int				s;
-		vector<pollfd>	m;//needs to be an array but but :(
-		addrinfo		hints;
-		addrinfo		*res;//for the free really
-		vector<Request>	_req;
+		ConfigC					c; //config
+
+		const string			ipa;
+		vector<string>			pl; //port list
+		vector<int>				sl; //listener socket(s) list
+		vector<pollfd>			m; //list of sockets - master
+		addrinfo				hints; //config
+		map<string, addrinfo *>	res; //port - adress
+		vector<Request>			_req;
 
 
 		string HTTParseElement(char*& buf);
 
 	public:
 
-		webserv(const string, string);
+		webserv(ConfigC);
 		~webserv();
 
-		int		init();
+		int		init(string); //port
 		int		run();
-		int		onConnect();
-		int		onDisconnect(int);//int is client index
-		int		onReceive(int);
-		int		onSend(int);
+		int		onConnect(int &); //listening socket
+		int		onDisconnect(int &); //int is client index
+		int		onReceive(int &);
+		int		onSend(int &);
 
 		vector<Request> getRequest();
 
 		void HTTParse(char *buffer);
-};
 
-//#endif
+		class ExInvalidConfig : public std::exception { public :
+		const char *what() const throw()
+		{ return ("Error: config file is incompatible"); } };
+};

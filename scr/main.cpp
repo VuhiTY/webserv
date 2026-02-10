@@ -2,14 +2,22 @@
 #include "webserv.hpp"
 #include "request.hpp"
 
-int	main(int ac, char **av)// D:< *stab stab*
+int	main(int ac, char **av) // D:< *stab stab*
 {
-	(void)av;
+	webconfig	parser; //.json => map<string, string>
+
 	if (ac < 2)
 		cout << "No config file -> default path" << endl;
-	webserv	serv("0.0.0.0", "54000");//handle errors with exceptions ?
-	if (serv.init())
-		return (1);
-	serv.run();
+	else
+		parser.up_path(av[1]);
+
+	int err = 0;
+	ConfigC config = parser.parse(err);
+	if (err)
+		return (err);
+	//return (0);
+	(void)config;
+
+	webserv	serv(config); //should run as many init as config has ports
 	return (0);
 }

@@ -1,0 +1,3 @@
+4xx (400-499) errors are client errors
+and 5xx (500-599) errors are server errors
+ i think!!!

@@ -18,6 +18,7 @@ class Request
 		map<string, string> getHeaders();
 
 		// setters
+		// please dont use these 
 		void setMethod(string method);
 		void setPath(string path);
 		void setHTTPVersion(string version);
