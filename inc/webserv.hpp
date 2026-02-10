@@ -20,7 +20,7 @@ class webserv
 		vector<Request>			_req;
 
 
-		string HTTParseElement(char*& buf);
+		string HTTParseElement(const char*& buf);
 
 	public:
 
@@ -36,7 +36,7 @@ class webserv
 
 		vector<Request> getRequest();
 
-		void HTTParse(char *buffer);
+		void HTTParse(const char *buffer);
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

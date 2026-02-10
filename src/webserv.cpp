@@ -130,20 +130,28 @@ int	webserv::onDisconnect(int &i) //remove socket from master[]
 int	webserv::onReceive(int &i) //read message => Disconnect or other
 {
 	char buffer[4096];
-	int len = recv(m[i].fd, buffer, 4096, 0);
-	/*cout << "HIIIH" << endl;
-	cout << "n: " << len << endl;*/
+	string	buff;
+	int len = 0;
+	int tlen = 0;
+	while (1)
+	{
+		len = recv(m[i].fd, buffer, 4096, 0);
+		if (len <= 0)
+			break;
+		tlen += len;
+		buff.append(buffer, len);
+		if (len < (int)sizeof(buffer) || buff.find("\r\n\r\n") != std::string::npos)
+			break;
+	}
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
-	else if (len == 0)
+	else if (tlen == 0)
 		onDisconnect(i);
 	else
 	{
-		buffer[len] = '\0';
-
 		try
 		{
-			HTTParse(buffer);
+			HTTParse(buff.c_str());
 			onSend(i);
 		}
 		catch(const std::exception& e)
@@ -188,7 +196,7 @@ int	webserv::onSend(int &i) //send message to client
 	return (0);
 }
 
-string webserv::HTTParseElement(char*& buf)
+string webserv::HTTParseElement(const char*& buf)
 {
 	string element;
 
@@ -219,7 +227,7 @@ string webserv::HTTParseElement(char*& buf)
 	return (element);
 }
 
-void webserv::HTTParse(char* buf)
+void webserv::HTTParse(const char* buf)
 {
 	if (!(*buf))
 		throw std::invalid_argument("wtf??");
