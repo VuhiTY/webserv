@@ -2,6 +2,19 @@
 
 // ------------- MEMBER FUNCTIONS -------------
 
+int Request::printRequest()
+{
+	std::cout << "Method, path, version: " << _method << ", " << _path << ", " << _HTTPVersion << endl;
+
+	map<string, string>::iterator it = _headers.begin();
+	while (it != _headers.end())
+	{
+		cout << it->first << ": " << it->second << endl;
+		it++;
+	}
+	return 0;
+}
+
 /// GETTERS
 string Request::getMethod()
 {

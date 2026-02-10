@@ -33,3 +33,5 @@ using std::vector;
 using std::map;
 using std::exception;
 using std::ostringstream;
+
+string getExtension(string file);

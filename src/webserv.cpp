@@ -33,6 +33,7 @@ webserv::webserv(ConfigC config) : c(config)
 	}
 	catch (...) {}
 }
+
 int	webserv::init(string p)//implement multiple ports pls
 {
 	if (p.empty())
@@ -112,6 +113,7 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 	}
 	return (0);
 }
+
 int	webserv::onDisconnect(int &i) //remove socket from master[]
 {
 	cout << "Disconnect" << endl;//ERROR NOT TRIGGERED
@@ -144,7 +146,8 @@ int	webserv::onReceive(int &i) //read message => Disconnect or other
 		try
 		{
 			HTTParse(buffer);
-			onSend(i);
+			handleRequests(i);
+			_req.erase(_req.begin());
 		}
 		catch(const std::exception& e)
 		{
@@ -154,6 +157,7 @@ int	webserv::onReceive(int &i) //read message => Disconnect or other
 	}
 	return (0);
 }
+
 int	webserv::onSend(int &i) //send message to client
 {
 	/*std::ostringstream tmp;
@@ -292,7 +296,6 @@ int webserv::run()
 }
 
 // GETTERS
-
 vector<Request> webserv::getRequest()
 {
 	return _req;

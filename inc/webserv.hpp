@@ -20,7 +20,10 @@ class webserv
 		vector<Request>			_req;
 
 
-		string HTTParseElement(char*& buf);
+		string	HTTParseElement(char*& buf);
+
+		int 	handleRequests(int&);
+		int		handleGET(int&);
 
 	public:
 
