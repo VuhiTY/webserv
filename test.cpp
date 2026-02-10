@@ -1,4 +1,4 @@
-#include "include.h"
+/* #include "include.h"
 #include "webserv.hpp"
 #include "request.hpp"
 
@@ -21,17 +21,6 @@ int main()
 
 	ws.HTTParse(buf);
 
-	Request req = ws.getRequest();
-
-	cout << "Method: " << req.getMethod() << endl;
-	cout << "Path: " << req.getPath() << endl;;
-	cout << "Version: " << req.getHTTPVersion() << endl;
-
-	int n = 0;
-	map<string, string>::iterator it;
-	for (it = req.getHeaders().begin();
-			it != req.getHeaders().end(); it++)
-		cout << "Header " << n++ << " -> " << it->first << ": " << it->second << endl;
-
 	return 0;
 }
+ */

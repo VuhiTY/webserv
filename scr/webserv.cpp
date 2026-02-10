@@ -89,7 +89,7 @@ int	webserv::onDisconnect(int i)//remove socket from master[]
 	return (0);
 }
 
-int	webserv::onRecieve(int i)//read message => Disconnect or other
+int	webserv::onReceive(int i)//read message => Disconnect or other
 {
 	char buffer[4096];
 	int len = recv(m[i].fd, buffer, 4096, 0);
@@ -100,7 +100,6 @@ int	webserv::onRecieve(int i)//read message => Disconnect or other
 	else
 	{
 		buffer[len] = '\0';
-		len++;
 
 		try
 		{
@@ -147,8 +146,10 @@ string webserv::HTTParseElement(char*& buf)
 	if (*buf == '\n')
 	{
 		buf++;
+		if (!*buf || *buf == '\n')
+			return ("EOF");
 
-		// if not, there should be a new header to add
+		// there should be a new header to add
 		while (*buf && *buf != '\n')
 		{
 			element += *buf;
@@ -173,24 +174,29 @@ void webserv::HTTParse(char* buf)
 	if (!(*buf))
 		throw std::invalid_argument("wtf??");
 
+	Request nreq;
 	// first call returns method
-	_req.setMethod(HTTParseElement(buf));
+	nreq.setMethod(HTTParseElement(buf));
 
 	// second call returns path
-	_req.setPath(HTTParseElement(buf));
+	nreq.setPath(HTTParseElement(buf));
 
 	// third call returns HTTP version
-	_req.setHTTPVersion(HTTParseElement(buf));
+	nreq.setHTTPVersion(HTTParseElement(buf));
 
 	// subsequent calls return headers
-	_req.addHeader(HTTParseElement(buf));
+
+	if (!*buf)
+		return;
+	nreq.addHeader(HTTParseElement(buf));
 
 	while (*buf)
 	{
-		if (buf[1] == '\n')
-			return;
-		_req.addHeader(HTTParseElement(buf));
+		if (!buf[1] || std::isspace(buf[1]))
+			break;
+		nreq.addHeader(HTTParseElement(buf));
 	}
+	_req.push_back(nreq);
 }
 
 int webserv::run()
@@ -222,7 +228,7 @@ int webserv::run()
 			if (m[i].fd == s)//new connection
 				onConnect();
 			else
-				onRecieve(i);
+				onReceive(i);
 		}
 	}
 	return (0);
@@ -231,7 +237,7 @@ int webserv::run()
 
 // GETTERS
 
-Request webserv::getRequest()
+vector<Request> webserv::getRequest()
 {
 	return _req;
 }

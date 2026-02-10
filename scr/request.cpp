@@ -44,7 +44,7 @@ void Request::addHeader(string header)
 	string s1;
 	string s2;
 
-	if (header == "EOF")
+	if (header == "EOF" || !header[0])
 		return;
 
 	int i = 0;
@@ -53,9 +53,6 @@ void Request::addHeader(string header)
 		s1 += header[i];
 		i++;
 	}
-
-	if (!s1.back())
-		throw std::invalid_argument("wtf??");
 
 	i++;
 	while (header[i] && isspace(header[i]))

@@ -16,7 +16,8 @@ class webserv
 		vector<pollfd>	m;//needs to be an array but but :(
 		addrinfo		hints;
 		addrinfo		*res;//for the free really
-		Request			_req;
+		vector<Request>	_req;
+
 
 		string HTTParseElement(char*& buf);
 
@@ -29,10 +30,10 @@ class webserv
 		int		run();
 		int		onConnect();
 		int		onDisconnect(int);//int is client index
-		int		onRecieve(int);
+		int		onReceive(int);
 		int		onSend(int);
 
-		Request getRequest();
+		vector<Request> getRequest();
 
 		void HTTParse(char *buffer);
 };

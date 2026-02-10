@@ -6,7 +6,7 @@ CC = c++
 RM = rm -rf
 NAME = webserv
 
-CFLAGS = -Wall -Wextra -Werror -std=c++98 -g3
+CFLAGS = -Wall -Wextra -std=c++98 -g3
 
 OBJECT = $(SRCS:.cpp=.o)
 
