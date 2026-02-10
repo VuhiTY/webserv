@@ -1,10 +1,6 @@
 
 #include "../inc/webserv.hpp"
 #include "../inc/webconfig.hpp"
-#include<iostream>
-#include<fstream>
-#include<sstream>
-#include<string>//flemme de deplacer pour l'instant c tout 
 
 //"0.0.0.0", 54000 => default values to put in config
 //Ipa is useless, port is used and should be reusable, need to save every res and all their binded s

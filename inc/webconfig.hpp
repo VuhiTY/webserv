@@ -3,11 +3,13 @@
 #include <exception>
 #include <iostream>
 #include <unistd.h>
+#include <fstream>
 #include <ostream>
 #include <sstream>
 #include <fcntl.h>
 #include <vector>
 #include <string>
+#include <cmath> 
 #include <map>
 
 //using std::exception;
@@ -65,7 +67,7 @@ class	webconfig
 		webconfig(char *);
 		~webconfig();
 
-		void	up_path(char *);
+		void		up_path(char *);
 		ConfigC		parse(int&);//int is return value
 		
 		string		is_str(string::iterator& it);

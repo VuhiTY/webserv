@@ -1,9 +1,4 @@
 #include "../inc/webconfig.hpp"
-#include<iostream>
-#include <cmath>
-#include<fstream>
-#include<sstream>
-#include<string>//flemme de deplacer pour l'instant c tout 
 
 ConfigC::ConfigC() : type(MAP), v(0) {}
 ConfigC::ConfigC(TYPE t) : type(t), v(0) {}
@@ -22,11 +17,11 @@ ConfigC& ConfigC::operator==(const ConfigC& o)
 }
 ConfigC::~ConfigC() {}
 
-ConfigC&	ConfigC::operator[](string key)	{ return (m[key]); }
+ConfigC&	ConfigC::operator[](string key)	{ return (m[key]); }//quick use can segfault
 ConfigC&	ConfigC::operator[](int key)	{ return (a[key]); }
 
 void					ConfigC::setType(TYPE t)	{ type = t;		}
-map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	}
+map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	}//NON CONST!!!
 vector<ConfigC>&		ConfigC::getArr()			{ return (a);	}
 string&					ConfigC::getStr()			{ return (s);	}
 double&					ConfigC::getNum()			{ return (v);	}
@@ -86,7 +81,6 @@ int accept(string::iterator& it, char c)
 		it++;
 	if (*it && *it == c)
 	{
-		//cout << *it;
 		it++;
 		return (1);
 	}
@@ -107,6 +101,7 @@ string	webconfig::is_str(string::iterator& it)
 {
 	if (!accept(it, '\"'))
 		throw ExBadChar();
+
 	string	ret;
 	while (!accept(it, '\"'))
 	{
@@ -117,33 +112,31 @@ string	webconfig::is_str(string::iterator& it)
 	}
 	if (ret.size() < 1)
 		throw ExBadChar();//emptychar
+
 	return (ret);
 }
 
 ConfigC webconfig::is_val(string::iterator& it)
 {
-	ConfigC	val(ConfigC::STR);
 	while (*it && std::isspace(*it))
 		it++;
 	if (!*it)
 		throw ExBadChar();
+
+	ConfigC	val(ConfigC::STR);
 	if (*it == '[' || *it == '{')
 		val = is_arr(it);
 	else if (*it == '\"')
-	{
 		val.getStr() = is_str(it);
-		//cout << val.getStr() << endl;
-	}
 	else
 	{
+		val.setType(ConfigC::VAL);
 		string	num;
 		while (*it && std::isdigit(*it))
 		{
 			num.push_back(*it);
 			it++;
 		}
-		//cout << num << endl;
-		val.setType(ConfigC::VAL);
 		if (!string_to_double(num, val.getNum()))
 			throw ExAccess();//limit really
 	}
@@ -154,21 +147,22 @@ ConfigC	webconfig::is_map(string::iterator& it)
 {
 	if (!accept(it, '{'))
 		throw ExBadChar();
-	//cout << "\n";
+
 	ConfigC ret(ConfigC::MAP);
 	map<string, ConfigC> m;
 	while (*it)
 	{
 		string	key = is_str(it);
-		//cout << key;
 		if (!accept(it, ':'))
 			throw ExBadChar();
 		m[key] = is_val(it);
+
 		if (!accept(it, ','))
 			break ;
 	}
 	if (!accept(it, '}'))
 		throw ExBadChar();
+
 	ret.getMap() = m;
 	return (ret);
 }
@@ -177,9 +171,10 @@ ConfigC	webconfig::is_arr(string::iterator& it)
 {
 	if (!accept(it, '['))
 		return (is_map(it));
-	//cout << "\n";
+
 	ConfigC	ret;
 	ret.setType(ConfigC::ARR);
+
 	vector<ConfigC> v;
 	while (*it)
 	{
@@ -189,6 +184,7 @@ ConfigC	webconfig::is_arr(string::iterator& it)
 	}
 	if (!accept(it, ']'))
 		throw ExBadChar();
+
 	ret.getArr() = v;
 	return (ret);
 }
