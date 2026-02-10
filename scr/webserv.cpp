@@ -4,35 +4,69 @@
 
 //"0.0.0.0", 54000 => default values to put in config
 //Ipa is useless, port is used and should be reusable, need to save every res and all their binded s
-webserv::webserv(const string ipAddress, string port) : ipa(ipAddress), p(port), res(NULL) {}
-int	webserv::init()//implement multiple ports pls
+webserv::webserv(ConfigC config) : c(config)
 {
-	s = socket(AF_INET, SOCK_STREAM, 0);
+	try
+	{
+		if (c.getType() != ConfigC::MAP)
+			throw ExInvalidConfig();
+		map<string, ConfigC>& m = c.getMap();
+		if (m.empty())
+			throw ExInvalidConfig();
+		map<string, ConfigC> d = m.at("default").getMap();//check for more needed parameters
+		vector<ConfigC> cp = m.at("port").getArr();
+		if (m["port"].getType() != ConfigC::ARR)
+			throw ExInvalidConfig();
+		vector<string> p;
+		for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
+		{
+			if ((*it).getType() != ConfigC::STR)
+				throw ExInvalidConfig();
+			p.push_back((*it).getStr());
+		}//missing default/special config
+		for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
+		{
+			if (init(*it))
+				continue ;
+			cout << (*it) << " initialised successfully" << endl;
+		}
+		run();
+	}
+	catch (...) {}
+}
+int	webserv::init(string p)//implement multiple ports pls
+{
+	if (p.empty())
+		return (cerr << "invalid port" << endl, 1);
 	//s = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0); //linux only
+	int s = socket(AF_INET, SOCK_STREAM, 0);
 	if (s < 0)
 		return (cerr << "socket() failed in init" << endl, 1);
-	int on = 1;
-	int err = setsockopt(s, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
-	if (err < 0)
+	int on = 1; //on or off
+	if (0 > setsockopt(s, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on)))
 		return (close(s), cerr << "reusable sockets failed in init" << endl, 1);
-	hints.ai_flags     = AI_PASSIVE;
-	hints.ai_protocol  = 0;
-	hints.ai_addrlen   = 0;
-	hints.ai_addr      = NULL;
-	hints.ai_canonname = NULL;
-	hints.ai_next      = NULL;
-	hints.ai_family = AF_INET; //check if settings are correct
+
+	hints.ai_flags		= AI_PASSIVE;
+	hints.ai_protocol	= 0;
+	hints.ai_addrlen	= 0;
+	hints.ai_addr		= NULL;
+	hints.ai_canonname	= NULL;
+	hints.ai_next		= NULL;
+	hints.ai_family		= AF_INET; //check if settings are correct
 	hints.ai_socktype = SOCK_STREAM;
-	err = getaddrinfo(NULL, p.c_str(), &hints, &res);//dont forget to freeaddr//NULL is the server name .config
-	if (err < 0)
+
+	//res[p] gets created on the spot
+	res[p] = NULL;
+	if (0 > getaddrinfo(NULL, p.c_str(), &hints, &(res[p])))//dont forget to freeaddr//NULL can be replaced by "localhost"
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
-	err = bind(s, res->ai_addr, res->ai_addrlen);
-	if (err < 0)
-		return (close(s), freeaddrinfo(res), cerr << "bind() failed in init" << endl, 1);
-	err = listen(s, SOMAXCONN);
-	if (err < 0)
-		return (close(s), freeaddrinfo(res), cerr << "listen() failed in init" << endl, 1);
+	if (0 > bind(s, res[p]->ai_addr, res[p]->ai_addrlen))
+		return (close(s), freeaddrinfo(res[p]), cerr << "bind() failed in init" << endl, 1);
+	if (0 > listen(s, SOMAXCONN))
+		return (close(s), freeaddrinfo(res[p]), cerr << "listen() failed in init" << endl, 1);
 	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK); //for mac
+
+	sl.push_back(s);
+	pl.push_back(p);
 	pollfd add;
 	add.fd = s;
 	add.events = POLLIN;
@@ -47,11 +81,16 @@ webserv::~webserv()
 		if (m[k].fd > 0)
 		{ close(m[k].fd); } // >:D 
 	}
-	if (res)
-		freeaddrinfo(res);
+	for (map<string, addrinfo *>::iterator it = res.begin(); it != res.end(); it++)
+	{
+		if (it->second)
+			freeaddrinfo(it->second);
+	}
+	/*if (res)
+		freeaddrinfo(res);*/
 }
 
-int	webserv::onConnect() //adds new socket to master[]
+int	webserv::onConnect(int& s) //adds new socket to master[]
 {
 	int ns = 1;
 	while (ns >= 0) //handles every connection in one go
@@ -159,9 +198,16 @@ int webserv::run()
 			if (m[i].revents & POLLERR)
 			//if (m[i].revents != POLLIN)//HUHH
 			{ return (cerr << "revents failed in run" << endl, 1); }
-			if (m[i].fd == s) //new connection
-			{ onConnect(); }
-			else //receive msg
+			int co = false; //new connection?
+			for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
+			{
+				if (m[i].fd == *it) //new connection
+				{
+					co = true;
+					onConnect(*it);
+				}
+			}
+			if (co == false) //receive msg
 			{ onReceive(i); }
 		}
 	}
@@ -181,15 +227,9 @@ int	main(int ac, char **av) // D:< *stab stab*
 	ConfigC config = parser.parse(err);
 	if (err)
 		return (err);
+	//return (0);
 	(void)config;
 
-	/*int a = config.getArr()[0].getMap()["id"].getNum();
-	int b = config[0]["id"].getNum();
-	cout << a << " = " << b << endl;*/
-
-	webserv	serv("0.0.0.0", "54000");//handle errors with exceptions ?
-	if (serv.init())
-		return (1);
-	serv.run();
+	webserv	serv(config);//should run as many init as config has ports
 	return (0);
 }

@@ -40,6 +40,7 @@ class ConfigC//Config Class
 	ConfigC&	operator[](int);
 
 	void					setType(TYPE);
+	TYPE					getType();
 	map<string, ConfigC>&	getMap();
 	vector<ConfigC>&		getArr();
 	string&					getStr();
@@ -70,10 +71,10 @@ class	webconfig
 		void		up_path(char *);
 		ConfigC		parse(int&);//int is return value
 		
-		string		is_str(string::iterator& it);
-		ConfigC		is_val(string::iterator& it);
-		ConfigC		is_map(string::iterator& it);
-		ConfigC		is_arr(string::iterator& it);
+		string		is_str(string::iterator& it, string::iterator& end);
+		ConfigC		is_val(string::iterator& it, string::iterator& end);
+		ConfigC		is_map(string::iterator& it, string::iterator& end);
+		ConfigC		is_arr(string::iterator& it, string::iterator& end);
 
 		//exceptions
 		class ExAccess : public std::exception { public :

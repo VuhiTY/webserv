@@ -1,0 +1,29 @@
+{
+	"port" : ["54000", "55000", "56000"],
+	"default" :
+	{
+		"id": 1,
+		"url": "https://example.com/chapter/12",
+		"dm": "example.com",
+		"src": "https://example.com",
+		"title": "Example Series",
+		"ch": 12,
+		"max": 24,
+		"st": 1,
+		"note": "Paused halfway, good quality",
+		"tag": ["reading", "series", "tech"]
+  	},
+	"54000" :
+	{
+		"id": 1,
+		"url": "https://example.com/chapter/12",
+		"dm": "example.com",
+		"src": "https://example.com",
+		"title": "Example Series",
+		"ch": 12,
+		"max": 24,
+		"st": 1,
+		"note": "Paused halfway, good quality",
+		"tag": ["reading", "series", "tech"]
+  	}
+}
