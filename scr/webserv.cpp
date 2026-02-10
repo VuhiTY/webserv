@@ -193,7 +193,7 @@ int webserv::run()
 		{
 			if (m[i].revents == 0) //not me
 			{ continue ; }
-			if ((m[i].revents & POLLHUP) || (m[i].revents & POLLRDHUP))
+			if ((m[i].revents & POLLHUP))
 				cout << "disco2" << endl;
 			if (m[i].revents & POLLERR)
 			//if (m[i].revents != POLLIN)//HUHH
