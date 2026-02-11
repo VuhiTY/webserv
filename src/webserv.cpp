@@ -200,7 +200,7 @@ int	webserv::onSend(int &i) //send message to client
 // onSend but you can specify the file you want to send
 int webserv::onSend(int& i, string file)
 {
-	std::ifstream f(file.data());
+	std::ifstream f(file.c_str());
 	std::string content;
 	if (f)
 	{
@@ -212,9 +212,16 @@ int webserv::onSend(int& i, string file)
 	}
 
 	ostringstream oss;
-    oss << "HTTP/1.1 404 Not Found\r\n"
-    	<< "Content-Type: text/html\r\n"
-    	<< "Connection: close\r\n"
+    //oss << "HTTP/1.1 404 Not Found\r\n";
+    oss << "HTTP/1.1 200 OK\r\n";
+	string ext = getExtension(file);
+	if (ext == ".css")
+    	oss << "Content-Type: text/css\r\n";
+	else if (ext == ".html")
+    	oss << "Content-Type: text/html\r\n";
+	else
+		oss << "Content-Type: image/gif\r\n";
+    oss << "Connection: close\r\n"
 		<< "\r\n"; // end of headers
 
 	if (content.empty())
@@ -290,6 +297,13 @@ void webserv::HTTParse(const char* buf)
 			break;
 		nreq.addHeader(HTTParseElement(buf));
 	}
+
+	// adjusting path
+	string path = nreq.getPath();
+	while (static_cast<int>(path.find("%20")) != -1)
+		path.replace(path.find("%20"), 3, " ");
+	nreq.setPath("." + path);
+
 	_req.push_back(nreq);
 }
 

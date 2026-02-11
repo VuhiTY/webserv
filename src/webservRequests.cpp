@@ -32,12 +32,10 @@ int webserv::handleGET(int& i)
 	string path = req.getPath();
 	string ext = getExtension(path);
 
-	// req.printRequest();
+	req.printRequest();
 
-	if (path == "/")
+	if (path == "./")
 		return (onSend(i));
-
-	path.insert(0, 1, '.');
 
 	// checking if file exists or if file has no extension
 	std::ifstream file(path.c_str());

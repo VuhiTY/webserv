@@ -1,0 +1,88 @@
+body{
+	background: black;
+}
+.back{
+	background:linear-gradient(#00ffcc, #59a6a6);
+	display:table;
+}
+.table{
+	margin-left: auto;
+	margin-right:auto;
+	width:50%;
+}
+.animal{
+	height: 350px;
+	position: relative;
+	left: 35%;
+}
+.onglet{
+	background: linear-gradient(#00ace6, #00ffcc);
+	padding-top: 15px;
+	width:100%;
+}
+
+.active{
+	background: linear-gradient(#59a6a6, #00ffcc);
+}
+.inactive{
+	background: linear-gradient(rgb(0, 153, 204), #00ffcc);
+	opacity: 90%;
+}
+.inac{
+	filter: grayscale(50%);
+}
+.active,.inactive{
+	border-top-style: solid;
+	border-top-width: 5px;
+	border-top-color:  #009999;
+	border-top-left-radius: 50px;
+	border-top-right-radius: 50px;
+	padding-top: 5px;
+	text-align:center;
+}
+.inactive:hover{
+	position: relative;
+	bottom: 10px;
+}
+.pok{
+	margin: auto;
+	border-top-style: solid;
+	border-top-width: 5px;
+	border-top-color: rgb(89, 166, 166);
+	border-spacing: 80px;
+}
+.text{
+	text-align: center;
+	background: rgb(89, 166, 166);
+	border-radius: 50px;
+	margin: 80px;
+	padding: 20px;
+	width:50%;
+}
+.top, .bottom{
+	position: relative;
+	left:50px;
+}
+.middle{
+	position: relative;
+	right: 50%;
+}
+.home{
+	text-align: center;
+	position: absolute;
+	left:49%;
+	position: relative;
+	bottom: 20px;
+	border-radius: 100%;
+}
+.home:hover{
+	animation: rotation 1s infinite linear;
+}
+@keyframes rotation {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(359deg);
+  }
+}
