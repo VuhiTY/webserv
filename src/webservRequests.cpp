@@ -13,7 +13,7 @@ int webserv::execPy(int& i, string path)
 		char *const argv[] = {
 		const_cast<char*>("/usr/bin/python3"), // argv[0]
 		const_cast<char*>(path.c_str()),      // argv[1]
-		nullptr	};
+		NULL	};
 
 		dup2(m[i].fd, STDOUT_FILENO);
 		close(m[i].fd);
@@ -32,7 +32,7 @@ int webserv::handleGET(int& i)
 	string path = req.getPath();
 	string ext = getExtension(path);
 
-	// req.printRequest();
+	req.printRequest();
 
 	if (path == "/")
 		return (onSend(i));
@@ -40,7 +40,7 @@ int webserv::handleGET(int& i)
 	path.insert(0, 1, '.');
 
 	// checking if file exists or if file has no extension
-	std::ifstream file(path);
+	std::ifstream file(path.c_str());
 	if (!file || ext == "noext")// if not, send 404
 	{
 		errno = 0;
