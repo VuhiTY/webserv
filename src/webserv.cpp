@@ -208,9 +208,10 @@ int webserv::onSend(int& i, string file)
 	ostringstream oss;
     //oss << "HTTP/1.1 404 Not Found\r\n";
     oss << "HTTP/1.1 200 OK\r\n";
-	if (file.find_last_of(".css"))
+	string ext = getExtension(file);
+	if (ext == ".css")
     	oss << "Content-Type: text/css\r\n";
-	else if (file.find_last_of(".html"))
+	else if (ext == ".html")
     	oss << "Content-Type: text/html\r\n";
 	else
 		oss << "Content-Type: image/gif\r\n";
