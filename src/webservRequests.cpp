@@ -32,7 +32,7 @@ int webserv::handleGET(int& i)
 	string path = req.getPath();
 	string ext = getExtension(path);
 
-	req.printRequest();
+	// req.printRequest();
 
 	if (path == "/")
 		return (onSend(i));
@@ -51,9 +51,6 @@ int webserv::handleGET(int& i)
 	if (ext == ".py")
 		return (execPy(i, path));
 
-	else if (ext == ".html")
-		return (onSend(i, path));
-	
 	else
 		return (onSend(i, path));
 
