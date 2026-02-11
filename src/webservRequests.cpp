@@ -32,7 +32,7 @@ int webserv::handleGET(int& i)
 	string path = req.getPath();
 	string ext = getExtension(path);
 
-	req.printRequest();
+	// req.printRequest();
 
 	if (path == "./")
 		return (onSend(i));

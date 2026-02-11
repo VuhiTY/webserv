@@ -153,7 +153,8 @@ int	webserv::onReceive(int &i) //read message => Disconnect or other
 		try
 		{
 			HTTParse(buff.c_str());
-			onSend(i);
+			handleRequests(i);
+			_req.erase(_req.begin());
 		}
 		catch(const std::exception& e)
 		{
@@ -207,9 +208,9 @@ int webserv::onSend(int& i, string file)
 		std::ostringstream ss;
 	// Read entire file into stringstream
 		ss<<f.rdbuf();
-	// Convert to string
+
 		content = ss.str();
-	}
+	}	// Convert to string
 
 	ostringstream oss;
     //oss << "HTTP/1.1 404 Not Found\r\n";
