@@ -213,6 +213,8 @@ int webserv::onSend(int& i, string file)
     	oss << "Content-Type: text/css\r\n";
 	else if (ext == ".html")
     	oss << "Content-Type: text/html\r\n";
+	else if (ext == ".ico")
+		oss << "Content-Type: image/x-icon\r\n";
 	else
 		oss << "Content-Type: image/gif\r\n";
     oss << "Connection: close\r\n"
@@ -233,7 +235,7 @@ int webserv::onSend(int& i, string file)
 	return (0);
 }
 
-string webserv::HTTParseElement(char*& buf)
+string webserv::HTTParseElement(const char*& buf)
 {
 	string element;
 
@@ -264,7 +266,7 @@ string webserv::HTTParseElement(char*& buf)
 	return (element);
 }
 
-void webserv::HTTParse(char* buf)
+void webserv::HTTParse(const char* buf)
 {
 	if (!(*buf))
 		throw std::invalid_argument("wtf??");
