@@ -191,7 +191,6 @@ int	webserv::onSend(int &i) //send message to client
 	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
-
 	onDisconnect(i);
 	return (0);
 }
