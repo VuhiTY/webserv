@@ -290,6 +290,13 @@ void webserv::HTTParse(char* buf)
 			break;
 		nreq.addHeader(HTTParseElement(buf));
 	}
+
+	// adjusting path
+	string path = nreq.getPath();
+	while (static_cast<int>(path.find("%20")) != -1)
+		path.replace(path.find("%20"), 3, " ");
+	nreq.setPath("." + path);
+
 	_req.push_back(nreq);
 }
 
