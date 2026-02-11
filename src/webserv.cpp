@@ -176,7 +176,7 @@ int	webserv::onSend(int &i) //send message to client
     std::ostringstream oss;
     oss << "HTTP/1.1 200 OK\r\n";
     oss << "Cache-Control: no-cache, private\r\n";
-    oss << "Content-Type: text/html\r\n"; //needs to be modified for content
+    oss << "Content-Type: text/html; charset=utf-8\r\n"; //needs to be modified for content
     oss << "Content-Length: " << content.size() << "\r\n";
     // oss << "Connection: close\r\n";
     oss << "\r\n";
@@ -212,7 +212,7 @@ int webserv::onSend(int& i, string file)
 	if (ext == ".css")
     	oss << "Content-Type: text/css\r\n";
 	else if (ext == ".html")
-    	oss << "Content-Type: text/html\r\n";
+    	oss << "Content-Type: text/html; charset=utf-8\r\n";
 	else if (ext == ".ico")
 		oss << "Content-Type: image/x-icon\r\n";
 	else
