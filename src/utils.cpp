@@ -7,6 +7,9 @@ string getExtension(string file)
 	while (i > 0 && file[i] != '.')
 		i--;
 	
+	if (i == 0)
+		return ("noext");
+	
 	string extension;
 
 	while (i < file.size())

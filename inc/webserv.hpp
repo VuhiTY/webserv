@@ -24,6 +24,7 @@ class webserv
 
 		int 	handleRequests(int&);
 		int		handleGET(int&);
+		int		execPy(int&, string path);
 
 	public:
 
@@ -36,6 +37,7 @@ class webserv
 		int		onDisconnect(int &); //int is client index
 		int		onReceive(int &);
 		int		onSend(int &);
+		int 	onSend(int& i, string file);
 
 		vector<Request> getRequest();
 

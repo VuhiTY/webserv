@@ -100,7 +100,7 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 		if (ns < 0)
 		{
 			if (errno != EWOULDBLOCK)
-				cout << "Invalid connection" << endl;
+				cout << "Invalid connection: " << errno << endl;
 			break ;
 		}
 		//fcntl(ns, F_SETFL, fcntl(ns, F_GETFL) | O_NONBLOCK); //makes socket non blocking
@@ -116,7 +116,7 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 
 int	webserv::onDisconnect(int &i) //remove socket from master[]
 {
-	cout << "Disconnect" << endl;//ERROR NOT TRIGGERED
+	cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
 	close(m[i].fd);
 	vector<pollfd> n;
 	for (int k = 0; k < (int)m.size(); k++)
@@ -133,6 +133,7 @@ int	webserv::onReceive(int &i) //read message => Disconnect or other
 {
 	char buffer[4096];
 	int len = recv(m[i].fd, buffer, 4096, 0);
+	buffer[len] = '\0';
 	/*cout << "HIIIH" << endl;
 	cout << "n: " << len << endl;*/
 	if (len < 0)
@@ -141,8 +142,6 @@ int	webserv::onReceive(int &i) //read message => Disconnect or other
 		onDisconnect(i);
 	else
 	{
-		buffer[len] = '\0';
-
 		try
 		{
 			HTTParse(buffer);
@@ -187,6 +186,41 @@ int	webserv::onSend(int &i) //send message to client
 	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
+
+	onDisconnect(i);
+	return (0);
+}
+
+// onSend but you can specify the file you want to send
+int webserv::onSend(int& i, string file)
+{
+	std::ifstream f(file);
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+	// Read entire file into stringstream
+		ss<<f.rdbuf();
+	// Convert to string
+		content = ss.str();
+	}
+
+	ostringstream oss;
+    oss << "HTTP/1.1 404 Not Found\r\n"
+    	<< "Content-Type: text/html\r\n"
+    	<< "Connection: close\r\n"
+		<< "\r\n"; // end of headers
+
+	if (content.empty())
+		oss << "<h1>wtf\?\?</h1>";
+	else
+		oss << content;
+
+	string html = oss.str();
+
+	int wr = write(m[i].fd, html.data(), html.size());
+	if (wr < static_cast<int>(html.size()))
+		cerr << "write error" << endl;
 
 	onDisconnect(i);
 	return (0);
