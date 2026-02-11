@@ -1,9 +1,9 @@
 #pragma once
 
 #include <map>
+#include <cmath>
 #include <vector>
 #include <cerrno>
-#include <cmath>
 #include <poll.h>
 #include <stdio.h>
 #include <netdb.h>
@@ -33,3 +33,5 @@ using std::vector;
 using std::map;
 using std::exception;
 using std::ostringstream;
+
+string getExtension(string file);

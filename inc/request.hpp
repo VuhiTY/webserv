@@ -23,4 +23,7 @@ class Request
 		void setPath(string path);
 		void setHTTPVersion(string version);
 		void addHeader(string header);
+
+		// member functions
+		int printRequest();
 };
