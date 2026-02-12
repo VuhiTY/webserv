@@ -218,17 +218,6 @@ int webserv::onSend(int& i, string file)
         oss << "Content-Type: image/gif\r\n";
     oss << "Connection: close\r\n"
         << "\r\n"; // end of headers
-	/*ostringstream oss;
-    //oss << "HTTP/1.1 404 Not Found\r\n";
-    oss << "HTTP/1.1 200 OK\r\n";
-	if (file.find_last_of(".css") >= 0)
-    	oss << "Content-Type: text/css\r\n";
-	else if (file.find_last_of(".html"))
-    	oss << "Content-Type: text/html\r\n";
-	else
-		oss << "Content-Type: image/gif\r\n";
-    oss << "Connection: close\r\n"
-		<< "\r\n"; // end of headers*/
 
 	if (content.empty())
 		oss << "<h1>wtf\?\?</h1>";

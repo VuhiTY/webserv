@@ -2,28 +2,19 @@
 	"port" : ["54000", "55000", "56000"],
 	"default" :
 	{
-		"id": 1,
-		"url": "https://example.com/chapter/12",
-		"dm": "example.com",
-		"src": "https://example.com",
-		"title": "Example Series",
-		"ch": 12,
-		"max": 24,
-		"st": 1,
-		"note": "Paused halfway, good quality",
-		"tag": ["reading", "series", "tech"]
+		"pg_is_directory": "Data/errors_html/404.html",
+		"pg_not_found": "Data/errors_html/404.html",
+		"home": "Data/Title.html",
+		"page": "Data/Pages",
+		"cl_max_size": 2048,
+		"data_base": "Data/database",
+		"listing": true,
+		"upload": true,
+		"method": ["GET", "POST", "DELETE"],
+		"redirect": "whatever/huh"
   	},
-	"54000" :
+	"55000" :
 	{
-		"id": 1,
-		"url": "https://example.com/chapter/12",
-		"dm": "example.com",
-		"src": "https://example.com",
-		"title": "Example Series",
-		"ch": 12,
-		"max": 24,
-		"st": 1,
-		"note": "Paused halfway, good quality",
-		"tag": ["reading", "series", "tech"]
+		"home" : "Data/file.html"
   	}
 }

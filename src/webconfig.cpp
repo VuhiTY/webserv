@@ -114,6 +114,27 @@ ConfigC webconfig::is_val(string::iterator& it, string::iterator& end)
 			num.push_back(*it);
 			it++;
 		}
+		string	sbool("false");
+		for (int i = 0; i <= 1; i++)
+		{
+			if (!num.empty())
+				break ;
+			for (string::iterator check = sbool.begin(); check != sbool.end() ; check++)
+			{
+				if (!accept(it, end, *check))
+					break ;
+				num.push_back(*check);
+			}
+			if (num == sbool)
+			{
+				num.clear();
+				num.push_back(i + '0');
+			}
+			else if (!num.empty())
+				throw ExBadChar();
+			sbool.clear();
+			sbool.append("true");
+		}
 		if (!string_to_double(num, val.getNum()))
 		{
 			it = end;
