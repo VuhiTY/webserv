@@ -32,8 +32,6 @@ int webserv::handleGET(int& i)
 	string path = req.getPath();
 	string ext = getExtension(path);
 
-	// req.printRequest();
-
 	if (path == "./")
 		return (onSend(i));
 
@@ -56,6 +54,30 @@ int webserv::handleGET(int& i)
 	return (0);
 }
 
+int webserv::handlePOST_test_help(int& i)
+{
+	Request req = _req.front();
+	string filename = "Data/database_ig";
+	filename += req.getPath().substr(1, req.getPath().size() - 1);
+	filename += ".csv";
+	std::ofstream new_file(filename.c_str());
+	cout << "\n\n " << req.getPath() << "\n\n\n\n" << filename << endl;
+	string line = "hihhhhh\nahahsa\nkl,samsl\nama<<<<<<<<\n<<<<<<<<<<<<<\n<<<\n\n\n\n\nmskldmladmlsa";
+	// while (std::getline(file, line)) // we'll need to update this to read the POST's body i think (okay maybe not)
+	// {
+	// 	std::size_t start = 0;
+	// 	std::string humtest;
+	// 	while ((start = line.find(s1, start)) != std::string::npos)
+	// 	{
+	// 		line = line.substr(0, start) + s2 + line.substr(start + s1.length());
+	// 		start += s1.length();
+	// 	}
+		new_file << line << std::endl;
+	// } 
+	new_file.close();
+	return (onSend(i), 1);
+}
+
 int webserv::handleRequests(int& i)
 {
 	if (_req.empty())
@@ -64,12 +86,16 @@ int webserv::handleRequests(int& i)
 	Request req = _req.front();
 	string method = req.getMethod();
 
+	// cout << method << ' ' << req.getPath() << ' ' << req.getHTTPVersion() << endl << endl;
 	if (method == "GET")
 		return handleGET(i);
-	// else if (method == "POST")
-	// {
-
-	// }
+	else if (method == "POST")
+	{
+		req.printRequest();
+		handlePOST_test_help(i);
+		// onDisconnect(i);
+		return (0);
+	}
 	// else if (method == "DELETE")
 	// {
 

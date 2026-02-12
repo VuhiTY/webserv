@@ -19,5 +19,6 @@ int	main(int ac, char **av) // D:< *stab stab*
 	(void)config;
 
 	webserv	serv(config); //should run as many init as config has ports
+	serv.run();
 	return (0);
 }
