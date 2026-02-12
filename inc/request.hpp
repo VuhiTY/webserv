@@ -21,6 +21,7 @@ class Request
 		string getPath();
 		string getHTTPVersion();
 		map<string, string> getHeaders();
+		string getBody();
 
 		// member functions
 		int printRequest();
