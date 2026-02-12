@@ -12,7 +12,7 @@ webserv::webserv(ConfigC config) : c(config)
 		map<string, ConfigC>& m = c.getMap();
 		if (m.empty())
 			throw ExInvalidConfig();
-		map<string, ConfigC> d = m.at("default").getMap();//check for more needed parameters
+		map<string, ConfigC> d = m.at("default").getMap(); //check for more needed parameters
 		vector<ConfigC> cp = m.at("port").getArr();
 		if (m["port"].getType() != ConfigC::ARR)
 			throw ExInvalidConfig();
@@ -22,7 +22,7 @@ webserv::webserv(ConfigC config) : c(config)
 			if ((*it).getType() != ConfigC::STR)
 				throw ExInvalidConfig();
 			p.push_back((*it).getStr());
-		}//missing default/special config
+		} //missing default/special config
 		for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
 		{
 			if (init(*it))
@@ -114,50 +114,41 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 	return (0);
 }
 
-int	webserv::onDisconnect(int &i) //remove socket from master[]
+int	webserv::onDisconnect() //remove socket from master[]
 {
 	cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
-	close(m[i].fd);
+	close(m[isock].fd);
 	vector<pollfd> n;
 	for (int k = 0; k < (int)m.size(); k++)
 	{
-		if (i != k)
+		if (isock != k)
 			n.push_back(m[k]);
 	}
-	i--;
+	isock--;
 	m = n;
 	return (0);
 }
 
-int	webserv::onReceive(int &i) //read message => Disconnect or other
+int	webserv::onReceive() //read message => Disconnect or other
 {
 	char buffer[4096];
-	int len = recv(m[i].fd, buffer, 4096, 0);
+	int len = recv(m[isock].fd, buffer, 4096, 0);
 	buffer[len] = '\0';
 	/*cout << "HIIIH" << endl;
 	cout << "n: " << len << endl;*/
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
 	else if (len == 0)
-		onDisconnect(i);
+		onDisconnect();
 	else
 	{
-		try
-		{
-			HTTParse(buffer);
-			handleRequests(i);
-			_req.erase(_req.begin());
-		}
-		catch(const std::exception& e)
-		{
-			std::cerr << e.what() << '\n';
-			return (1);
-		}
+		_req.push_back(Request(buffer));
+		_req.back().printRequest();
 	}
 	return (0);
 }
 
-int	webserv::onSend(int &i) //send message to client
+int	webserv::onSend() //send message to client
 {
 	/*std::ostringstream tmp;
 	tmp << "<h1>mamamiiiiia<h1>";
@@ -183,16 +174,16 @@ int	webserv::onSend(int &i) //send message to client
     oss << content;
     string msg = oss.str(); //temporary easy html => needs to read from real html
 
-	int bs = send(m[i].fd, msg.c_str(), msg.size(), 0);
+	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
 
-	onDisconnect(i);
+	onDisconnect();
 	return (0);
 }
 
 // onSend but you can specify the file you want to send
-int webserv::onSend(int& i, string file)
+int webserv::onSend(string file)
 {
 	std::ifstream f(file.c_str());
 	std::string content;
@@ -227,80 +218,53 @@ int webserv::onSend(int& i, string file)
 
 	string html = oss.str();
 
-	int wr = write(m[i].fd, html.data(), html.size());
+	int wr = write(m[isock].fd, html.data(), html.size());
 	if (wr < static_cast<int>(html.size()))
 		cerr << "write error" << endl;
 
-	onDisconnect(i);
+	onDisconnect();
 	return (0);
 }
 
-string webserv::HTTParseElement(const char*& buf)
+int webserv::handleRequests(Request req)
 {
-	string element;
+	if (_req.empty())
+		return (1);
 
-	// calls for headers
-	if (*buf == '\n')
+	string method = req.getMethod();
+
+	req.printRequest();
+
+	if (method == "GET")
 	{
-		buf++;
-		if (!*buf || *buf == '\n')
-			return ("EOF");
-
-		// there should be a new header to add
-		while (*buf && *buf != '\n')
+		switch (req.handleGET())
 		{
-			element += *buf;
-			buf++;
+			case -1:
+				onSend("Data/errors_html/404.html");
+				break;
+
+			case 1:
+				onSend(req.getPath());
+				break;
+
+			case 2:
+				req.execPy(m[isock].fd, req.getPath());
+				onDisconnect();
+				break;
+
+			default:
+				return onSend();
 		}
-		return (element);
 	}
+		// else if (method == "POST")
+		// {
 
-	// calls for the first line of the request
-	while (*buf && *buf != ' ' && *buf != '\n')
-	{
-		element += *buf;
-		buf++;
-	}
-	if (*buf != '\n')
-		buf++;
-	return (element);
-}
+		// }
+		// else if (method == "DELETE")
+		// {
 
-void webserv::HTTParse(const char* buf)
-{
-	if (!(*buf))
-		throw std::invalid_argument("wtf??");
-
-	Request nreq;
-	// first call returns method
-	nreq.setMethod(HTTParseElement(buf));
-
-	// second call returns path
-	nreq.setPath(HTTParseElement(buf));
-
-	// third call returns HTTP version
-	nreq.setHTTPVersion(HTTParseElement(buf));
-
-	// subsequent calls return headers
-
-	if (!*buf)
-		return;
-	nreq.addHeader(HTTParseElement(buf));
-
-	while (*buf)
-	{
-		if (!buf[1] || std::isspace(buf[1]))
-			break;
-		nreq.addHeader(HTTParseElement(buf));
-	}
-
-	// adjusting path
-	string path = nreq.getPath();
-	while (static_cast<int>(path.find("%20")) != -1)
-		path.replace(path.find("%20"), 3, " ");
-	nreq.setPath("." + path);
-
-	_req.push_back(nreq);
+		// }
+	return (0);
 }
 
 int webserv::run()
@@ -311,12 +275,12 @@ int webserv::run()
 	{
 		cw = poll(m.data(), m.size(), (1 * 60 * 1000)); //time is 1min but default should be in config
 		if (cw < 0)
-		{ return (cerr << "Poll failed" << endl, 1); }
+			return (cerr << "Poll failed" << endl, 1);
 		if (cw == 0)
-		{ return (cout << "server timeout (programmed)" << endl, 0); }
-		for (int i = 0; i < (int)m.size(); i++) //check connection belongs to who
+			return (cout << "server timeout (programmed)" << endl, 0);
+		for (isock = 0; isock < (int)m.size(); isock++) //check connection belongs to who
 		{
-			short ev = m[i].revents;
+			short ev = m[isock].revents;
 			if (ev == 0)//not me
 				continue ;
 			if (ev & (POLLERR | POLLNVAL))
@@ -326,20 +290,28 @@ int webserv::run()
 			}
 			if (ev & POLLHUP)
 			{
-				onDisconnect(i);
+				onDisconnect();
 				continue;
 			}
 			int co = false; //new connection?
 			for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
 			{
-				if (m[i].fd == *it) //new connection
+				if (m[isock].fd == *it) //new connection
 				{
 					co = true;
 					onConnect(*it);
 				}
 			}
 			if (co == false) //receive msg
-				onReceive(i);
+				onReceive();
+			for (unsigned int i = 0; i < _req.size(); i++)
+			{
+				if (handleRequests(_req[i]) == 0)
+				{
+					_req.erase(_req.begin());
+					i--;
+				}
+			}
 		}
 	}
 	return (0);
