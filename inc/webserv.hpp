@@ -25,6 +25,7 @@ class webserv
 		int 	handleRequests(int&);
 		int		handleGET(int&);
 		int		handlePOST_test_help(int&);
+		int 	handleDELETE(int&);
 		int		execPy(int&, string path);
 
 	public:

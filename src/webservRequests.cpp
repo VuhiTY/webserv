@@ -75,7 +75,23 @@ int webserv::handlePOST_test_help(int& i)
 		new_file << line << std::endl;
 	// } 
 	new_file.close();
-	return (onSend(i), 1);
+	return (onSend(i), 0);
+}
+
+int webserv::handleDELETE(int& i)
+{
+	Request req = _req.front();
+	string filename = "Data/database_ig";
+	filename += req.getPath().substr(1, req.getPath().size() - 1);
+	filename += ".csv";
+	string mama = filename.substr(0, filename.find_last_of("/"));
+	if (access(filename.c_str(), F_OK) != 0)
+		return (onSend(i), 1); // 404 file not found
+	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+		return (onSend(i), 1); // 403 forbidden
+	if (std::remove(filename.c_str()))
+		return (onSend(i), 1); // 500 Internal Server Error
+	return (onSend(i), 0);
 }
 
 int webserv::handleRequests(int& i)
@@ -86,20 +102,13 @@ int webserv::handleRequests(int& i)
 	Request req = _req.front();
 	string method = req.getMethod();
 
-	// cout << method << ' ' << req.getPath() << ' ' << req.getHTTPVersion() << endl << endl;
+	cout << method << ' ' << req.getPath() << ' ' << req.getHTTPVersion() << endl << endl;
 	if (method == "GET")
 		return handleGET(i);
 	else if (method == "POST")
-	{
-		req.printRequest();
-		handlePOST_test_help(i);
-		// onDisconnect(i);
-		return (0);
-	}
-	// else if (method == "DELETE")
-	// {
-
-	// }
+		return (handlePOST_test_help(i), 0);
+	else if (method == "DELETE")
+		return (handleDELETE(i), 0);
 	else
 		return (onSend(i), 1);
 }
