@@ -15,6 +15,37 @@ int Request::printRequest()
 	return 0;
 }
 
+string Request::HTTParseElement(const char*& buf)
+{
+	string element;
+
+	// calls for headers
+	if (*buf == '\n')
+	{
+		buf++;
+		if (!*buf || *buf == '\n')
+			return ("EOF");
+
+		// there should be a new header to add
+		while (*buf && *buf != '\n')
+		{
+			element += *buf;
+			buf++;
+		}
+		return (element);
+	}
+
+	// calls for the first line of the request
+	while (*buf && *buf != ' ' && *buf != '\n')
+	{
+		element += *buf;
+		buf++;
+	}
+	if (*buf != '\n')
+		buf++;
+	return (element);
+}
+
 /// GETTERS
 string Request::getMethod()
 {
@@ -34,6 +65,11 @@ string Request::getHTTPVersion()
 map<string, string> Request::getHeaders()
 {
 	return _headers;
+}
+
+string Request::getBody()
+{
+	return _body;
 }
 
 /// SETTERS
@@ -78,4 +114,45 @@ void Request::addHeader(string header)
 	}
 
 	_headers[s1] = s2;
+}
+
+// ------------- CONSTRUCTORS & DESTRUCTORS ------------
+
+Request::Request() {}
+
+Request::Request(const char* buf)
+{
+	cout << "helloo request " << endl;
+	// first call returns method
+	_method = HTTParseElement(buf);
+
+	// second call returns path
+	_path = HTTParseElement(buf);
+
+	// adjusting path
+	string path = _path;
+	while (static_cast<int>(path.find("%20")) != -1)
+		path.replace(path.find("%20"), 3, " ");
+	_path = "." + path;
+
+	// third call returns HTTP version
+	_HTTPVersion = HTTParseElement(buf);
+
+	// subsequent calls until newline return headers
+	if (!*buf)
+		return;
+	addHeader(HTTParseElement(buf));
+
+	while (*buf)
+	{
+		if (!buf[1] || std::isspace(buf[1]))
+			break;
+		addHeader(HTTParseElement(buf));
+	}
+
+	if (*buf && _method == "POST")
+	{
+		buf++;
+		_body = buf;
+	}
 }
