@@ -1,0 +1,93 @@
+#background{
+	background-image: url(../image/background.png);
+	background-size: cover;
+}
+.titre{
+	position: absolute;
+	left:35%;
+	height: 150px;
+}
+.elements{
+	position: absolute;
+	top: 20%;
+	left: 41%;
+}
+.link:hover{
+	position: relative;
+	bottom: 10px;
+}
+.X{
+	float:left;
+	position: absolute;
+	left: 75%;
+	top: 80px;
+	border-bottom-right-radius: 30%;
+}
+.Y{
+	float:right;
+	position: absolute;
+	right: 75%;
+	top: 80px;
+	border-top-left-radius: 42%;
+}
+.pokeball{
+	height: 200px;
+	position: absolute;
+	top: 55%;
+	left: 43%;
+}
+.boy{
+	position: absolute;
+	left: 8%;
+	bottom: 0px;
+	float:left;
+}
+.girl{
+	position: absolute;
+	right: 0px;
+	bottom: 0px;
+	float: left;
+}
+.boy, .girl{
+	height: 500px;
+}
+.Petites{
+	text-align: center;
+	position: absolute;
+	left:46%;
+	bottom:0%;
+	border-radius: 100%;
+	animation: rotation 30s infinite linear;
+}
+.Petites:hover{
+	animation: rotation 3s infinite linear;
+}
+@font-face{
+		font-family: Pixel;
+	src: url(advanced_pixel-7.ttf);
+}
+.paragraphe{
+	font-family: Pixel;
+	text-align: center;
+	text-shadow: 10px;
+	color: blue;
+	background-color: white;
+	border-style: solid;
+	border-radius: 5px;
+	padding-left:10px;
+	padding-right:10px;
+	padding-top:5px;
+	padding-bottom:5px;
+	margin-left: 30%;
+	margin-right: 30%;
+	position: absolute;
+	top: 30%;
+}
+@keyframes rotation {
+  from {
+    transform: rotate(~deg);
+  }
+  to {
+    transform: rotate(359deg);
+  }
+}
