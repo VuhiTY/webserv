@@ -79,13 +79,16 @@ string	webconfig::is_str(string::iterator& it, string::iterator& end)
 	string	ret;
 	while (!accept(it, end, '\"'))
 	{
-		if (!*it)
+		if (it == end)
 			throw ExBadChar();
 		ret.push_back(*it);
 		it++;
 	}
-	if (ret.size() < 1)
-		throw ExBadChar();//emptychar
+	if (ret.empty())
+	{
+		it = end;
+		throw ExEmpty();//emptychar
+	}
 
 	return (ret);
 }
@@ -94,7 +97,7 @@ ConfigC webconfig::is_val(string::iterator& it, string::iterator& end)
 {
 	while (it != end && std::isspace(*it))
 		it++;
-	if (!*it)
+	if (it == end)
 		throw ExBadChar();
 
 	ConfigC	val(ConfigC::STR);
@@ -112,7 +115,10 @@ ConfigC webconfig::is_val(string::iterator& it, string::iterator& end)
 			it++;
 		}
 		if (!string_to_double(num, val.getNum()))
-			throw ExAccess();//limit really
+		{
+			it = end;
+			throw ExEmpty();//limit really
+		}
 	}
 	return (val);
 }
@@ -124,7 +130,7 @@ ConfigC	webconfig::is_map(string::iterator& it, string::iterator& end)
 
 	ConfigC ret(ConfigC::MAP);
 	map<string, ConfigC> m;
-	while (*it)
+	while (it != end)
 	{
 		string	key = is_str(it, end);
 		if (!accept(it, end, ':'))
@@ -150,7 +156,7 @@ ConfigC	webconfig::is_arr(string::iterator& it, string::iterator& end)
 	ret.setType(ConfigC::ARR);
 
 	vector<ConfigC> v;
-	while (*it)
+	while (it != end)
 	{
 		v.push_back(is_val(it, end));
 		if (!accept(it, end, ','))
@@ -166,7 +172,9 @@ ConfigC	webconfig::is_arr(string::iterator& it, string::iterator& end)
 ConfigC	webconfig::parse(int& ret)
 {
 	ConfigC	data(ConfigC::MAP);
-	string::iterator	it;
+	std::string content;
+	string::iterator	it = content.begin();
+	string::iterator	end = content.end();
 	//verify acces, open file, read all, store in map, sufficient info?
 	try
 	{
@@ -176,7 +184,7 @@ ConfigC	webconfig::parse(int& ret)
 		if (0 > fd)
 			throw ExAccess();
 		std::ifstream f(def_path.c_str()); 
-		std::string content;
+		//std::string content;
 		if (f)
 		{
 			std::ostringstream ss;
@@ -185,7 +193,7 @@ ConfigC	webconfig::parse(int& ret)
 		}
 		close(fd);
 		it = content.begin();
-		string::iterator end = content.end();
+		end = content.end();
 		data = is_arr(it, end);
 		cout << "Successful config file" << endl;
 		ret = 0;
@@ -193,7 +201,7 @@ ConfigC	webconfig::parse(int& ret)
 	catch (std::exception& e)
 	{
 		cerr << e.what();
-		if (*it)
+		if (it != end)
 			cerr << " " << *it;
 		cerr << endl;
 		ret = 1;

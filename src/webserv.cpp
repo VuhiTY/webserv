@@ -5,33 +5,32 @@
 //Ipa is useless, port is used and should be reusable, need to save every res and all their binded s
 webserv::webserv(ConfigC config) : c(config)
 {
-	try
+	if (c.getType() != ConfigC::MAP)
+		throw ExInvalidConfig();
+	map<string, ConfigC>& m = c.getMap();
+	if (m.empty())
+		throw ExInvalidConfig();
+	map<string, ConfigC> d = m.at("default").getMap();//check for more needed parameters
+	vector<ConfigC> cp = m.at("port").getArr();
+	if (m["port"].getType() != ConfigC::ARR)
+		throw ExInvalidConfig();
+	vector<string> p;
+	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
-		if (c.getType() != ConfigC::MAP)
+		if ((*it).getType() != ConfigC::STR)
 			throw ExInvalidConfig();
-		map<string, ConfigC>& m = c.getMap();
-		if (m.empty())
-			throw ExInvalidConfig();
-		map<string, ConfigC> d = m.at("default").getMap();//check for more needed parameters
-		vector<ConfigC> cp = m.at("port").getArr();
-		if (m["port"].getType() != ConfigC::ARR)
-			throw ExInvalidConfig();
-		vector<string> p;
-		for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
-		{
-			if ((*it).getType() != ConfigC::STR)
-				throw ExInvalidConfig();
-			p.push_back((*it).getStr());
-		}//missing default/special config
-		for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
-		{
-			if (init(*it))
-				continue ;
-			cout << (*it) << " initialised successfully" << endl;
-		}
-		run();
+		p.push_back((*it).getStr());
+	}//missing default/special config
+	for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
+	{
+		if (init(*it))
+			continue ;
+		cout << (*it) << " initialised successfully" << endl;
 	}
-	catch (...) {}
+	if (pl.empty())
+		throw ExInvalidConfig();
+		//run();
+	//catch (...) {}
 }
 
 int	webserv::init(string p)//implement multiple ports pls
@@ -208,14 +207,28 @@ int webserv::onSend(int& i, string file)
 	ostringstream oss;
     //oss << "HTTP/1.1 404 Not Found\r\n";
     oss << "HTTP/1.1 200 OK\r\n";
-	if (file.find_last_of(".css"))
+    string ext = getExtension(file);
+    if (ext == ".css")
+        oss << "Content-Type: text/css\r\n";
+    else if (ext == ".html")
+        oss << "Content-Type: text/html; charset=utf-8\r\n";
+    else if (ext == ".ico")
+        oss << "Content-Type: image/x-icon\r\n";
+    else
+        oss << "Content-Type: image/gif\r\n";
+    oss << "Connection: close\r\n"
+        << "\r\n"; // end of headers
+	/*ostringstream oss;
+    //oss << "HTTP/1.1 404 Not Found\r\n";
+    oss << "HTTP/1.1 200 OK\r\n";
+	if (file.find_last_of(".css") >= 0)
     	oss << "Content-Type: text/css\r\n";
 	else if (file.find_last_of(".html"))
     	oss << "Content-Type: text/html\r\n";
 	else
 		oss << "Content-Type: image/gif\r\n";
     oss << "Connection: close\r\n"
-		<< "\r\n"; // end of headers
+		<< "\r\n"; // end of headers*/
 
 	if (content.empty())
 		oss << "<h1>wtf\?\?</h1>";

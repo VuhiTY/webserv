@@ -65,4 +65,7 @@ class	webconfig
 		class ExBadChar : public std::exception { public :
 		const char *what() const throw()
 		{ return ("Error: config file had an unexpected character"); } };
+		class ExEmpty : public std::exception { public :
+		const char *what() const throw()
+		{ return ("Error: config file had an empty input"); } };
 };

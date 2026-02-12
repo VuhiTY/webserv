@@ -18,6 +18,15 @@ int	main(int ac, char **av) // D:< *stab stab*
 	//return (0);
 	(void)config;
 
-	webserv	serv(config); //should run as many init as config has ports
+	try
+	{
+		webserv	serv(config); //should run as many init as config has ports
+		serv.run();
+	}
+	catch (exception& e)
+	{
+		cerr << e.what() << endl;
+		return (1);
+	}
 	return (0);
 }
