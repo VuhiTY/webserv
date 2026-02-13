@@ -7,6 +7,10 @@ webserv::webserv(ConfigC config) : c(config)
 {
 	try
 	{
+		webconfig html;
+		html.up_path("Data/sys/html_codes.json");
+		int e = 0;
+		codes = html.parse(e);
 		if (c.getType() != ConfigC::MAP)
 			throw ExInvalidConfig();
 		map<string, ConfigC>& m = c.getMap();
@@ -107,14 +111,14 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 		add.events = POLLIN;
 		add.revents = 0;
 		m.push_back(add);
-		cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
+		// cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
 	}
 	return (0);
 }
 
 int	webserv::onDisconnect() //remove socket from master[]
 {
-	cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
+	// cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
 	close(m[isock].fd);
 	vector<pollfd> n;
 	for (int k = 0; k < (int)m.size(); k++)
@@ -155,11 +159,95 @@ int	webserv::onReceive() //read message => Disconnect or other
 	return (0);
 }
 
-int	webserv::onSend() //send message to client
+string	webserv::headerMaker(string c, size_t l)
 {
-	/*std::ostringstream tmp;
-	tmp << "<h1>mamamiiiiia<h1>";
-	string content = tmp.str();*/
+	std::ostringstream oss;
+	if (codes.getMap().find(c) == codes.getMap().end())
+		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500"), oss.str());
+	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
+	oss << "Cache-Control: no-cache, private\r\n";
+	oss << "Content-Type: text/html; charset=utf-8\r\n";
+	oss << "Content-Length: " << l << "\r\n";
+	// oss << "Connection: close\r\n";
+	oss << "\r\n";
+	return (oss.str());
+}
+
+string	webserv::headerMaker(string c, string x, size_t l)
+{
+	std::ostringstream oss;
+	if (codes.getMap().find(c) == codes.getMap().end())
+		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500"), oss.str());
+	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
+	oss << "Cache-Control: no-cache, private\r\n";
+	if (x == ".css")
+    	oss << "Content-Type: text/css\r\n";
+	else if (x == ".html")
+    	oss << "Content-Type: text/html; charset=utf-8\r\n";
+	else if (x == ".ico")
+		oss << "Content-Type: image/x-icon\r\n";
+	else
+		oss << "Content-Type: image/gif\r\n";
+	oss << "Content-Length: " << l << "\r\n";
+	// oss << "Connection: close\r\n";
+	oss << "\r\n";
+	return (oss.str());
+}
+
+int	webserv::onSendErr(string c) // cuz nilde is crying
+{
+	std::ostringstream oss;
+	std::string filename = "Data/errors_html/" + c + ".html";
+	std::ifstream f(filename.c_str());
+	if (f.fail())
+		return (std::cerr << "no error.html found !!!" << endl, 1);
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+		ss << f.rdbuf();
+		content = ss.str();
+	}
+	oss << headerMaker(c, content.size());
+	if (oss.str().empty())
+		return (1);
+	oss << content;
+	string msg = oss.str();
+	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
+	if (bs < (int)msg.size())
+		cout << "Issue with send" << endl;
+	onDisconnect();
+	return (0);
+}
+
+int	webserv::onSendC(string c) //send message to client
+{
+	std::ifstream f("Data/Title.html");
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+		ss << f.rdbuf();
+		content = ss.str();
+	}
+	std::ostringstream oss;
+	oss << headerMaker(c, content.size());
+	if (oss.str().empty())
+		return (1);
+	oss << content;
+	string msg = oss.str();
+	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
+	if (bs < (int)msg.size())
+		cout << "Issue with send" << endl;
+	onDisconnect();
+	return (0);
+}
+
+/*int	webserv::onSend() //send message to client
+{
+// 	std::ostringstream tmp;
+// 	tmp << "<h1>mamamiiiiia<h1>";
+// 	string content = tmp.str();*
 
 	std::ifstream f("Data/Title.html");
 	std::string content;
@@ -171,7 +259,7 @@ int	webserv::onSend() //send message to client
 	// Convert to string
 		content = ss.str();
 	}
-    std::ostringstream oss;
+	std::ostringstream oss;
 	oss << "HTTP/1.1 200 OK\r\n";
 	oss << "Cache-Control: no-cache, private\r\n";
 	oss << "Content-Type: text/html; charset=utf-8\r\n"; //needs to be modified for content
@@ -187,7 +275,7 @@ int	webserv::onSend() //send message to client
 
 	onDisconnect();
 	return (0);
-}
+}*/
 
 // onSend but you can specify the file you want to send
 int webserv::onSend(string file)
@@ -205,18 +293,41 @@ int webserv::onSend(string file)
 
 	ostringstream oss;
     //oss << "HTTP/1.1 404 Not Found\r\n";
-    oss << "HTTP/1.1 200 OK\r\n";
 	string ext = getExtension(file);
-	if (ext == ".css")
-    	oss << "Content-Type: text/css\r\n";
-	else if (ext == ".html")
-    	oss << "Content-Type: text/html; charset=utf-8\r\n";
-	else if (ext == ".ico")
-		oss << "Content-Type: image/x-icon\r\n";
+    oss << headerMaker("200", ext, content.size());
+
+	if (content.empty())
+		oss << "<h1>wtf\?\?</h1>";
 	else
-		oss << "Content-Type: image/gif\r\n";
-    oss << "Connection: close\r\n"
-		<< "\r\n"; // end of headers
+		oss << content;
+
+	string html = oss.str();
+
+	int wr = write(m[isock].fd, html.data(), html.size());
+	if (wr < static_cast<int>(html.size()))
+		cerr << "write error" << endl;
+
+	onDisconnect();
+	return (0);
+}
+
+int webserv::onSend_tst(string file, string c)
+{
+	std::ifstream f(file.c_str());
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+	// Read entire file into stringstream
+		ss<<f.rdbuf();
+
+		content = ss.str();
+	}	// Convert to string
+
+	ostringstream oss;
+    //oss << "HTTP/1.1 404 Not Found\r\n";
+	string ext = getExtension(file);
+    oss << headerMaker(c, ext, content.size());
 
 	if (content.empty())
 		oss << "<h1>wtf\?\?</h1>";
@@ -235,6 +346,7 @@ int webserv::onSend(string file)
 
 int webserv::handleRequests(Request req)
 {
+	int c = 0;
 	if (_req.empty())
 		return (1);
 
@@ -247,11 +359,11 @@ int webserv::handleRequests(Request req)
 		switch (req.handleGET())
 		{
 			case -1:
-				onSend("Data/errors_html/404.html");
+				onSendErr("404");
 				break;
 
 			case 1:
-				onSend(req.getPath());
+				onSend_tst(req.getPath(), "200");
 				break;
 
 			case 2:
@@ -260,14 +372,22 @@ int webserv::handleRequests(Request req)
 				break;
 
 			default:
-				return onSend();
+				return onSendC("200");
 		}
 	}
 	else if (method == "POST")
-		return (onSend(), req.handlePOST_test_help());
+		c = req.handlePOST_test_help();
 	else if (method == "DELETE")
-		return (onSend(), req.handleDELETE());
-	return (0);
+		c = req.handleDELETE();
+	else
+		c = 405;
+	ostringstream oss;
+	oss << c;
+	if (c >= 400)
+		return (onSendErr(oss.str()));
+	if (c < 100)
+		return (c);
+	return (onSendC(oss.str()));
 }
 
 int webserv::run()
@@ -284,7 +404,7 @@ int webserv::run()
 		for (isock = 0; isock < (int)m.size(); isock++) //check connection belongs to who
 		{
 			short ev = m[isock].revents;
-			if (ev == 0)//not me
+			if (ev == 0) //not me
 				continue ;
 			if (ev & (POLLERR | POLLNVAL))
 			{

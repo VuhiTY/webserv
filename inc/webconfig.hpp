@@ -50,7 +50,7 @@ class	webconfig
 		webconfig(char *);
 		~webconfig();
 
-		void		up_path(char *);
+		void		up_path(const char *);
 		ConfigC		parse(int&); //int is return value
 		
 		string		is_str(string::iterator& it, string::iterator& end);

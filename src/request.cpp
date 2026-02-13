@@ -122,7 +122,7 @@ Request::Request() {}
 
 Request::Request(const char* buf)
 {
-	cout << "helloo request " << endl;
+	// cout << "helloo request " << endl;
 	// first call returns method
 	_method = HTTParseElement(buf);
 
