@@ -168,7 +168,7 @@ int	webserv::onSend() //send message to client
     oss << "HTTP/1.1 200 OK\r\n";
     oss << "Cache-Control: no-cache, private\r\n";
     oss << "Content-Type: text/html; charset=utf-8\r\n"; //needs to be modified for content
-    oss << "Content-Length: " << content.size() << "\r\n";
+    // oss << "Content-Length: " << content.size() << "\r\n";
     // oss << "Connection: close\r\n";
     oss << "\r\n";
     oss << content;
