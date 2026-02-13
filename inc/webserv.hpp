@@ -20,7 +20,7 @@ class webserv
 		ConfigC					codes; //code - message
 		vector<Request>			_req;
 
-		int 	isock;
+		int isock;
 
 		int 	handleRequests(Request);
 
@@ -36,7 +36,7 @@ class webserv
 		int		onDisconnect(); //int is client index
 		int		onReceive();
 		// int		onSend();
-		int		onSendC(string c);
+		int		onSendC(string);
 		int 	onSend(string file);
 		int 	onSend_tst(string file, string c);
 		int		onSendErr(string c);
@@ -45,6 +45,7 @@ class webserv
 
 		string	headerMaker(string c, string x, size_t l);
 		string	headerMaker(string code, size_t l);
+		void	check_default();
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

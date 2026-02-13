@@ -21,12 +21,22 @@ class ConfigC //Config Class
 	ConfigC&	operator[](string);
 	ConfigC&	operator[](int);
 
+	template<typename T>
+	T& 						get(); // primary template
 	void					setType(TYPE);
 	TYPE					getType();
 	map<string, ConfigC>&	getMap();
 	vector<ConfigC>&		getArr();
 	string&					getStr();
 	double&					getNum();
+	/*TYPE					getType() const;
+	map<string, ConfigC>	getMap() const;
+	vector<ConfigC>			getArr() const;
+	string					getStr() const;
+	double					getNum() const;*/
+	class ExWrongVal : public std::exception { public :
+		const char *what() const throw()
+	{ return ("Error: called the wrong type value for ConfigC"); } };
 
 	private :
 
@@ -65,4 +75,7 @@ class	webconfig
 		class ExBadChar : public std::exception { public :
 		const char *what() const throw()
 		{ return ("Error: config file had an unexpected character"); } };
+		class ExEmpty : public std::exception { public :
+		const char *what() const throw()
+		{ return ("Error: config file had an empty input"); } };
 };

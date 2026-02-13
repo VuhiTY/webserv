@@ -14,7 +14,7 @@ class Request
 		int fd;
 
 		string	HTTParseElement(const char*& buf);
-
+//
 	public:
 		// getters
 		string getMethod();
@@ -25,7 +25,7 @@ class Request
 
 		// member functions
 		int printRequest();
-		int handleRequests(Request);
+		//int handleRequests(Request);
 		int handleGET();
 		int	handlePOST_test_help();
 		int handleDELETE();

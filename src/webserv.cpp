@@ -1,42 +1,57 @@
 
 #include "webserv.hpp"
 
+void	webserv::check_default()
+{
+	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	d.at("PageIsDirectory").get<string>();
+	d.at("PageNotFound").get<string>();
+	d.at("Redirect").get<string>();
+	d.at("Database").get<string>();
+	d.at("Home").get<string>();
+	d.at("Page").get<string>();
+	d.at("Listing").get<double>();
+	d.at("Upload").get<double>();
+	d.at("ClientMaxBodySize").get<double>();
+	vector<ConfigC> m = d.at("Method").get<vector<ConfigC> >();
+	vector<string> met;
+	met.push_back("GET");
+	met.push_back("POST");
+	met.push_back("DELETE");
+	for (vector<string>::iterator it = met.begin(); it != met.end(); it++)
+	{
+		size_t i;
+		for (i = 0; i < m.size(); i++)
+		{
+			if (m[i].get<string>() == *it)
+				break ;
+		}
+		if (i == m.size())
+			throw ExInvalidConfig();
+	}
+}
+
 //"0.0.0.0", 54000 => default values to put in config
 //Ipa is useless, port is used and should be reusable, need to save every res and all their binded s
 webserv::webserv(ConfigC config) : c(config)
 {
-	try
+	webconfig html;
+	html.up_path("Data/sys/html_codes.json");
+	int e = 0;
+	codes = html.parse(e);
+	check_default();
+	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
+	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
-		webconfig html;
-		html.up_path("Data/sys/html_codes.json");
-		int e = 0;
-		codes = html.parse(e);
-		if (c.getType() != ConfigC::MAP)
-			throw ExInvalidConfig();
-		map<string, ConfigC>& m = c.getMap();
-		if (m.empty())
-			throw ExInvalidConfig();
-		map<string, ConfigC> d = m.at("default").getMap(); //check for more needed parameters
-		vector<ConfigC> cp = m.at("port").getArr();
-		if (m["port"].getType() != ConfigC::ARR)
-			throw ExInvalidConfig();
-		vector<string> p;
-		for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
-		{
-			if ((*it).getType() != ConfigC::STR)
-				throw ExInvalidConfig();
-			p.push_back((*it).getStr());
-		} //missing default/special config
-		for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
-		{
-			if (init(*it))
-				continue ;
-			cout << (*it) << " initialised successfully" << endl;
-		}
-	}
-	catch (...) {}
+		if (!init((*it).get<string>()))
+			cout << (*it).getStr() << " initialised successfully" << endl;
+	} //missing default/special config
+	if (pl.empty())
+		throw ExInvalidConfig();
 }
-int	webserv::init(string p) //implement multiple ports pls
+
+int	webserv::init(string p)//implement multiple ports pls
 {
 	if (p.empty())
 		return (cerr << "invalid port" << endl, 1);
@@ -89,8 +104,6 @@ webserv::~webserv()
 		if (it->second)
 			freeaddrinfo(it->second);
 	}
-	/*if (res)
-		freeaddrinfo(res);*/
 }
 
 int	webserv::onConnect(int& s) //adds new socket to master[]
@@ -181,6 +194,8 @@ string	webserv::headerMaker(string c, string x, size_t l)
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500"), oss.str());
 	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
 	oss << "Cache-Control: no-cache, private\r\n";
+	/*oss << "Authorization: Digest uname=<uname>,"
+		<< "psw=<psw>\r\n"*/
 	if (x == ".css")
     	oss << "Content-Type: text/css\r\n";
 	else if (x == ".html")
@@ -221,9 +236,12 @@ int	webserv::onSendErr(string c) // cuz nilde is crying
 	return (0);
 }
 
-int	webserv::onSendC(string c) //send message to client
+int	webserv::onSendC(string co) //send message to client
 {
-	std::ifstream f("Data/Title.html");
+	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	string path = d.at("Home").get<string>();
+	std::ifstream f(path.c_str());
 	std::string content;
 	if (f)
 	{
@@ -232,7 +250,7 @@ int	webserv::onSendC(string c) //send message to client
 		content = ss.str();
 	}
 	std::ostringstream oss;
-	oss << headerMaker(c, content.size());
+	oss << headerMaker(co, content.size());
 	if (oss.str().empty())
 		return (1);
 	oss << content;

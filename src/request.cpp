@@ -66,7 +66,6 @@ map<string, string> Request::getHeaders()
 {
 	return _headers;
 }
-
 string Request::getBody()
 {
 	return _body;
