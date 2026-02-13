@@ -19,12 +19,9 @@ class webserv
 		map<string, addrinfo *>	res; //port - adress
 		vector<Request>			_req;
 
+		int isock;
 
-		string	HTTParseElement(char*& buf);
-
-		int 	handleRequests(int&);
-		int		handleGET(int&);
-		int		execPy(int&, string path);
+		int 	handleRequests(Request);
 
 	public:
 
@@ -34,14 +31,12 @@ class webserv
 		int		init(string); //port
 		int		run();
 		int		onConnect(int &); //listening socket
-		int		onDisconnect(int &); //int is client index
-		int		onReceive(int &);
-		int		onSend(int &);
-		int 	onSend(int& i, string file);
+		int		onDisconnect(); //int is client index
+		int		onReceive();
+		int		onSend();
+		int 	onSend(string file);
 
 		vector<Request> getRequest();
-
-		void HTTParse(char *buffer);
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

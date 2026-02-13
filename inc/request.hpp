@@ -8,22 +8,36 @@ class Request
 		string _method;
 		string _path;
 		string _HTTPVersion;
-		map<string, string> _headers;
+		map<string, string> _headers;//
+		string _body;
 
+		int fd;
+
+		string	HTTParseElement(const char*& buf);
+//
 	public:
 		// getters
 		string getMethod();
 		string getPath();
 		string getHTTPVersion();
 		map<string, string> getHeaders();
+		string getBody();
 
-		// setters
-		// please dont use these 
+		// member functions
+		int printRequest();
+		int handleRequests(Request);
+		int handleGET();
+		int	handlePOST_test_help();
+		int handleDELETE();
+		void execPy(int socket, string path);
+
+		// setters, you might not want to use these
 		void setMethod(string method);
 		void setPath(string path);
 		void setHTTPVersion(string version);
 		void addHeader(string header);
 
-		// member functions
-		int printRequest();
+		// constructors
+		Request();
+		Request(const char* buf);
 };
