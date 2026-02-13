@@ -52,11 +52,10 @@ int	Request::handlePOST_test_help()
 	if (!new_file.is_open())
 		return (500);
 	if (_path.find("..") != std::string::npos)
-        return 403;
-	cout << _body << endl;
+        return (403);
 	new_file << _body << endl;
 	new_file.close();
-	return (0);
+	return (201);
 }
 
 int Request::handleDELETE()
@@ -66,10 +65,10 @@ int Request::handleDELETE()
 	filename += ".csv";
 	string mama = filename.substr(0, filename.find_last_of("/"));
 	if (access(filename.c_str(), F_OK) != 0)
-		return (1); // 404 file not found
+		return (404);
 	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
-		return (1); // 403 forbidden
+		return (403);
 	if (std::remove(filename.c_str()))
-		return (1); // 500 Internal Server Error
-	return (0);
+		return (500);
+	return (200);
 }

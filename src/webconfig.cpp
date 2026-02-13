@@ -76,7 +76,7 @@ webconfig::webconfig(char * p)
 }
 webconfig::~webconfig() {}
 
-void	webconfig::up_path(char * p)
+void	webconfig::up_path(const char * p)
 {
 	std::ostringstream tmp;
 	tmp << p;
@@ -234,7 +234,7 @@ ConfigC	webconfig::parse(int& ret)
 	try
 	{
 		if (0 > access(def_path.c_str(), R_OK))
-			throw ExAccess();//config file unaccessible
+			throw ExAccess(); //config file unaccessible
 		int fd = open(def_path.c_str(), O_RDONLY);
 		if (0 > fd)
 			throw ExAccess();

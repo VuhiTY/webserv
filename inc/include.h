@@ -1,9 +1,9 @@
 #pragma once
 
 #include <map>
+#include <cmath>
 #include <vector>
 #include <cerrno>
-#include <cmath>
 #include <poll.h>
 #include <stdio.h>
 #include <netdb.h>

@@ -16,7 +16,8 @@ class webserv
 		vector<int>				sl; //listener socket(s) list
 		vector<pollfd>			m; //list of sockets - master
 		addrinfo				hints; //config
-		map<string, addrinfo *>	res; //port - adress
+		map<string, addrinfo *>	res; //port - address
+		ConfigC					codes; //code - message
 		vector<Request>			_req;
 
 		int isock;
@@ -29,15 +30,22 @@ class webserv
 		~webserv();
 
 		int		init(string); //port
+		int		run_error_handling(short ev);
 		int		run();
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive();
-		int		onSend();
+		// int		onSend();
+		int		onSendC(string);
 		int 	onSend(string file);
+		int 	onSend_tst(string file, string c);
+		int		onSendErr(string c);
 
 		vector<Request> getRequest();
-		void			check_default();
+
+		string	headerMaker(string c, string x, size_t l);
+		string	headerMaker(string code, size_t l);
+		void	check_default();
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()
