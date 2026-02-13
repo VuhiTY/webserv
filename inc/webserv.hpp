@@ -30,6 +30,7 @@ class webserv
 		~webserv();
 
 		int		init(string); //port
+		int		run_error_handling(short ev);
 		int		run();
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
