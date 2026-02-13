@@ -45,7 +45,7 @@ int Request::handleGET()
 
 int	Request::handlePOST_test_help()
 {
-	string filename = "Data/database_ig";
+	string filename = "Data/database";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
 	std::ofstream new_file(filename.c_str(), std::ios::app);
@@ -61,7 +61,7 @@ int	Request::handlePOST_test_help()
 
 int Request::handleDELETE()
 {
-	string filename = "Data/database_ig";
+	string filename = "Data/database";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
 	string mama = filename.substr(0, filename.find_last_of("/"));

@@ -2,37 +2,47 @@
 <html>
 <head>
 	<meta charset="UTF-8">
-	<title>My Library</title>
+	<title>Login</title>
 	<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<input type="file" id="file" accept=".json">
-<label for="limit">Number of entries to display:</label>
-<input type="number" id="limit" value="10" min="1">
-<label>
-  <input type="checkbox" id="showAll">
-  Show all entries
-</label>
-<input id="search" placeholder="Search files..." />
-<ul id="results"></ul>
-<button id="refresh">🔄 Refresh List</button>
-<button id="refsearch">🔄 Refresh Search</button>
-<button id="toggleFilterBtn">Show Filter</button>
-<div id="filterContainer" style="display:none; margin:10px 0;">
-  <label>
-    Min ch:
-    <input type="number" id="filterChMin" placeholder="Min ch">
-  </label>
-  <label>
-    Max ch:
-    <input type="number" id="filterChMax" placeholder="Max ch">
-  </label>
-</div>
-<div id="dropHint">Drop a JSON file anywhere</div>
-<input type="file" id="file" accept=".json" hidden>
-<div id="output"></div>
-<button id="scrollTopBtn" title="Go to top">⬆</button>
-<script src="app.js"></script>
+<form action="/upload" method="post" style="background-color:#5cb6ff">
+  <div class="container">
+    <label for="uname"><b>Username</b></label>
+    <input type="text" placeholder="Enter Username" name="uname" required>
+
+    <label for="psw"><b>Password</b></label>
+    <input type="password" placeholder="Enter Password" name="psw" required>
+
+    <button type="submit">Login</button>
+    <label>
+      <input type="checkbox" checked="checked" name="remember"> Remember me
+    </label>
+  </div>
+
+  <div class="container">
+    <span class="psw">Forgot <a href="#">password?</a></span>
+  </div>
+</form>
+<form action="/upload" method="post" style="background-color:#5cb6ff">
+  <div class="container">
+    <label for="uname"><b>Username</b></label>
+    <input type="text" placeholder="Enter Username" name="uname" required>
+
+    <label for="psw"><b>Password</b></label>
+    <input type="password" placeholder="Enter Password" name="psw" required>
+
+    <button type="submit">Sign Up</button>
+    <label>
+      <input type="checkbox" checked="checked" name="remember"> Remember me
+    </label>
+  </div>
+
+  <div class="container">
+    <button type="button" class="cancelbtn">Cancel</button>
+  </div>
+</form>
+<input type="submit" value="Sign in" method="post">
 </body>
 </html>
 

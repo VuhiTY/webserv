@@ -162,7 +162,7 @@ int	webserv::onReceive() //read message => Disconnect or other
 		onDisconnect();
 	else
 	{
-		_req.push_back(Request(buffer));
+		_req.push_back(Request(buff.c_str()));
 		// _req.back().printRequest();
 	}
 	return (0);
@@ -226,6 +226,8 @@ int webserv::onSend(string file)
 	else
 		oss << "Content-Type: image/gif\r\n";
     oss << "Connection: close\r\n"
+		/*<< "Authorization: Digest uname=<uname>,"
+		<< "psw=<psw>\r\n"*/
 		<< "\r\n"; // end of headers
 
 	if (content.empty())

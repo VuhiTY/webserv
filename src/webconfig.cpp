@@ -35,30 +35,30 @@ double					ConfigC::getNum() const		{ return (v);	}*/
 template<>
 double& ConfigC::get<double>()
 {
-    if (this->getType() != ConfigC::VAL)
-        throw ExWrongVal();
-    return this->getNum();
+	if (this->getType() != ConfigC::VAL)
+		throw ExWrongVal();
+	return this->getNum();
 }
 template<>
 string& ConfigC::get<string>()
 {
-    if (this->getType() != ConfigC::STR)
-        throw ExWrongVal();
-    return this->getStr();
+	if (this->getType() != ConfigC::STR)
+		throw ExWrongVal();
+	return this->getStr();
 }
 template<>
 vector<ConfigC>& ConfigC::get<vector<ConfigC> >()
 {
-    if (this->getType() != ConfigC::ARR)
-        throw ExWrongVal();
-    return this->getArr();
+	if (this->getType() != ConfigC::ARR)
+		throw ExWrongVal();
+	return this->getArr();
 }
 template<>
 map<string, ConfigC>& ConfigC::get<map<string, ConfigC> >()
 {
-    if (this->getType() != ConfigC::MAP)
-        throw ExWrongVal();
-    return this->getMap();
+	if (this->getType() != ConfigC::MAP)
+		throw ExWrongVal();
+	return this->getMap();
 }
 
 //include default path pls
