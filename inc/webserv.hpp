@@ -37,6 +37,7 @@ class webserv
 		int 	onSend(string file);
 
 		vector<Request> getRequest();
+		void			check_default();
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

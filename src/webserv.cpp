@@ -1,36 +1,50 @@
 
 #include "webserv.hpp"
 
+void	webserv::check_default()
+{
+	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	d.at("PageIsDirectory").get<string>();
+	d.at("PageNotFound").get<string>();
+	d.at("Redirect").get<string>();
+	d.at("Database").get<string>();
+	d.at("Home").get<string>();
+	d.at("Page").get<string>();
+	d.at("Listing").get<double>();
+	d.at("Upload").get<double>();
+	d.at("ClientMaxBodySize").get<double>();
+	vector<ConfigC> m = d.at("Method").get<vector<ConfigC> >();
+	vector<string> met;
+	met.push_back("GET");
+	met.push_back("POST");
+	met.push_back("DELETE");
+	for (vector<string>::iterator it = met.begin(); it != met.end(); it++)
+	{
+		size_t i;
+		for (i = 0; i < m.size(); i++)
+		{
+			if (m[i].get<string>() == *it)
+				break ;
+		}
+		if (i == m.size())
+			throw ExInvalidConfig();
+	}
+}
+
 //"0.0.0.0", 54000 => default values to put in config
 //Ipa is useless, port is used and should be reusable, need to save every res and all their binded s
 webserv::webserv(ConfigC config) : c(config)
 {
-	if (c.getType() != ConfigC::MAP)
-		throw ExInvalidConfig();
-	map<string, ConfigC>& m = c.getMap();
-	if (m.empty())
-		throw ExInvalidConfig();
-	map<string, ConfigC> d = m.at("default").getMap();//check for more needed parameters
-	vector<ConfigC> cp = m.at("port").getArr();
-	if (m["port"].getType() != ConfigC::ARR)
-		throw ExInvalidConfig();
-	vector<string> p;
+	check_default();
+	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
-		if ((*it).getType() != ConfigC::STR)
-			throw ExInvalidConfig();
-		p.push_back((*it).getStr());
-	}//missing default/special config
-	for (vector<string>::iterator it = p.begin(); it != p.end(); it ++)
-	{
-		if (init(*it))
-			continue ;
-		cout << (*it) << " initialised successfully" << endl;
-	}
+		if (!init((*it).get<string>()))
+			cout << (*it).getStr() << " initialised successfully" << endl;
+	} //missing default/special config
 	if (pl.empty())
 		throw ExInvalidConfig();
-		//run();
-	//catch (...) {}
 }
 
 int	webserv::init(string p)//implement multiple ports pls
@@ -106,14 +120,14 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 		add.events = POLLIN;
 		add.revents = 0;
 		m.push_back(add);
-		cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
+		//cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
 	}
 	return (0);
 }
 
 int	webserv::onDisconnect() //remove socket from master[]
 {
-	cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
+	//cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
 	close(m[isock].fd);
 	vector<pollfd> n;
 	for (int k = 0; k < (int)m.size(); k++)
@@ -154,11 +168,8 @@ int	webserv::onReceive() //read message => Disconnect or other
 	return (0);
 }
 
-int	webserv::onSend() //send message to client
+/*int	webserv::onSend() //send message to client
 {
-	/*std::ostringstream tmp;
-	tmp << "<h1>mamamiiiiia<h1>";
-	string content = tmp.str();*/
 
 	std::ifstream f("Data/Title.html");
 	std::string content;
@@ -186,7 +197,7 @@ int	webserv::onSend() //send message to client
 
 	onDisconnect();
 	return (0);
-}
+}*/
 
 // onSend but you can specify the file you want to send
 int webserv::onSend(string file)
@@ -259,13 +270,13 @@ int webserv::handleRequests(Request req)
 				break;
 
 			default:
-				return onSend();
+				return onSend(c["default"]["Home"].getStr());
 		}
 	}
 	else if (method == "POST")
-		return (onSend(), req.handlePOST_test_help());
+		return (onSend(c["default"]["Home"].getStr()), req.handlePOST_test_help());
 	else if (method == "DELETE")
-		return (onSend(), req.handleDELETE());
+		return (onSend(c["default"]["Home"].getStr()), req.handleDELETE());
 	return (0);
 }
 

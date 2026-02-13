@@ -2,19 +2,19 @@
 	"port" : ["54000", "55000", "56000"],
 	"default" :
 	{
-		"pg_is_directory": "Data/errors_html/404.html",
-		"pg_not_found": "Data/errors_html/404.html",
-		"home": "Data/Title.html",
-		"page": "Data/Pages",
-		"cl_max_size": 2048,
-		"data_base": "Data/database",
-		"listing": true,
-		"upload": true,
-		"method": ["GET", "POST", "DELETE"],
-		"redirect": "whatever/huh"
+		"PageIsDirectory": "Data/errors_html/400.html",
+		"PageNotFound": "Data/errors_html/404.html",
+		"Redirect": "whatever/huh",
+		"Database": "Data/database",
+		"Home": "Data/index.html",
+		"Page": "Data/Pages",
+		"Listing": true,
+		"Upload": true,
+		"ClientMaxBodySize": 2048,
+		"Method": ["GET", "POST", "DELETE"]
   	},
 	"55000" :
 	{
-		"home" : "Data/file.html"
+		"Home" : "Data/index.html"
   	}
 }

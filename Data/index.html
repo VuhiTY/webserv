@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>My Library</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<input type="file" id="file" accept=".json">
+<label for="limit">Number of entries to display:</label>
+<input type="number" id="limit" value="10" min="1">
+<label>
+  <input type="checkbox" id="showAll">
+  Show all entries
+</label>
+<input id="search" placeholder="Search files..." />
+<ul id="results"></ul>
+<button id="refresh">🔄 Refresh List</button>
+<button id="refsearch">🔄 Refresh Search</button>
+<button id="toggleFilterBtn">Show Filter</button>
+<div id="filterContainer" style="display:none; margin:10px 0;">
+  <label>
+    Min ch:
+    <input type="number" id="filterChMin" placeholder="Min ch">
+  </label>
+  <label>
+    Max ch:
+    <input type="number" id="filterChMax" placeholder="Max ch">
+  </label>
+</div>
+<div id="dropHint">Drop a JSON file anywhere</div>
+<input type="file" id="file" accept=".json" hidden>
+<div id="output"></div>
+<button id="scrollTopBtn" title="Go to top">⬆</button>
+<script src="app.js"></script>
+</body>
+</html>
+

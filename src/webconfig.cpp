@@ -26,6 +26,40 @@ map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	} //NON CONST!!!
 vector<ConfigC>&		ConfigC::getArr()			{ return (a);	}
 string&					ConfigC::getStr()			{ return (s);	}
 double&					ConfigC::getNum()			{ return (v);	}
+/*ConfigC::TYPE			ConfigC::getType() const	{ return (type);}
+map<string, ConfigC>	ConfigC::getMap() const		{ return (m);	}
+vector<ConfigC>			ConfigC::getArr() const		{ return (a);	}
+string					ConfigC::getStr() const		{ return (s);	}
+double					ConfigC::getNum() const		{ return (v);	}*/
+
+template<>
+double& ConfigC::get<double>()
+{
+    if (this->getType() != ConfigC::VAL)
+        throw ExWrongVal();
+    return this->getNum();
+}
+template<>
+string& ConfigC::get<string>()
+{
+    if (this->getType() != ConfigC::STR)
+        throw ExWrongVal();
+    return this->getStr();
+}
+template<>
+vector<ConfigC>& ConfigC::get<vector<ConfigC> >()
+{
+    if (this->getType() != ConfigC::ARR)
+        throw ExWrongVal();
+    return this->getArr();
+}
+template<>
+map<string, ConfigC>& ConfigC::get<map<string, ConfigC> >()
+{
+    if (this->getType() != ConfigC::MAP)
+        throw ExWrongVal();
+    return this->getMap();
+}
 
 //include default path pls
 webconfig::webconfig()
