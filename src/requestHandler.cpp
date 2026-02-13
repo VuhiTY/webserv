@@ -53,10 +53,9 @@ int	Request::handlePOST_test_help()
 		return (500);
 	if (_path.find("..") != std::string::npos)
         return (403);
-	// cout << _body << endl;
 	new_file << _body << endl;
 	new_file.close();
-	return (200);
+	return (201);
 }
 
 int Request::handleDELETE()

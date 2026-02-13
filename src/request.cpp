@@ -149,7 +149,7 @@ Request::Request(const char* buf)
 			break;
 		addHeader(HTTParseElement(buf));
 	}
-
+	_body.clear();
 	if (*buf && _method == "POST")
 	{
 		buf++;

@@ -147,13 +147,14 @@ int	webserv::onReceive() //read message => Disconnect or other
 		if (len < (int)sizeof(buffer) || buff.find("\r\n\r\n") != std::string::npos)
 			break;
 	}
+	buff.push_back('\0');
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
 	else if (tlen == 0)
 		onDisconnect();
 	else
 	{
-		_req.push_back(Request(buffer));
+		_req.push_back(Request(buff.c_str()));
 		// _req.back().printRequest();
 	}
 	return (0);
