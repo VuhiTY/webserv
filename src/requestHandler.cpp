@@ -43,3 +43,32 @@ int Request::handleGET()
 	return (0);
 }
 
+int	Request::handlePOST_test_help()
+{
+	string filename = "Data/database";
+	filename += _path.substr(1, _path.size() - 1);
+	filename += ".csv";
+	std::ofstream new_file(filename.c_str(), std::ios::app);
+	if (!new_file.is_open())
+		return (500);
+	if (_path.find("..") != std::string::npos)
+        return (403);
+	new_file << _body << endl;
+	new_file.close();
+	return (201);
+}
+
+int Request::handleDELETE()
+{
+	string filename = "Data/database";
+	filename += _path.substr(1, _path.size() - 1);
+	filename += ".csv";
+	string mama = filename.substr(0, filename.find_last_of("/"));
+	if (access(filename.c_str(), F_OK) != 0)
+		return (404);
+	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+		return (403);
+	if (std::remove(filename.c_str()))
+		return (500);
+	return (200);
+}

@@ -66,7 +66,6 @@ map<string, string> Request::getHeaders()
 {
 	return _headers;
 }
-
 string Request::getBody()
 {
 	return _body;
@@ -122,7 +121,7 @@ Request::Request() {}
 
 Request::Request(const char* buf)
 {
-	cout << "helloo request " << endl;
+	// cout << "helloo request " << endl;
 	// first call returns method
 	_method = HTTParseElement(buf);
 
@@ -149,7 +148,7 @@ Request::Request(const char* buf)
 			break;
 		addHeader(HTTParseElement(buf));
 	}
-
+	_body.clear();
 	if (*buf && _method == "POST")
 	{
 		buf++;
