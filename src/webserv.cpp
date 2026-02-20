@@ -262,6 +262,65 @@ int	webserv::onSendC(string co) //send message to client
 	return (0);
 }
 
+int	webserv::onSendHEAD(string co) //send message to client
+{
+	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	string path = d.at("Home").get<string>();
+	std::ifstream f(path.c_str());
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+		ss << f.rdbuf();
+		content = ss.str();
+	}
+	std::ostringstream oss;
+	oss << headerMaker(co, content.size());
+	if (oss.str().empty())
+		return (1);
+	// oss << content;
+	string msg = oss.str();
+	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
+	if (bs < (int)msg.size())
+		cout << "Issue with send" << endl;
+	onDisconnect();
+	return (0);
+}
+
+int webserv::onSendHEAD(string file, string co)
+{
+	std::ifstream f(file.c_str());
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+	// Read entire file into stringstream
+		ss<<f.rdbuf();
+
+		content = ss.str();
+	}	// Convert to string
+
+	ostringstream oss;
+    //oss << "HTTP/1.1 404 Not Found\r\n";
+	string ext = getExtension(file);
+    oss << headerMaker(co, ext, content.size());
+
+	if (content.empty())
+		oss << "<h1>wtf\?\?</h1>";
+	else
+		oss << content;
+
+	string html = oss.str();
+
+	int wr = write(m[isock].fd, html.data(), html.size());
+	if (wr < static_cast<int>(html.size()))
+		cerr << "write error" << endl;
+
+	onDisconnect();
+	return (0);
+}
+
 /*int	webserv::onSend() //send message to client
 {
 // 	std::ostringstream tmp;
@@ -394,8 +453,29 @@ int webserv::handleRequests(Request req)
 				return onSendC("200");
 		}
 	}
+	else if (method == "HEAD")
+	{
+		switch (req.handleGET())
+		{
+			case -1:
+				onSendHEAD("404");
+				break;
+
+			case 1:
+				onSendHEAD(req.getPath(), "200");
+				break;
+
+			case 2:
+				req.execPy(m[isock].fd, req.getPath());
+				onDisconnect();
+				break;
+
+			default:
+				return onSendHEAD("200");
+		}
+	}
 	else if (method == "POST")
-		c = req.handlePOST_test_help();
+		c = req.handlePOST();
 	else if (method == "DELETE")
 		c = req.handleDELETE();
 	else

@@ -6,7 +6,7 @@
 		"PageNotFound": "Data/errors_html/404.html",
 		"Redirect": "whatever/huh",
 		"Database": "Data/database",
-		"Home": "Data/index.html",
+		"Home": "Data/Title.html",
 		"Page": "Data/Pages",
 		"Listing": true,
 		"Upload": true,
@@ -15,6 +15,6 @@
   	},
 	"55000" :
 	{
-		"Home" : "Data/index.html"
+		"Home" : "Data/Title.html"
   	}
 }

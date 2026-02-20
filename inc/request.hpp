@@ -27,7 +27,9 @@ class Request
 		int printRequest();
 		//int handleRequests(Request);
 		int handleGET();
-		int	handlePOST_test_help();
+		int	handlePOST();
+		int	handlePOSTlogin(string filename);
+		int	handlePOSTsignup(string filename);
 		int handleDELETE();
 		void execPy(int socket, string path);
 

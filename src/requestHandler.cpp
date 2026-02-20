@@ -43,9 +43,34 @@ int Request::handleGET()
 	return (0);
 }
 
-int	Request::handlePOST_test_help()
+// int	Request::handlePOSTlogin(string filename)
+// {
+
+// }
+
+// int	Request::handlePOSTsignup(string filename)
+// {
+// 	filename += _path.substr(1, _path.size() - 1);
+// 	filename += ".csv";
+// 	std::ofstream new_file(filename.c_str(), std::ios::app);
+// 	if (!new_file.is_open())
+// 		return (500);
+// 	if (_path.find("..") != std::string::npos)
+//         return (403);
+// 	return (201);
+// }
+
+int	Request::handlePOST()
 {
 	string filename = "Data/database";
+	// if (_path.find("login"))
+	// {
+	// 	return (handlePOSTlogin("Data/database"));
+	// }
+	// if (_path.find("signup"))
+	// {
+	// 	return (handlePOSTlogin("Data/database"));
+	// }
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
 	std::ofstream new_file(filename.c_str(), std::ios::app);

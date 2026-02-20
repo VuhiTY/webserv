@@ -38,6 +38,8 @@ class webserv
 		// int		onSend();
 		int		onSendC(string);
 		int 	onSend(string file);
+		int 	onSendHEAD(string file, string c);
+		int 	onSendHEAD(string co);
 		int 	onSend_tst(string file, string c);
 		int		onSendErr(string c);
 
