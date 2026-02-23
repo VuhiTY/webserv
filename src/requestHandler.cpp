@@ -62,7 +62,12 @@ int Request::handleGET()
 
 int	Request::handlePOST()
 {
-	string	filename = "Data/database/";
+	string	filename;
+	if (_path[0] == '/')
+		filename = "Data/database";
+	else
+		filename = "Data/database/";
+
 	int		i = 0;
 	// if (_path.find("login"))
 	// {

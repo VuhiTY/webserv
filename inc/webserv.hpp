@@ -36,12 +36,15 @@ class webserv
 		int		onDisconnect(); //int is client index
 		int		onReceive();
 		// int		onSend();
-		int		onSendC(string);
-		int 	onSend(string file);
-		int 	onSendHEAD(string file, string c);
-		int 	onSendHEAD(string co);
-		int 	onSend_tst(string file, string c);
-		int		onSendErr(string c);
+		// int		onSend(string);
+		int		onSend(string, int);
+		// int 	onSend(string file);
+		// int 	onSendHEAD(string file, string c);
+		// int 	onSendHEAD(string co);
+		// int 	onSend_tst(string file, string c);
+		int 	onSend(string file, string c, int);
+		// int		onSendErr(string c);
+		int		onSendErr(string c, int);
 
 		vector<Request> getRequest();
 
