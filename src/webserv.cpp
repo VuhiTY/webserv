@@ -175,20 +175,22 @@ int	webserv::onReceive() //read message => Disconnect or other
 
 string	webserv::headerMaker(string c, size_t l)
 {
+	(void)l;
 	std::ostringstream oss;
 	if (codes.getMap().find(c) == codes.getMap().end())
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500"), oss.str());
 	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
 	oss << "Cache-Control: no-cache, private\r\n";
 	oss << "Content-Type: text/html; charset=utf-8\r\n";
-	oss << "Content-Length: " << l << "\r\n";
-	// oss << "Connection: close\r\n";
+	// oss << "Content-Length: " << l << "\r\n";
+	oss << "Connection: close\r\n";
 	oss << "\r\n";
 	return (oss.str());
 }
 
 string	webserv::headerMaker(string c, string x, size_t l)
 {
+	(void)l;
 	std::ostringstream oss;
 	if (codes.getMap().find(c) == codes.getMap().end())
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500"), oss.str());
@@ -204,8 +206,8 @@ string	webserv::headerMaker(string c, string x, size_t l)
 		oss << "Content-Type: image/x-icon\r\n";
 	else
 		oss << "Content-Type: image/gif\r\n";
-	oss << "Content-Length: " << l << "\r\n";
-	// oss << "Connection: close\r\n";
+	// oss << "Content-Length: " << l << "\r\n";
+	oss << "Connection: close\r\n";
 	oss << "\r\n";
 	return (oss.str());
 }

@@ -62,7 +62,8 @@ int Request::handleGET()
 
 int	Request::handlePOST()
 {
-	string filename = "Data/database";
+	string	filename = "Data/database/";
+	int		i = 0;
 	// if (_path.find("login"))
 	// {
 	// 	return (handlePOSTlogin("Data/database"));
@@ -73,6 +74,8 @@ int	Request::handlePOST()
 	// }
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
+	if (access(filename.c_str(), F_OK))
+		i = 1;
 	std::ofstream new_file(filename.c_str(), std::ios::app);
 	if (!new_file.is_open())
 		return (500);
@@ -80,12 +83,14 @@ int	Request::handlePOST()
         return (403);
 	new_file << _body << endl;
 	new_file.close();
-	return (201);
+	if (i == 0)
+		return (201);
+	return (200);
 }
 
 int Request::handleDELETE()
 {
-	string filename = "Data/database";
+	string filename = "Data/database/";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
 	string mama = filename.substr(0, filename.find_last_of("/"));
