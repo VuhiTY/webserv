@@ -375,24 +375,7 @@ int webserv::handleRequests(Request req)
 
 	if (method == "GET")
 	{
-		switch (req.handleGET())
-		{
-			case -1:
-				onSendErr("404");
-				break;
-
-			case 1:
-				onSend_tst(req.getPath(), "200");
-				break;
-
-			case 2:
-				req.execPy(m[isock].fd, req.getPath());
-				onDisconnect();
-				break;
-
-			default:
-				return onSendC("200");
-		}
+		c = req.handleGET();
 	}
 	else if (method == "POST")
 		c = req.handlePOST_test_help();
@@ -400,13 +383,23 @@ int webserv::handleRequests(Request req)
 		c = req.handleDELETE();
 	else
 		c = 405;
+
 	ostringstream oss;
 	oss << c;
-	if (c >= 400)
+	if (c == 0)
+		return (onSendC("200"));
+	if (c == 1)
+	{
+		req.execPy(m[isock].fd, req.getPath());
+		onDisconnect();
+		return (0);
+	}
+	else if (c >= 400)
 		return (onSendErr(oss.str()));
-	if (c < 100)
-		return (c);
-	return (onSendC(oss.str()));
+	else if (c == 200)
+		return (onSend_tst(req.getPath(), oss.str()));
+	else
+		return (onSendErr("500"));
 }
 
 int webserv::run_error_handling(short ev)
