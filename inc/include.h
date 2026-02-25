@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <ctime>
 #include <cmath>
 #include <vector>
 #include <cerrno>
@@ -8,6 +9,7 @@
 #include <stdio.h>
 #include <netdb.h>
 #include <fcntl.h>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <fstream>
