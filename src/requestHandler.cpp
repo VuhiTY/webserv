@@ -32,13 +32,13 @@ int Request::handleGET()
 	// checking if file exists or if file has no extension
 	std::ifstream file(_path.c_str());
 	if (!file || ext == "noext")// if not, send 404
-		return (-1);
+		return (404);
 
 	if (ext == ".py")
-		return (2);
+		return (1);
 
 	else
-		return (1);
+		return (200);
 
 	return (0);
 }
