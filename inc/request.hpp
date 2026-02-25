@@ -31,6 +31,7 @@ class Request
 		int	handlePOSTlogin(string filename);
 		int	handlePOSTsignup(string filename);
 		int handleDELETE();
+		int	handlePOSTsignup();
 		void execPy(int socket, string path);
 
 		// setters, you might not want to use these

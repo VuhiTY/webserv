@@ -48,17 +48,30 @@ int Request::handleGET()
 
 // }
 
-// int	Request::handlePOSTsignup(string filename)
-// {
-// 	filename += _path.substr(1, _path.size() - 1);
-// 	filename += ".csv";
-// 	std::ofstream new_file(filename.c_str(), std::ios::app);
-// 	if (!new_file.is_open())
-// 		return (500);
-// 	if (_path.find("..") != std::string::npos)
-//         return (403);
-// 	return (201);
-// }
+int	Request::handlePOSTsignup(string filename)
+{
+	int		i = 0;
+	if (_path.find("..") != std::string::npos)
+        return (403);
+	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
+	filename += ".json";
+	if (access(filename.c_str(), F_OK) == 0)
+		return (404); // replace by error if username is taken
+	std::ofstream new_file(filename.c_str());
+	if (!new_file.is_open())
+		return (500);
+	new_file << "{" << endl;
+	for (int j = 0; j < 3; j++) // replace 3 by the user stuff
+	{
+		if (j + 1 < 3)
+			new_file << "\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
+		else
+			new_file << "\"" << filename << "\" : \"" << filename << "\"" << endl;
+	}
+	new_file << "}" << endl;
+	new_file.close();
+	return (201);
+}
 
 int	Request::handlePOST()
 {
@@ -73,12 +86,12 @@ int	Request::handlePOST()
 	// {
 	// 	return (handlePOSTlogin("Data/database"));
 	// }
-	// if (_path.find("signup"))
-	// {
-	// 	return (handlePOSTlogin("Data/database"));
-	// }
+	if (_path.find("/signup"))
+	{
+		return (handlePOSTsignup("Data/database"));
+	}
 	filename += _path.substr(1, _path.size() - 1);
-	filename += ".csv";
+	filename += ".json";
 	if (access(filename.c_str(), F_OK))
 		i = 1;
 	std::ofstream new_file(filename.c_str(), std::ios::app);
@@ -97,7 +110,7 @@ int Request::handleDELETE()
 {
 	string filename = "Data/database/";
 	filename += _path.substr(1, _path.size() - 1);
-	filename += ".csv";
+	filename += ".json";
 	string mama = filename.substr(0, filename.find_last_of("/"));
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
