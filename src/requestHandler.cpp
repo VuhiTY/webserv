@@ -50,7 +50,6 @@ int Request::handleGET()
 
 int	Request::handlePOSTsignup(string filename)
 {
-	int		i = 0;
 	if (_path.find("..") != std::string::npos)
         return (403);
 	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
@@ -61,12 +60,12 @@ int	Request::handlePOSTsignup(string filename)
 	if (!new_file.is_open())
 		return (500);
 	new_file << "{" << endl;
-	for (int j = 0; j < 3; j++) // replace 3 by the user stuff
+	for (int j = 0; j < 3; j++)	// replace 3 by the user stuff
 	{
 		if (j + 1 < 3)
-			new_file << "\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
+			new_file << "\t\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
 		else
-			new_file << "\"" << filename << "\" : \"" << filename << "\"" << endl;
+			new_file << "\t\"" << filename << "\" : \"" << filename << "\"" << endl;
 	}
 	new_file << "}" << endl;
 	new_file.close();
@@ -83,13 +82,9 @@ int	Request::handlePOST()
 
 	int		i = 0;
 	// if (_path.find("login"))
-	// {
 	// 	return (handlePOSTlogin("Data/database"));
-	// }
 	if (_path.find("/signup"))
-	{
 		return (handlePOSTsignup("Data/database"));
-	}
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".json";
 	if (access(filename.c_str(), F_OK))

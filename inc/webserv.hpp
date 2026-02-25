@@ -4,6 +4,8 @@
 #include "include.h"
 #include "webconfig.hpp"
 #include "request.hpp"
+#include "session.hpp"
+#include "user.hpp"
 
 class webserv
 {
@@ -19,6 +21,7 @@ class webserv
 		map<string, addrinfo *>	res; //port - address
 		ConfigC					codes; //code - message
 		vector<Request>			_req;
+		vector<Session>			_ses;
 
 		int isock;
 
