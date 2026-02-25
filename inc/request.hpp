@@ -30,6 +30,7 @@ class Request
 		int handleGET();
 		int	handlePOST_test_help();
 		int handleDELETE();
+		int handleLOGIN();
 		void execPy(int socket, string path);
 
 		// constructors

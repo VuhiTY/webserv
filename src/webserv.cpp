@@ -374,9 +374,7 @@ int webserv::handleRequests(Request req)
 	// req.printRequest();
 
 	if (method == "GET")
-	{
 		c = req.handleGET();
-	}
 	else if (method == "POST")
 		c = req.handlePOST_test_help();
 	else if (method == "DELETE")
@@ -396,7 +394,7 @@ int webserv::handleRequests(Request req)
 	}
 	else if (c >= 400)
 		return (onSendErr(oss.str()));
-	else if (c == 200)
+	else if (c >= 200)
 		return (onSend_tst(req.getPath(), oss.str()));
 	else
 		return (onSendErr("500"));

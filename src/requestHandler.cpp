@@ -45,6 +45,9 @@ int Request::handleGET()
 
 int	Request::handlePOST_test_help()
 {
+	if (_path == "./login")
+		return (handleLOGIN());
+
 	string filename = "Data/database";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
@@ -71,4 +74,28 @@ int Request::handleDELETE()
 	if (std::remove(filename.c_str()))
 		return (500);
 	return (200);
+}
+
+int Request::handleLOGIN()
+{
+	user usr(_body);
+
+	string path("Data/users/" + usr.getName() + ".json");
+	std::ifstream file(path);
+	if (!file)
+		return 404;
+
+	webconfig jsparse;
+	jsparse.up_path(path.c_str());
+
+	int err = 0;
+	ConfigC info = jsparse.parse(err);
+
+	if (info["uname"].getStr() != usr.getName())
+		return 401;
+
+	if (info["psw"].getStr() != usr.getName())
+		return 401;
+
+	return 200;
 }
