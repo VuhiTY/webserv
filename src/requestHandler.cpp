@@ -78,10 +78,12 @@ int Request::handleDELETE()
 
 int Request::handleLOGIN()
 {
-	user usr(_body);
+	User usr(_body);
+	(void)usr;
+	//user usr(_body);
 
 	string path("Data/users/" + usr.getName() + ".json");
-	std::ifstream file(path);
+	std::ifstream file(path.c_str());
 	if (!file)
 		return 404;
 
@@ -89,12 +91,15 @@ int Request::handleLOGIN()
 	jsparse.up_path(path.c_str());
 
 	int err = 0;
-	ConfigC info = jsparse.parse(err);
+	ConfigC info = jsparse.parse(&err);
+
+	if (err == 1)
+		return 500;
 
 	if (info["uname"].getStr() != usr.getName())
 		return 401;
 
-	if (info["psw"].getStr() != usr.getName())
+	if (info["psw"].getStr() != usr.getPsw())
 		return 401;
 
 	return 200;

@@ -11,14 +11,14 @@ static int	roulette(void)
 }
 
 // default constructor
-User::User()
+User::User(string body)
 {
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		id.push_back(characters[roulette() % characters.size()]);
-	name = "User_" + id;
 	theme = roulette() % 2;
-	//cout << name << endl;
+	parse(body);
+	cout << (int)remember << " " << name << " : " << psw << endl;
 }
 // copy constructor
 User::User(const User& o) : id(o.id), name(o.name), theme(o.theme) {}
@@ -35,35 +35,33 @@ User& User::operator=(const User& o)
 }
 // destructor
 User::~User() {}
-//#include "include.h"
 
-user(string body)
+// Getter
+string	User::getName()
 {
-	// setting username
+	return (name);
+}
+
+string	User::getPsw()
+{
+	return (psw);
+}
+
+void	User::parse(string body)
+{
 	int i = 0;
-	while (body[i] == "uname="[i])
-		i++;
 
-	while (body[i] != '&')
-	{
+	// Username
+	while (body[i] && body[i] != '=')
+		i++;
+	while (body[++i] && body[i] != '&')
 		name += body[i];
-		i++;
-	}
-	i++;
-	
-	// setting password
-	int j = 0;
-	while (body[i] == "psw="[j])
-	{
-		i++;
-		j++;
-	}
 
-	while (body[i] && body[i] != '&')
-	{
-		psw += body[i];
+	// Password
+	while (body[i] && body[i] != '=')
 		i++;
-	}
+	while (body[++i] && body[i] != '&')
+		psw += body[i];
 
 	// setting remember mode
 	if (!body[i])

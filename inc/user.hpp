@@ -9,13 +9,22 @@ class User
 	// All info needs to be read from user file
 	string	id;
 	string	name;
+	string	psw;
+	bool	remember;
 	bool	theme;
 //
 	public :
 
-	User();
+	User(string);
 	User(const User&);
 	User& operator=(const User&);
 	~User();
+
+	// Getter
+	string	getName();
+	string	getPsw();
+
+	// Utility
+	void	parse(string);
 //
 };

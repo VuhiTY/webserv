@@ -39,7 +39,7 @@ webserv::webserv(ConfigC config) : c(config)
 	webconfig html;
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
-	codes = html.parse(e);
+	codes = html.parse(&e);
 	check_default();
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)

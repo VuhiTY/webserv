@@ -12,7 +12,7 @@ int	main(int ac, char **av) // D:< *stab stab*
 		parser.up_path(av[1]);
 
 	int err = 0;
-	ConfigC config = parser.parse(err);
+	ConfigC config = parser.parse(&err);
 	if (err)
 		return (err);
 	//return (0);
