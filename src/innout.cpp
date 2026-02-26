@@ -26,6 +26,7 @@ int webserv::handleLOGIN(string _body)
 	if (info["psw"].getStr() != usr.getPsw())
 		return 401;
 
+	redirect = "Data/Title.html";
 	// Create session and add to list
 	for (size_t i = 0; i < _usr.size(); i++)
 	{
@@ -35,7 +36,7 @@ int webserv::handleLOGIN(string _body)
 			_ses.push_back(Session(&_usr[i]));
 			_cookie.push_back(_ses.back().getSetC());
 			_ses.back().upCookie(_cookie);
-			return 200;
+			return 302;
 		}
 	}
 	// Fill info first
@@ -44,5 +45,5 @@ int webserv::handleLOGIN(string _body)
 	_cookie.push_back(_ses.back().getSetC());
 	_ses.back().upCookie(_cookie);
 
-	return 200;
+	return 302;
 }

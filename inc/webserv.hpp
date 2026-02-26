@@ -24,6 +24,7 @@ class webserv
 		vector<Session>			_ses;
 		vector<User>			_usr;
 		vector<string>			_cookie;
+		string					redirect;
 
 		int isock;
 

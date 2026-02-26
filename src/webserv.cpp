@@ -216,7 +216,7 @@ string	webserv::headerMaker(string c, string x, size_t l)
 		oss << "\r\n";
 	// oss << "Connection: close\r\n";
 	oss << "\r\n";
-	cout << oss.str();
+	// cout << oss.str();
 	return (oss.str());
 }
 
@@ -381,9 +381,9 @@ int webserv::handleRequests(Request req)
 
 	string method = req.getMethod();
 	_cookie.clear();
-	//string id = req.getCookies()["sessionId"];
+	redirect = req.getPath();
 
-	req.printRequest();
+	// req.printRequest();
 
 	if (method == "GET")
 		c = req.handleGET();
@@ -408,6 +408,8 @@ int webserv::handleRequests(Request req)
 	}
 	else if (c >= 400)
 		return (onSendErr(oss.str()));
+	else if (c >= 300)
+		return (onSend_tst(redirect, oss.str()));
 	else if (c >= 200)
 		return (onSend_tst(req.getPath(), oss.str()));
 	else
