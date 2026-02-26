@@ -32,13 +32,17 @@ int webserv::handleLOGIN(string _body)
 		if (_usr[i] == usr)
 		{
 			_usr[i].setRemember(usr.getRemember());
-			_ses.push_back(Session(_usr[i]));
+			_ses.push_back(Session(&_usr[i]));
+			_cookie.push_back(_ses.back().getSetC());
+			_ses.back().upCookie(_cookie);
 			return 200;
 		}
 	}
 	// Fill info first
 	_usr.push_back(usr);
-	_ses.push_back(Session(usr));
+	_ses.push_back(Session(&_usr.back()));
+	_cookie.push_back(_ses.back().getSetC());
+	_ses.back().upCookie(_cookie);
 
 	return 200;
 }

@@ -11,21 +11,27 @@ static int	roulette(void)
 }
 
 // default constructor
-Session::Session(User& user) : usr(user)
+Session::Session(User* user) : usr(user)
 {
+	setc = false;
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		id.push_back(characters[roulette() % characters.size()]);
+	if (!usr)
+		return ;
+	setc = true;
+	cookie.push_back("sessionId=" + id);
 	//cout << id << " : " << usr << endl;
 }
 // copy constructor
-Session::Session(const Session& o) : id(o.id), usr(o.usr) {}
+Session::Session(const Session& o) : id(o.id), usr(o.usr), cookie(o.cookie) {}
 Session& Session::operator=(const Session& o)
 {
 	if (this != &o)
 	{
 		id = o.id;
-		usr = o.usr;// make sure usr operator sends back reference
+		usr = o.usr;
+		cookie = o.cookie;
 	}
 	//cout << id << " : " << usr << endl;
 	return (*this);
@@ -36,10 +42,25 @@ Session::~Session() {}
 // Getter
 User&	Session::getUser()
 {
-	return (usr);
+	return (*usr);
 }
 
 string	Session::getId()
 {
 	return (id);
+}
+
+string	Session::getSetC()
+{
+	setc = !setc;
+	if (!setc)
+		return ("Set-Cookie: ");
+	return ("Cookie: ");
+}
+
+void	Session::upCookie(vector<string>& v)
+{
+	for (size_t i = 0; i < cookie.size(); i++)
+		v.push_back(cookie[i]);
+	cookie = v;
 }

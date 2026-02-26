@@ -21,15 +21,13 @@ class webserv
 		map<string, addrinfo *>	res; //port - address
 		ConfigC					codes; //code - message
 		vector<Request>			_req;
+		vector<Session>			_ses;
+		vector<User>			_usr;
+		vector<string>			_cookie;
 
 		int isock;
 
 		int 	handleRequests(Request);
-	
-	protected:
-
-		vector<Session>			_ses;
-		vector<User>			_usr;
 
 	public:
 

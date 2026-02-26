@@ -13,7 +13,7 @@ class Request
 		string _body;
 
 		string	_HTTParseElement(const char*& buf);
-		void _cookieParse();
+		void	_cookieParse();
 		void 	_addHeader(string header);
 
 	public:
