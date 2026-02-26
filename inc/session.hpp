@@ -8,18 +8,19 @@ class	Session
 	private :
 
 	string	id;
-	string	usr;// temporary
+	User	usr;// temporary
 	//user	usr;
 //
 	public :
 
 	// Constructors
-	Session(string&);
+	Session(User&);
 	Session(const Session&);
 	Session& operator=(const Session&);
 	~Session();
 
 	// Getter
+	User&	getUser();
 	string	getId();
 //
 };

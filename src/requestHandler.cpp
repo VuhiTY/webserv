@@ -45,8 +45,8 @@ int Request::handleGET()
 
 int	Request::handlePOST_test_help()
 {
-	if (_path == "./login")
-		return (handleLOGIN());
+	/*if (_path == "./login")
+		return (handleLOGIN());*/
 
 	string filename = "Data/database";
 	filename += _path.substr(1, _path.size() - 1);
@@ -76,7 +76,7 @@ int Request::handleDELETE()
 	return (200);
 }
 
-int Request::handleLOGIN()
+/*int Request::handleLOGIN()
 {
 	User usr(_body);
 	(void)usr;
@@ -102,5 +102,19 @@ int Request::handleLOGIN()
 	if (info["psw"].getStr() != usr.getPsw())
 		return 401;
 
+	// Create session and add to list
+	for (int i = 0; i < _usr.size(); i++)
+	{
+		if (_usr[i] == usr)
+		{
+			_usr[i].setRemember(usr.getRemember());
+			// Link to session
+			return 200;
+		}
+	}
+	// Fill info first
+	_usr.push_back(usr);
+	// Link to session
+
 	return 200;
-}
+}*/

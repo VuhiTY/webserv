@@ -11,14 +11,11 @@ static int	roulette(void)
 }
 
 // default constructor
-Session::Session(string& user)
+Session::Session(User& user) : usr(user)
 {
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		id.push_back(characters[roulette() % characters.size()]);
-	//generate id
-	//match user
-	usr = user;
 	//cout << id << " : " << usr << endl;
 }
 // copy constructor
@@ -37,7 +34,12 @@ Session& Session::operator=(const Session& o)
 Session::~Session() {}
 
 // Getter
-string Session::getId()
+User&	Session::getUser()
+{
+	return (usr);
+}
+
+string	Session::getId()
 {
 	return (id);
 }

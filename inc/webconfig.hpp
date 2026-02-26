@@ -71,11 +71,11 @@ class	webconfig
 		//exceptions
 		class ExAccess : public std::exception { public :
 		const char *what() const throw()
-		{ return ("Error: file was unaccessible"); } };
+		{ return ("Error: file.json was unaccessible"); } };
 		class ExBadChar : public std::exception { public :
 		const char *what() const throw()
-		{ return ("Error: config file had an unexpected character"); } };
+		{ return ("Error: file.json had an unexpected character"); } };
 		class ExEmpty : public std::exception { public :
 		const char *what() const throw()
-		{ return ("Error: config file had an empty input"); } };
+		{ return ("Error: file.json had an empty input"); } };
 };

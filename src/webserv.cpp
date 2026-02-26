@@ -375,6 +375,8 @@ int webserv::handleRequests(Request req)
 
 	if (method == "GET")
 		c = req.handleGET();
+	else if (method == "POST" && req.getPath() == "./login")
+		c = handleLOGIN(req.getBody());
 	else if (method == "POST")
 		c = req.handlePOST_test_help();
 	else if (method == "DELETE")

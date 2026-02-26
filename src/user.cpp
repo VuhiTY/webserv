@@ -15,19 +15,21 @@ User::User(string body)
 {
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
-		id.push_back(characters[roulette() % characters.size()]);
-	theme = roulette() % 2;
+		id.push_back(characters[roulette() % characters.size()]);// Base64 name pls
+	theme = 0;
 	parse(body);
 	cout << (int)remember << " " << name << " : " << psw << endl;
 }
 // copy constructor
-User::User(const User& o) : id(o.id), name(o.name), theme(o.theme) {}
+User::User(const User& o) : id(o.id), name(o.name), psw(o.psw), remember(o.remember), theme(o.theme) {}
 User& User::operator=(const User& o)
 {
 	if (this != &o)
 	{
 		id = o.id;
 		name = o.name;
+		psw = o.psw;
+		remember = o.remember;
 		theme = o.theme;
 	}
 	//cout << name << endl;
@@ -36,7 +38,18 @@ User& User::operator=(const User& o)
 // destructor
 User::~User() {}
 
+// Setter
+void	User::setRemember(bool r)
+{
+	remember = r;
+}
+
 // Getter
+string	User::getId()
+{
+	return (id);
+}
+
 string	User::getName()
 {
 	return (name);
@@ -45,6 +58,26 @@ string	User::getName()
 string	User::getPsw()
 {
 	return (psw);
+}
+
+bool	User::getRemember()
+{
+	return (remember);
+}
+
+
+bool User::operator==(const User& o)
+{
+	if (name == o.name)
+		return (true);
+	return (false);
+}
+
+bool User::operator!=(const User& o)
+{
+	if (name != o.name)
+		return (true);
+	return (false);
 }
 
 void	User::parse(string body)
