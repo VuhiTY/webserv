@@ -181,6 +181,8 @@ int webserv::handleRequests(Request req)
 	string method = req.getMethod();
 
 	// req.printRequest();
+	// cout << endl;
+	// cout << endl;
 
 	if (method == "GET")
 	{
@@ -234,6 +236,8 @@ int webserv::handleRequests(Request req)
 	oss << c;
 	if (c >= 400)
 		return (onSendErr(oss.str(), 0));
+	if (c == 7)
+		return (onSend("Data/sys/usr_taken.json", "200", 0));
 	if (c < 100)
 		return (c);
 	return (onSend(oss.str(), 0));

@@ -55,7 +55,7 @@ int	Request::handlePOSTsignup(string filename)
 	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
-		return (404); // replace by error if username is taken
+		return (7); // replace by error if username is taken
 	std::ofstream new_file(filename.c_str());
 	if (!new_file.is_open())
 		return (500);

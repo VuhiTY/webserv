@@ -26,11 +26,13 @@ string	webserv::headerMaker(string c, string x, size_t l)
 	/*oss << "Authorization: Digest uname=<uname>,"
 		<< "psw=<psw>\r\n"*/
 	if (x == ".css")
-    	oss << "Content-Type: text/css\r\n";
+		oss << "Content-Type: text/css\r\n";
 	else if (x == ".html")
-    	oss << "Content-Type: text/html; charset=utf-8\r\n";
+		oss << "Content-Type: text/html; charset=utf-8\r\n";
 	else if (x == ".ico")
 		oss << "Content-Type: image/x-icon\r\n";
+	else if (x == ".json")
+		oss << "Content-Type: application/json\r\n";
 	else
 		oss << "Content-Type: image/gif\r\n";
 	// oss << "Content-Length: " << l << "\r\n";
@@ -38,32 +40,6 @@ string	webserv::headerMaker(string c, string x, size_t l)
 	oss << "\r\n";
 	return (oss.str());
 }
-
-// int	webserv::onSendErr(string c) // cuz nilde is crying
-// {
-// 	std::ostringstream oss;
-// 	std::string filename = "Data/errors_html/" + c + ".html";
-// 	std::ifstream f(filename.c_str());
-// 	if (f.fail())
-// 		return (std::cerr << "no error.html found !!!" << endl, 1);
-// 	std::string content;
-// 	if (f)
-// 	{
-// 		std::ostringstream ss;
-// 		ss << f.rdbuf();
-// 		content = ss.str();
-// 	}
-// 	oss << headerMaker(c, content.size());
-// 	if (oss.str().empty())
-// 		return (1);
-// 	oss << content;
-// 	string msg = oss.str();
-// 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
-// 	if (bs < (int)msg.size())
-// 		cout << "Issue with send" << endl;
-// 	onDisconnect();
-// 	return (0);
-// }
 
 int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 {
@@ -91,32 +67,6 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	onDisconnect();
 	return (0);
 }
-
-// int	webserv::onSend(string co) //send message to client
-// {
-// 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
-// 	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
-// 	string path = d.at("Home").get<string>();
-// 	std::ifstream f(path.c_str());
-// 	std::string content;
-// 	if (f)
-// 	{
-// 		std::ostringstream ss;
-// 		ss << f.rdbuf();
-// 		content = ss.str();
-// 	}
-// 	std::ostringstream oss;
-// 	oss << headerMaker(co, content.size());
-// 	if (oss.str().empty())
-// 		return (1);
-// 	oss << content;
-// 	string msg = oss.str();
-// 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
-// 	if (bs < (int)msg.size())
-// 		cout << "Issue with send" << endl;
-// 	onDisconnect();
-// 	return (0);, int h
-// }
 
 int	webserv::onSend(string co, int h) //send message to client
 {
@@ -147,6 +97,99 @@ int	webserv::onSend(string co, int h) //send message to client
 	onDisconnect();
 	return (0);
 }
+
+int	webserv::onSend(string file, string c, int h)
+{
+	std::ifstream f(file.c_str());
+	std::string content;
+	if (f)
+	{
+		std::ostringstream ss;
+	// Read entire file into stringstream
+		ss<<f.rdbuf();
+
+		content = ss.str();
+	}	// Convert to string
+
+	ostringstream oss;
+    //oss << "HTTP/1.1 404 Not Found\r\n";
+	string ext = getExtension(file);
+    oss << headerMaker(c, ext, content.size());
+
+	if (h == 0)
+	{
+		if (content.empty())
+			oss << "<h1>wtf\?\?</h1>";
+		else
+			oss << content;
+	}
+
+	string html = oss.str();
+
+		// if (ext == ".json")
+		// {
+		// 	cout << html << endl << endl << endl << endl;
+		// }
+
+	int wr = write(m[isock].fd, html.data(), html.size());
+	if (wr < static_cast<int>(html.size()))
+		cerr << "write error" << endl;
+
+	onDisconnect();
+	return (0);
+}
+
+// int	webserv::onSendErr(string c) // cuz nilde is crying
+// {
+// 	std::ostringstream oss;
+// 	std::string filename = "Data/errors_html/" + c + ".html";
+// 	std::ifstream f(filename.c_str());
+// 	if (f.fail())
+// 		return (std::cerr << "no error.html found !!!" << endl, 1);
+// 	std::string content;
+// 	if (f)
+// 	{
+// 		std::ostringstream ss;
+// 		ss << f.rdbuf();
+// 		content = ss.str();
+// 	}
+// 	oss << headerMaker(c, content.size());
+// 	if (oss.str().empty())
+// 		return (1);
+// 	oss << content;
+// 	string msg = oss.str();
+// 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
+// 	if (bs < (int)msg.size())
+// 		cout << "Issue with send" << endl;
+// 	onDisconnect();
+// 	return (0);
+// }
+
+// int	webserv::onSend(string co) //send message to client
+// {
+// 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+// 	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+// 	string path = d.at("Home").get<string>();
+// 	std::ifstream f(path.c_str());
+// 	std::string content;
+// 	if (f)
+// 	{
+// 		std::ostringstream ss;
+// 		ss << f.rdbuf();
+// 		content = ss.str();
+// 	}
+// 	std::ostringstream oss;
+// 	oss << headerMaker(co, content.size());
+// 	if (oss.str().empty())
+// 		return (1);
+// 	oss << content;
+// 	string msg = oss.str();
+// 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
+// 	if (bs < (int)msg.size())
+// 		cout << "Issue with send" << endl;
+// 	onDisconnect();
+// 	return (0);, int h
+// }
 
 // int	webserv::onSendHEAD(string co) //send message to client
 // {
@@ -308,39 +351,3 @@ int	webserv::onSend(string co, int h) //send message to client
 // 	onDisconnect();
 // 	return (0);
 // }
-
-int	webserv::onSend(string file, string c, int h)
-{
-	std::ifstream f(file.c_str());
-	std::string content;
-	if (f)
-	{
-		std::ostringstream ss;
-	// Read entire file into stringstream
-		ss<<f.rdbuf();
-
-		content = ss.str();
-	}	// Convert to string
-
-	ostringstream oss;
-    //oss << "HTTP/1.1 404 Not Found\r\n";
-	string ext = getExtension(file);
-    oss << headerMaker(c, ext, content.size());
-
-	if (h == 0)
-	{
-		if (content.empty())
-			oss << "<h1>wtf\?\?</h1>";
-		else
-			oss << content;
-	}
-
-	string html = oss.str();
-
-	int wr = write(m[isock].fd, html.data(), html.size());
-	if (wr < static_cast<int>(html.size()))
-		cerr << "write error" << endl;
-
-	onDisconnect();
-	return (0);
-}
