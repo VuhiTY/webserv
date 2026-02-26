@@ -7,15 +7,33 @@ class User
 	private :
 
 	// All info needs to be read from user file
-	string	id;
+	string	id;// Based64 name really
 	string	name;
+	string	psw;
+	bool	remember;
 	bool	theme;
 //
 	public :
 
-	User();
+	User(string);
 	User(const User&);
 	User& operator=(const User&);
 	~User();
+
+	// Setter
+	void	setRemember(bool);
+	// Getter
+	string	getId();
+	string	getName();
+	string	getPsw();
+	bool	getRemember();
+
+	// Over
+	void operator*=(const User&);
+	bool operator==(const User&);
+	bool operator!=(const User&);
+
+	// Utility
+	void	parse(string);
 //
 };

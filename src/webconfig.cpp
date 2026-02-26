@@ -26,11 +26,6 @@ map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	} //NON CONST!!!
 vector<ConfigC>&		ConfigC::getArr()			{ return (a);	}
 string&					ConfigC::getStr()			{ return (s);	}
 double&					ConfigC::getNum()			{ return (v);	}
-/*ConfigC::TYPE			ConfigC::getType() const	{ return (type);}
-map<string, ConfigC>	ConfigC::getMap() const		{ return (m);	}
-vector<ConfigC>			ConfigC::getArr() const		{ return (a);	}
-string					ConfigC::getStr() const		{ return (s);	}
-double					ConfigC::getNum() const		{ return (v);	}*/
 
 template<>
 double& ConfigC::get<double>()
@@ -224,7 +219,7 @@ ConfigC	webconfig::is_arr(string::iterator& it, string::iterator& end)
 	return (ret);
 }
 
-ConfigC	webconfig::parse(int& ret)
+ConfigC	webconfig::parse(int* ret)
 {
 	ConfigC	data(ConfigC::MAP);
 	std::string content;
@@ -250,16 +245,20 @@ ConfigC	webconfig::parse(int& ret)
 		it = content.begin();
 		end = content.end();
 		data = is_arr(it, end);
-		cout << "Successful config file" << endl;
-		ret = 0;
+		// cout << "Successful config file" << endl;
+		if (ret)
+			*ret = 0;
 	}
 	catch (std::exception& e)
 	{
-		cerr << e.what();
-		if (it != end)
-			cerr << " " << *it;
-		cerr << endl;
-		ret = 1;
+		if (ret)
+		{
+			cerr << e.what();
+			if (it != end)
+				cerr << " " << *it;
+			cerr << endl;
+			*ret = 1;
+		}
 	}
 	return (data);
 }

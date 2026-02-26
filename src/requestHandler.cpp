@@ -32,19 +32,22 @@ int Request::handleGET()
 	// checking if file exists or if file has no extension
 	std::ifstream file(_path.c_str());
 	if (!file || ext == "noext")// if not, send 404
-		return (-1);
+		return (404);
 
 	if (ext == ".py")
-		return (2);
+		return (1);
 
 	else
-		return (1);
+		return (200);
 
 	return (0);
 }
 
 int	Request::handlePOST_test_help()
 {
+	/*if (_path == "./login")
+		return (handleLOGIN());*/
+
 	string filename = "Data/database";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".csv";
@@ -72,3 +75,46 @@ int Request::handleDELETE()
 		return (500);
 	return (200);
 }
+
+/*int Request::handleLOGIN()
+{
+	User usr(_body);
+	(void)usr;
+	//user usr(_body);
+
+	string path("Data/users/" + usr.getName() + ".json");
+	std::ifstream file(path.c_str());
+	if (!file)
+		return 404;
+
+	webconfig jsparse;
+	jsparse.up_path(path.c_str());
+
+	int err = 0;
+	ConfigC info = jsparse.parse(&err);
+
+	if (err == 1)
+		return 500;
+
+	if (info["uname"].getStr() != usr.getName())
+		return 401;
+
+	if (info["psw"].getStr() != usr.getPsw())
+		return 401;
+
+	// Create session and add to list
+	for (int i = 0; i < _usr.size(); i++)
+	{
+		if (_usr[i] == usr)
+		{
+			_usr[i].setRemember(usr.getRemember());
+			// Link to session
+			return 200;
+		}
+	}
+	// Fill info first
+	_usr.push_back(usr);
+	// Link to session
+
+	return 200;
+}*/

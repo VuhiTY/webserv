@@ -22,6 +22,9 @@ class webserv
 		ConfigC					codes; //code - message
 		vector<Request>			_req;
 		vector<Session>			_ses;
+		vector<User>			_usr;
+		vector<string>			_cookie;
+		string					redirect;
 
 		int isock;
 
@@ -38,11 +41,13 @@ class webserv
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive();
-		// int		onSend();
+		// Send
 		int		onSendC(string);
 		int 	onSend(string file);
 		int 	onSend_tst(string file, string c);
 		int		onSendErr(string c);
+		// Sign innout / Log innout
+		int		handleLOGIN(string);
 
 		vector<Request> getRequest();
 

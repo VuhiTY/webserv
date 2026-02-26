@@ -1,0 +1,13 @@
+GET ./Data/image/P.png HTTP/1.1
+Accept: image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5
+Accept-Encoding: gzip, deflate, br, zstd
+Accept-Language: fr,fr-FR;q=0.8,en-US;q=0.5,en;q=0.3
+Connection: keep-alive
+Host: localhost:54000
+Priority: u=5
+Referer: http://localhost:54000/
+Sec-Fetch-Dest: image
+Sec-Fetch-Mode: no-cors
+Sec-Fetch-Site: same-origin
+Cookie: user=Bob; age=28; csrftoken=u12t4o8tb9ee73
+User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0

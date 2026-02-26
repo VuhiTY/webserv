@@ -39,7 +39,7 @@ webserv::webserv(ConfigC config) : c(config)
 	webconfig html;
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
-	codes = html.parse(e);
+	codes = html.parse(&e);
 	check_default();
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
@@ -205,8 +205,18 @@ string	webserv::headerMaker(string c, string x, size_t l)
 	else
 		oss << "Content-Type: image/gif\r\n";
 	oss << "Content-Length: " << l << "\r\n";
+	for (size_t i = 0; i < _cookie.size(); i++)
+	{
+		if (i > 1)
+			oss << "; " << _cookie[i];
+		else
+			oss << _cookie[i];
+	}
+	if (!_cookie.empty())
+		oss << "\r\n";
 	// oss << "Connection: close\r\n";
 	oss << "\r\n";
+	// cout << oss.str();
 	return (oss.str());
 }
 
@@ -370,43 +380,40 @@ int webserv::handleRequests(Request req)
 		return (1);
 
 	string method = req.getMethod();
+	_cookie.clear();
+	redirect = req.getPath();
 
 	// req.printRequest();
 
 	if (method == "GET")
-	{
-		switch (req.handleGET())
-		{
-			case -1:
-				onSendErr("404");
-				break;
-
-			case 1:
-				onSend_tst(req.getPath(), "200");
-				break;
-
-			case 2:
-				req.execPy(m[isock].fd, req.getPath());
-				onDisconnect();
-				break;
-
-			default:
-				return onSendC("200");
-		}
-	}
+		c = req.handleGET();
+	else if (method == "POST" && req.getPath() == "./login")
+		c = handleLOGIN(req.getBody());
 	else if (method == "POST")
 		c = req.handlePOST_test_help();
 	else if (method == "DELETE")
 		c = req.handleDELETE();
 	else
 		c = 405;
+
 	ostringstream oss;
 	oss << c;
-	if (c >= 400)
+	if (c == 0)
+		return (onSendC("200"));
+	if (c == 1)
+	{
+		req.execPy(m[isock].fd, req.getPath());
+		onDisconnect();
+		return (0);
+	}
+	else if (c >= 400)
 		return (onSendErr(oss.str()));
-	if (c < 100)
-		return (c);
-	return (onSendC(oss.str()));
+	else if (c >= 300)
+		return (onSend_tst(redirect, oss.str()));
+	else if (c >= 200)
+		return (onSend_tst(req.getPath(), oss.str()));
+	else
+		return (onSendErr("500"));
 }
 
 int webserv::run_error_handling(short ev)

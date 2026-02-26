@@ -12,10 +12,11 @@ int Request::printRequest()
 		cout << it->first << ": " << it->second << endl;
 		it++;
 	}
+	cout << _body << endl;
 	return 0;
 }
 
-string Request::HTTParseElement(const char*& buf)
+string Request::_HTTParseElement(const char*& buf)
 {
 	string element;
 
@@ -46,48 +47,7 @@ string Request::HTTParseElement(const char*& buf)
 	return (element);
 }
 
-/// GETTERS
-string Request::getMethod()
-{
-	return _method;
-}
-
-string Request::getPath()
-{
-	return _path;
-}
-
-string Request::getHTTPVersion()
-{
-	return _HTTPVersion;
-}
-
-map<string, string> Request::getHeaders()
-{
-	return _headers;
-}
-string Request::getBody()
-{
-	return _body;
-}
-
-/// SETTERS
-void Request::setMethod(string method)
-{
-	_method = method;
-}
-
-void Request::setPath(string path)
-{
-	_path = path;
-}
-
-void Request::setHTTPVersion(string version)
-{
-	_HTTPVersion = version;
-}
-
-void Request::addHeader(string header)
+void Request::_addHeader(string header)
 {
 	string s1;
 	string s2;
@@ -115,6 +75,74 @@ void Request::addHeader(string header)
 	_headers[s1] = s2;
 }
 
+void Request::_cookieParse()
+{
+	// checking if there is an active "Cookie" header
+	map<string, string>::iterator it = _headers.find("Cookie");
+	if (it == _headers.end())
+		return ;
+	
+	// actually parsing cookies
+	string cookies = _headers["Cookie"];
+	string key;
+	string val;
+
+	for (int i = 0; cookies[i]; i++)
+	{
+		while (std::isspace(cookies[i]))
+			i++;
+
+		while (cookies[i] && cookies[i] != '=')
+		{
+			key += cookies[i];
+			i++;
+		}
+		if (cookies[i] == '=' && cookies[i + 1])
+		{
+			i++;
+			while (cookies[i] && cookies[i] != ';' && cookies[i + 1] != ' ')
+			{
+				val += cookies[i];
+				i++;
+			}
+		}
+		_cookies[key] = val;
+		key.clear();
+		val.clear();
+	}
+}
+
+/// GETTERS
+string Request::getMethod()
+{
+	return _method;
+}
+
+string Request::getPath()
+{
+	return _path;
+}
+
+string Request::getHTTPVersion()
+{
+	return _HTTPVersion;
+}
+
+map<string, string> Request::getHeaders()
+{
+	return _headers;
+}
+
+map<string, string> Request::getCookies()
+{
+	return _cookies;
+}
+
+string Request::getBody()
+{
+	return _body;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 Request::Request() {}
@@ -123,10 +151,10 @@ Request::Request(const char* buf)
 {
 	// cout << "helloo request " << endl;
 	// first call returns method
-	_method = HTTParseElement(buf);
+	_method = _HTTParseElement(buf);
 
 	// second call returns path
-	_path = HTTParseElement(buf);
+	_path = _HTTParseElement(buf);
 
 	// adjusting path
 	string path = _path;
@@ -135,23 +163,26 @@ Request::Request(const char* buf)
 	_path = "." + path;
 
 	// third call returns HTTP version
-	_HTTPVersion = HTTParseElement(buf);
+	_HTTPVersion = _HTTParseElement(buf);
 
 	// subsequent calls until newline return headers
 	if (!*buf)
 		return;
-	addHeader(HTTParseElement(buf));
+	_addHeader(_HTTParseElement(buf));
 
 	while (*buf)
 	{
 		if (!buf[1] || std::isspace(buf[1]))
 			break;
-		addHeader(HTTParseElement(buf));
+		_addHeader(_HTTParseElement(buf));
 	}
-	_body.clear();
+
+	// rest of the buffer is thrown into _body
 	if (*buf && _method == "POST")
 	{
 		buf++;
 		_body = buf;
 	}
+
+	_cookieParse();
 }

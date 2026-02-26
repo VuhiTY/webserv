@@ -7,19 +7,23 @@ class	Session
 {
 	private :
 
-	string	id;
-	string	usr;// temporary
-	//user	usr;
+	string			id;
+	User			*usr;
+	bool			setc;// set-cookie
+	vector<string>	cookie;
 //
 	public :
 
 	// Constructors
-	Session(string&);
+	Session(User*);
 	Session(const Session&);
 	Session& operator=(const Session&);
 	~Session();
 
 	// Getter
+	User&	getUser();
 	string	getId();
+	string	getSetC();
+	void	upCookie(vector<string>&);
 //
 };
