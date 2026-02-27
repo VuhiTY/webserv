@@ -86,7 +86,7 @@ void	User::parse(string body)
 
 	// Username
 	i = body.find("uname=");
-	if (i == std::numeric_limits<unsigned int>::max()) // shouldnt ever happen
+	if (i == body.npos) // shouldnt ever happen
 		name = "default";
 	else
 	{
@@ -100,7 +100,7 @@ void	User::parse(string body)
 
 	// Password
 	i = body.find("psw=");
-	if (i == std::numeric_limits<unsigned int>::max()) // shouldnt ever happen
+	if (i == body.npos) // shouldnt ever happen
 		psw = "default";
 	else
 	{
@@ -113,7 +113,7 @@ void	User::parse(string body)
 	}
 	// setting remember mode
 	i = body.find("remember=");
-	if (i == std::numeric_limits<unsigned int>::max())
+	if (i == body.npos)
 		remember = false;
 	else
 		remember = true;
