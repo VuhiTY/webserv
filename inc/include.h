@@ -19,6 +19,7 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <exception>
+#include <limits>
 #include <sys/poll.h>
 #include <sys/wait.h>
 #include <sys/stat.h>

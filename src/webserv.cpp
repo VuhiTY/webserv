@@ -384,11 +384,14 @@ int webserv::handleRequests(Request req)
 	redirect = req.getPath();
 
 	// req.printRequest();
-
+ 
 	if (method == "GET")
 		c = req.handleGET();
 	else if (method == "POST" && req.getPath() == "./login")
-		c = handleLOGIN(req.getBody());
+		{
+			c = handleLOGIN(req.getBody());
+			cout << req.getBody() << endl;
+		}
 	else if (method == "POST")
 		c = req.handlePOST_test_help();
 	else if (method == "DELETE")
