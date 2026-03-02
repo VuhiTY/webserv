@@ -383,7 +383,7 @@ int webserv::handleRequests(Request req)
 	_cookie.clear();
 	redirect = req.getPath();
 
-	// req.printRequest();
+	req.printRequest();
  
 	if (method == "GET")
 		c = req.handleGET();
