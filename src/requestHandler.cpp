@@ -48,11 +48,13 @@ int Request::handleGET()
 
 // }
 
-int	Request::handlePOSTsignup(string filename)
+int	webserv::handlePOSTsignup(string filename, string path, string b)
 {
-	if (_path.find("..") != std::string::npos)
+	User name(b);
+	if (path.find("..") != std::string::npos)
         return (403);
-	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
+	filename += name.getName();
+	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
 		return (7); // replace by error if username is taken
@@ -60,13 +62,14 @@ int	Request::handlePOSTsignup(string filename)
 	if (!new_file.is_open())
 		return (500);
 	new_file << "{" << endl;
-	for (int j = 0; j < 3; j++)	// replace 3 by the user stuff
-	{
-		if (j + 1 < 3)
-			new_file << "\t\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
-		else
-			new_file << "\t\"" << filename << "\" : \"" << filename << "\"" << endl;
-	}
+
+	new_file << "\t\"uname\": \"" << name.getName() << "\"," << endl;
+	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
+	if (name.getRemember() == 1)
+		new_file << "\t\"remember\": true" << endl; 
+	else
+		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+
 	new_file << "}" << endl;
 	new_file.close();
 	return (201);
@@ -79,12 +82,11 @@ int	Request::handlePOST()
 		filename = "Data/database";
 	else
 		filename = "Data/database/";
-
 	int		i = 0;
 	// if (_path.find("login"))
 	// 	return (handlePOSTlogin("Data/database"));
-	if (_path.find("/signup"))
-		return (handlePOSTsignup("Data/database"));
+	// if (_path.find("/signup"))
+	// 	return (handlePOSTsignup("Data/database"));
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".json";
 	if (access(filename.c_str(), F_OK))

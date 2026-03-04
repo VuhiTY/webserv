@@ -46,6 +46,7 @@ class webserv
 		int 	onSend(string file, string c, int);
 		int		handleLOGIN(string);
 		int		handleLOGINnnn(string);
+		int		handlePOSTsignup(string filename, string path, string b);
 
 		vector<Request> getRequest();
 

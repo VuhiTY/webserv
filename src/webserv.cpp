@@ -159,7 +159,6 @@ int	webserv::onReceive() //read message => Disconnect or other
 		if (len < (int)sizeof(buffer) || buff.find("\r\n\r\n") != std::string::npos)
 			break;
 	}
-	buff.push_back('\0');
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
 	else if (tlen == 0)
@@ -198,6 +197,11 @@ int webserv::handleRequests(Request req)
 	{
 		c = handleLOGINnnn(req.getBody());
 		cout << req.getBody() << endl;
+	}
+	else if (method == "POST" && req.getPath() == "./signup")
+	{
+		c = handlePOSTsignup("Data/users/", req.getPath(), req.getBody());
+		cout << req.getBody() << endl << "--------------------------------------------------" << endl;
 	}
 	else if (method == "POST")
 		c = req.handlePOST();
