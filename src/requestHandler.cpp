@@ -43,14 +43,52 @@ int Request::handleGET()
 	return (0);
 }
 
-int	Request::handlePOST_test_help()
-{
-	/*if (_path == "./login")
-		return (handleLOGIN());*/
+// int	Request::handlePOSTlogin(string filename)
+// {
 
-	string filename = "Data/database";
+// }
+
+int	Request::handlePOSTsignup(string filename)
+{
+	if (_path.find("..") != std::string::npos)
+        return (403);
+	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
+	filename += ".json";
+	if (access(filename.c_str(), F_OK) == 0)
+		return (7); // replace by error if username is taken
+	std::ofstream new_file(filename.c_str());
+	if (!new_file.is_open())
+		return (500);
+	new_file << "{" << endl;
+	for (int j = 0; j < 3; j++)	// replace 3 by the user stuff
+	{
+		if (j + 1 < 3)
+			new_file << "\t\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
+		else
+			new_file << "\t\"" << filename << "\" : \"" << filename << "\"" << endl;
+	}
+	new_file << "}" << endl;
+	new_file.close();
+	return (201);
+}
+
+int	Request::handlePOST()
+{
+	string	filename;
+	if (_path[0] == '/')
+		filename = "Data/database";
+	else
+		filename = "Data/database/";
+
+	int		i = 0;
+	// if (_path.find("login"))
+	// 	return (handlePOSTlogin("Data/database"));
+	if (_path.find("/signup"))
+		return (handlePOSTsignup("Data/database"));
 	filename += _path.substr(1, _path.size() - 1);
-	filename += ".csv";
+	filename += ".json";
+	if (access(filename.c_str(), F_OK))
+		i = 1;
 	std::ofstream new_file(filename.c_str(), std::ios::app);
 	if (!new_file.is_open())
 		return (500);
@@ -58,14 +96,16 @@ int	Request::handlePOST_test_help()
         return (403);
 	new_file << _body << endl;
 	new_file.close();
-	return (201);
+	if (i == 0)
+		return (201);
+	return (200);
 }
 
 int Request::handleDELETE()
 {
-	string filename = "Data/database";
+	string filename = "Data/database/";
 	filename += _path.substr(1, _path.size() - 1);
-	filename += ".csv";
+	filename += ".json";
 	string mama = filename.substr(0, filename.find_last_of("/"));
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);

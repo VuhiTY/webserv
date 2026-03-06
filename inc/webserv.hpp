@@ -41,13 +41,11 @@ class webserv
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive();
-		// Send
-		int		onSendC(string);
-		int 	onSend(string file);
-		int 	onSend_tst(string file, string c);
-		int		onSendErr(string c);
-		// Sign innout / Log innout
+		int		onSend(string, int);
+		int		onSendErr(string c, int);
+		int 	onSend(string file, string c, int);
 		int		handleLOGIN(string);
+		int		handleLOGINnnn(string);
 
 		vector<Request> getRequest();
 
