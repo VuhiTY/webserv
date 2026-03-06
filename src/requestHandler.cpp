@@ -43,21 +43,63 @@ int Request::handleGET()
 	return (0);
 }
 
-// int	Request::handlePOSTlogin(string filename)
-// {
+static string	desencodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z < (size_t)d)
+			r.push_back(v[(z - d) + v.size()]);
+		else
+			r.push_back(v[z - d]);
+	}
+	return (r);
+}
 
-// }
+static string	encodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z + d >= v.size())
+			r.push_back(v[(z + d) - v.size()]);
+		else
+			r.push_back(v[z + d]);
+	}
+	return (r);
+}
+
+static int	chckName(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		if (v.find(s[l]) == string::npos)
+			return (1);
+	}
+	return (0);
+}
 
 int	webserv::handlePOSTsignup(string filename, string path, string b)
 {
 	User name(b);
+	if (chckName(name.getName()) == 1)
+ 		return (403); // replace by error if username contain incorrect chae
 	if (path.find("..") != std::string::npos)
-        return (403);
-	filename += name.getName();
+ 		return (403);
+	filename += encodeming(name.getName());
 	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
-		return (7); // replace by error if username is taken
+		return (7);
 	std::ofstream new_file(filename.c_str());
 	if (!new_file.is_open())
 		return (500);
@@ -82,11 +124,10 @@ int	Request::handlePOST()
 		filename = "Data/database";
 	else
 		filename = "Data/database/";
+	cout << "-------------------" << endl << _body << endl << "______________________________" << endl << _body.size() << endl;
+	// if (_path == "./")
+	// 	return (400);
 	int		i = 0;
-	// if (_path.find("login"))
-	// 	return (handlePOSTlogin("Data/database"));
-	// if (_path.find("/signup"))
-	// 	return (handlePOSTsignup("Data/database"));
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".json";
 	if (access(filename.c_str(), F_OK))

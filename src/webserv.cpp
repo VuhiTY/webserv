@@ -40,6 +40,7 @@ webserv::webserv(ConfigC config) : c(config)
 	int e = 0;
 	codes = html.parse(&e);
 	check_default();
+	cout << codes["404"].getStr() << endl;
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
