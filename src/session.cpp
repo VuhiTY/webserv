@@ -21,6 +21,8 @@ Session::Session(User* user) : usr(user)
 		return ;
 	setc = true;
 	cookie.push_back("sessionId=" + id);
+	if (usr->getTheme())
+		cookie.push_back("theme=dark");
 	//cout << id << " : " << usr << endl;
 }
 // copy constructor

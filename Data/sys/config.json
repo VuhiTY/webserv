@@ -6,7 +6,7 @@
 		"PageNotFound": "Data/errors_html/404.html",
 		"Redirect": "whatever/huh",
 		"Database": "Data/database",
-		"Home": "Data/login.html",
+		"Home": "Data/test.html",
 		"Page": "Data/Pages",
 		"Listing": true,
 		"Upload": true,

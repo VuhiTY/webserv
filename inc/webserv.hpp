@@ -50,7 +50,7 @@ class webserv
 
 		vector<Request> getRequest();
 
-		int		session_user_exist();
+		User*	session_user_exist();
 		string	headerMaker(string c, string x, size_t l);
 		string	headerMaker(string code, size_t l);
 		void	html_template(string &content);

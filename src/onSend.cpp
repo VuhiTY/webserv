@@ -86,12 +86,19 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 
 void	webserv::html_template(string &content)
 {
+	User* my_user = session_user_exist();
+	size_t body_class = content.find("<body>");
+	if (body_class == string::npos)
+		return ;
+	if (my_user != NULL && my_user->getTheme())
+		content.insert(body_class + 5, " class=\"dark\"");
+
 	vector<string>	templ;
 	vector<bool>	activity;
 	templ.push_back("USER");
-	activity.push_back(session_user_exist());
+	activity.push_back(my_user != NULL);
 	templ.push_back("DEFAULT");
-	activity.push_back(!session_user_exist());
+	activity.push_back(my_user == NULL);
 	// cout << "User: " << sessionId << endl;
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)

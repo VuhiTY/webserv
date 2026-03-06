@@ -1,10 +1,10 @@
 #include "webserv.hpp"
 
-int	webserv::session_user_exist()
+User*	webserv::session_user_exist()
 {
 	string sesId = sessionId;
 	if (sesId.empty())
-		return (0);
+		return (NULL);
 	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
 	{
 		if (it->getId() == sesId)
@@ -12,12 +12,12 @@ int	webserv::session_user_exist()
 			if (it->getUser())
 			{
 				cout << "User found: " << it->getUser()->getName() << endl;
-				return (1);
+				return (it->getUser());
 			}
-			return (0);
+			return (NULL);
 		}
 	}
-	return (0);
+	return (NULL);
 }
 
 int webserv::handleLOGIN(string _body)

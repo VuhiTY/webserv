@@ -22,11 +22,13 @@ class User
 
 	// Setter
 	void	setRemember(bool);
+	bool	toggleTheme();
 	// Getter
 	string	getId();
 	string	getName();
 	string	getPsw();
 	bool	getRemember();
+	bool	getTheme();
 
 	// Over
 	void operator*=(const User&);
