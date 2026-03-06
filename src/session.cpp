@@ -40,9 +40,9 @@ Session& Session::operator=(const Session& o)
 Session::~Session() {}
 
 // Getter
-User&	Session::getUser()
+User*	Session::getUser()
 {
-	return (*usr);
+	return (usr);
 }
 
 string	Session::getId()

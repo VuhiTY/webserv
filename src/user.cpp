@@ -82,22 +82,38 @@ bool User::operator!=(const User& o)
 
 void	User::parse(string body)
 {
-	int i = 0;
+	size_t i = 0;
 
 	// Username
-	while (body[i] && body[i] != '=')
-		i++;
-	while (body[++i] && body[i] != '&')
-		name += body[i];
+	i = body.find("uname=");
+	if (i == body.npos) // shouldnt ever happen
+		name = "default";
+	else
+	{
+		i += 6; // setting it after the =
+		while (body[i] && !std::isspace(body[i]) && body[i] != '&')
+		{
+			name += body[i];
+			i++;
+		}
+	}
 
 	// Password
-	while (body[i] && body[i] != '=')
-		i++;
-	while (body[++i] && body[i] != '&')
-		psw += body[i];
-
+	i = body.find("psw=");
+	if (i == body.npos) // shouldnt ever happen
+		psw = "default";
+	else
+	{
+		i += 4; // setting it after the =
+		while (body[i] && !std::isspace(body[i]) && body[i] != '&')
+		{
+			psw += body[i];
+			i++;
+		}
+	}
 	// setting remember mode
-	if (!body[i])
+	i = body.find("remember=");
+	if (i == body.npos)
 		remember = false;
 	else
 		remember = true;

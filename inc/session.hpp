@@ -21,7 +21,7 @@ class	Session
 	~Session();
 
 	// Getter
-	User&	getUser();
+	User*	getUser();
 	string	getId();
 	string	getSetC();
 	void	upCookie(vector<string>&);
