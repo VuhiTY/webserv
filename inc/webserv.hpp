@@ -54,6 +54,10 @@ class webserv
 		string	headerMaker(string code, size_t l);
 		void	check_default();
 
+		string	desencodeming(string s);
+		string	encodeming(string s);
+		int		chckName(string s);
+
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()
 		{ return ("Error: config file is incompatible"); } };

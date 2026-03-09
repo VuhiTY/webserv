@@ -43,7 +43,7 @@ int Request::handleGET()
 	return (0);
 }
 
-static string	desencodeming(string s)
+string	webserv::desencodeming(string s)
 {
 	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
 	string	r;
@@ -60,7 +60,7 @@ static string	desencodeming(string s)
 	return (r);
 }
 
-static string	encodeming(string s)
+string	webserv::encodeming(string s)
 {
 	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
 	string	r;
@@ -77,7 +77,7 @@ static string	encodeming(string s)
 	return (r);
 }
 
-static int	chckName(string s)
+int	webserv::chckName(string s)
 {
 	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
 	for (size_t l = 0; l < s.size(); l++)
