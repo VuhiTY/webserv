@@ -165,65 +165,63 @@ int	webserv::onReceive() //read message => Disconnect or other
 	else if (tlen == 0)
 		onDisconnect();
 	else
-	{
 		_req.push_back(Request(buff.c_str()));
-		// _req.back().printRequest();
-	}
 	return (0);
 }
 
 int webserv::handleRequests(Request req)
 {
-	int c = 0;
+	int code = 0;
 	if (_req.empty())
 		return (1);
 
-	string method = req.getMethod();
-	_cookie.clear();
-	redirect = req.getPath();
-
-	req.printRequest();
- 
-	if (method == "GET")
+	code = req.isvalid(c["default"]["Method"].getArr());
+	if (code == 0)
 	{
-		if (req.getPath() == "./home")
-			return (onSend("Data/Title.html", "200", 0));
-		c = req.handleGET();
+		string method = req.getMethod();
+		_cookie.clear();
+		redirect = req.getPath();
+	
+		if (method == "GET")
+		{
+			if (req.getPath() == "./home")
+				return (onSend("Data/Title.html", "200", 0));
+			code = req.handleGET();
+		}
+		else if (method == "HEAD")
+			code = req.handleGET();
+		else if (method == "POST" && req.getPath() == "./login")
+		{
+			code = handleLOGINnnn(req.getBody());
+			cout << req.getBody() << endl;
+		}
+		else if (method == "POST")
+			code = req.handlePOST();
+		else if (method == "DELETE")
+			code = req.handleDELETE();
+		else
+			code = 405;
 	}
-	else if (method == "HEAD")
-		c = req.handleGET();
-	else if (method == "POST" && req.getPath() == "./login")
-	{
-		c = handleLOGINnnn(req.getBody());
-		cout << req.getBody() << endl;
-	}
-	else if (method == "POST")
-		c = req.handlePOST();
-	else if (method == "DELETE")
-		c = req.handleDELETE();
-	else
-		c = 405;
 
-	cout << redirect << endl;
 	ostringstream oss;
-	oss << c;
-	if (c == 0)
+	oss << code;
+	if (code == 0)
 		return (onSend("200", 0));
-	if (c == 1)
+	if (code == 1)
 	{
 		req.execPy(m[isock].fd, req.getPath());
 		onDisconnect();
 		return (0);
 	}
-	if (c == 7)
+	if (code == 7)
 		return (onSend("Data/sys/usr_taken.json", "200", 0));
-	else if (c == 8)
+	else if (code == 8)
 		return (onSend("Data/sys/scss.json", "302", 0));
-	else if (c >= 400)
+	else if (code >= 400)
 		return (onSendErr(oss.str(), 0));
-	else if (c >= 300)
+	else if (code >= 300)
 		return (onSend(redirect, oss.str(), 0));
-	else if (c >= 200)
+	else if (code >= 200)
 		return (onSend(req.getPath(), oss.str(), 0));
 	else
 		return (onSendErr("500", 0));
