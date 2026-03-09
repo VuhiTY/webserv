@@ -99,7 +99,10 @@ int	webserv::handlePOSTsignup(string filename, string path, string b)
 	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
-		return (7);
+	{
+		redirect = "Data/sys/usr_taken.json";
+		return (200);
+	}
 	std::ofstream new_file(filename.c_str());
 	if (!new_file.is_open())
 		return (500);
@@ -114,6 +117,7 @@ int	webserv::handlePOSTsignup(string filename, string path, string b)
 
 	new_file << "}" << endl;
 	new_file.close();
+	redirect = "Data/sys/scss.json";
 	return (201);
 }
 
@@ -124,7 +128,6 @@ int	Request::handlePOST()
 		filename = "Data/database";
 	else
 		filename = "Data/database/";
-	cout << "-------------------" << endl << _body << endl << "______________________________" << endl << _body.size() << endl;
 	// if (_path == "./")
 	// 	return (400);
 	int		i = 0;

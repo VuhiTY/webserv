@@ -121,8 +121,6 @@ int	webserv::onSend(string co, int h) //send message to client
 int	webserv::onSend(string file, string c, int h)
 {
 	std::ifstream f(file.c_str());
-	if (access(file.c_str(), F_OK) == 0)
-		return (onSendErr("405", 0));
 	std::string content;
 	if (f)
 	{

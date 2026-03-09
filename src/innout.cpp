@@ -50,16 +50,53 @@ int webserv::handleLOGIN(string _body)
 
 #include "webserv.hpp"
 
+static string	desencodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z < (size_t)d)
+			r.push_back(v[(z - d) + v.size()]);
+		else
+			r.push_back(v[z - d]);
+	}
+	return (r);
+}
+
+static string	encodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z + d >= v.size())
+			r.push_back(v[(z + d) - v.size()]);
+		else
+			r.push_back(v[z + d]);
+	}
+	return (r);
+}
+
 int webserv::handleLOGINnnn(string _body)
 {
 	User usr(_body);
 	(void)usr;
 	//user usr(_body);
 
-	string path("Data/users/" + usr.getName() + ".json");
+	string path("Data/users/" + encodeming(usr.getName()) + ".json");
 	std::ifstream file(path.c_str());
 	if (!file)
-		return 404;
+	{
+		redirect = "Data/sys/psw.json";
+		return (200);
+	}
 
 	webconfig jsparse;
 	jsparse.up_path(path.c_str());
@@ -68,15 +105,16 @@ int webserv::handleLOGINnnn(string _body)
 	ConfigC info = jsparse.parse(&err);
 
 	if (err == 1)
-		return 500;
-
+		return (500);
+	cout << info["uname"].getStr() << "  :  " << usr.getName() << endl << info["psw"].getStr() << "  :  " << usr.getPsw() << endl << endl;
 	if (info["uname"].getStr() != usr.getName())
-		return 401;
+		return (401);
 
 	if (info["psw"].getStr() != usr.getPsw())
-		return 401;
+		return (401);
 
-	redirect = "Data/Title.html";
+	// redirect = "Data/Title.html";
+	redirect = "Data/sys/scss.json";
 	// Create session and add to list
 	for (size_t i = 0; i < _usr.size(); i++)
 	{
@@ -86,7 +124,7 @@ int webserv::handleLOGINnnn(string _body)
 			_ses.push_back(Session(&_usr[i]));
 			_cookie.push_back(_ses.back().getSetC());
 			_ses.back().upCookie(_cookie);
-			return 8;
+			return (302);
 		}
 	}
 	// Fill info first
@@ -95,5 +133,5 @@ int webserv::handleLOGINnnn(string _body)
 	_cookie.push_back(_ses.back().getSetC());
 	_ses.back().upCookie(_cookie);
 
-	return 8;
+	return (302);
 }

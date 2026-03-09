@@ -205,6 +205,7 @@ int webserv::handleRequests(Request req)
 	_cookie.clear();
 	redirect = req.getPath();
 
+	cout << "--------------------------------------------" << endl << endl;
 	req.printRequest();
 	cout << endl;
 	cout << endl;
@@ -223,10 +224,7 @@ int webserv::handleRequests(Request req)
 		cout << req.getBody() << endl;
 	}
 	else if (method == "POST" && req.getPath() == "./signup")
-	{
 		c = handlePOSTsignup("Data/users/", req.getPath(), req.getBody());
-		cout << req.getBody() << endl << "--------------------------------------------------" << endl;
-	}
 	else if (method == "POST")
 		c = req.handlePOST();
 	else if (method == "DELETE")
@@ -245,16 +243,10 @@ int webserv::handleRequests(Request req)
 		onDisconnect();
 		return (0);
 	}
-	if (c == 7)
-		return (onSend("Data/sys/usr_taken.json", "200", 0));
-	else if (c == 8)
-		return (onSend("Data/sys/scss.json", "302", 0));
 	else if (c >= 400)
 		return (onSendErr(oss.str(), 0));
-	else if (c >= 300)
-		return (onSend(redirect, oss.str(), 0));
 	else if (c >= 200)
-		return (onSend(req.getPath(), oss.str(), 0));
+		return (onSend(redirect, oss.str(), 0));
 	else
 		return (onSendErr("500", 0));
 }
