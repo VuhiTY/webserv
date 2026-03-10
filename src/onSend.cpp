@@ -78,6 +78,8 @@ string	webserv::headerMaker(string c, string x, size_t l)
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
 	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
 	oss << "Cache-Control: no-cache, private\r\n";
+	if (c == "303")
+		oss << "Location: /\r\n";
 	if (x == ".css")
 		oss << "Content-Type: text/css\r\n";
 	else if (x == ".html")
@@ -98,7 +100,7 @@ string	webserv::headerMaker(string c, string x, size_t l)
 	}
 	if (!_cookie.empty())
 		oss << "\r\n";
-	 oss << "\r\n";
+	oss << "\r\n";
 	return (oss.str());
 }
 

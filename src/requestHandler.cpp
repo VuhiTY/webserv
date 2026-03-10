@@ -43,41 +43,7 @@ int webserv::handleGET(Request req)
 	return (200);
 }
 
-string	webserv::desencodeming(string s)
-{
-	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
-	string	r;
-	size_t	z = 0;
-	int		d = 7;
-	for (size_t l = 0; l < s.size(); l++)
-	{
-		z = v.find(s[l]);
-		if (z < (size_t)d)
-			r.push_back(v[(z - d) + v.size()]);
-		else
-			r.push_back(v[z - d]);
-	}
-	return (r);
-}
-
-string	webserv::encodeming(string s)
-{
-	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
-	string	r;
-	size_t	z = 0;
-	int		d = 7;
-	for (size_t l = 0; l < s.size(); l++)
-	{
-		z = v.find(s[l]);
-		if (z + d >= v.size())
-			r.push_back(v[(z + d) - v.size()]);
-		else
-			r.push_back(v[z + d]);
-	}
-	return (r);
-}
-
-int	webserv::chckName(string s)
+static int	chckName(string s)
 {
 	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
 	for (size_t l = 0; l < s.size(); l++)
@@ -92,11 +58,13 @@ int	webserv::handleSIGNUP(string filename, string path, string b)
 {
 	User name(b);
 	if (chckName(name.getName()) == 1)
- 		return (403); // replace by error if username contain incorrect chae
+	{
+		redirect = "Data/sys/inv_char.json";
+ 		return (200); // replace by error if username contain incorrect chae
+	}
 	if (path.find("..") != std::string::npos)
  		return (403);
 	filename += encodeming(name.getName());
-	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
 	{
@@ -131,7 +99,11 @@ int	webserv::handlePOST(Request req)
 		return (handleLOGIN(req.getBody()));
 	else if (_path == "./theme-toggle")
 		return (switch_theme(req.getCookies()));
-
+	else if (_path == "./save")
+	{
+		if (_usr.size())
+			return(_usr.back().save());
+	}
 	string	filename = "Data/database/upload_";
 	string	path = filename;
 

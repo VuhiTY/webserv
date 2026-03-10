@@ -37,4 +37,6 @@ using std::map;
 using std::exception;
 using std::ostringstream;
 
+string	encodeming(string s);
+string	desencodeming(string s);
 string getExtension(string file);

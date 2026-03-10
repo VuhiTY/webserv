@@ -12,7 +12,6 @@ int Request::printRequest()
 		cout << it->first << ": " << it->second << endl;
 		it++;
 	}
-	cout << _body << endl;
 	return 0;
 }
 

@@ -26,7 +26,7 @@ Session::Session(User* user) : usr(user)
 	//cout << id << " : " << usr << endl;
 }
 // copy constructor
-Session::Session(const Session& o) : id(o.id), usr(o.usr), cookie(o.cookie) {}
+Session::Session(const Session& o) : id(o.id), usr(o.usr), cookie(o.cookie) {setc = o.setc;}
 Session& Session::operator=(const Session& o)
 {
 	if (this != &o)
@@ -34,6 +34,7 @@ Session& Session::operator=(const Session& o)
 		id = o.id;
 		usr = o.usr;
 		cookie = o.cookie;
+		setc = o.setc;
 	}
 	//cout << id << " : " << usr << endl;
 	return (*this);

@@ -35,6 +35,10 @@ User& User::operator=(const User& o)
 	//cout << name << endl;
 	return (*this);
 }
+
+// ConfigC constructor
+User::User(ConfigC& c) : name(c["uname"].get<string>()), psw(c["psw"].get<string>()), remember(c["remember"].get<double>()), theme(c["theme"].get<double>()) {}
+
 // destructor
 User::~User() {}
 
@@ -128,4 +132,24 @@ void	User::parse(string body)
 		remember = false;
 	else
 		remember = true;
+}
+
+int User::save()
+{
+	string file("Data/users/" + encodeming(name) + ".json");
+	std::ofstream new_file(file.c_str());
+	if (!new_file.is_open())
+		return (500);
+	new_file << "{" << endl;
+
+	new_file << "\t\"uname\": \"" << name << "\"," << endl;
+	new_file << "\t\"psw\": \"" << psw << "\"," << endl;
+	if (remember == 1)
+		new_file << "\t\"remember\": true" << endl; 
+	else
+		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+
+	new_file << "}" << endl;
+	new_file.close();
+	return (200);
 }
