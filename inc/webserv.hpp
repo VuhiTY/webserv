@@ -25,6 +25,7 @@ class webserv
 		vector<User>			_usr;
 		vector<string>			_cookie;
 		string					redirect;
+		string					sessionId;
 
 		int isock;
 
@@ -35,6 +36,7 @@ class webserv
 		webserv(ConfigC);
 		~webserv();
 
+		// Base
 		int		init(string); //port
 		int		run_error_handling(short ev);
 		int		run();
@@ -44,14 +46,20 @@ class webserv
 		int		onSend(string, int);
 		int		onSendErr(string c, int);
 		int 	onSend(string file, string c, int);
+		// Request Handling
+		int		handleGET(Request);
+		int		handlePOST(Request);
+		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
-		int		handleLOGINnnn(string);
-		int		handlePOSTsignup(string filename, string path, string b);
+		int		handleSIGNUP(string filename, string path, string b);
+		int		handleDELETE(Request);
 
 		vector<Request> getRequest();
 
+		User*	session_user_exist();
 		string	headerMaker(string c, string x, size_t l);
 		string	headerMaker(string code, size_t l);
+		void	html_template(string &content);
 		void	check_default();
 
 		string	desencodeming(string s);

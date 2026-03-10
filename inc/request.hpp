@@ -27,13 +27,13 @@ class Request
 
 		// member functions
 		int printRequest();
-		int handleGET();
-		int	handlePOST();
-		int	handlePOSTlogin(string filename);
-		int	handlePOSTsignup(string filename);
-		int handleDELETE();
+		// int handleGET();
+		// int	handlePOST();
+		// int	handlePOSTlogin(string filename);
+		// int	handlePOSTsignup(string filename);
+		// int handleDELETE();
 		// int handleLOGIN();
-		int	handlePOSTsignup();
+		// int	handlePOSTsignup();
 		void execPy(int socket, string path);
 
 		// constructors

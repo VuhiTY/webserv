@@ -40,7 +40,6 @@ webserv::webserv(ConfigC config) : c(config)
 	int e = 0;
 	codes = html.parse(&e);
 	check_default();
-	cout << codes["404"].getStr() << endl;
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
@@ -97,7 +96,9 @@ webserv::~webserv()
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
+		{
 			close(m[k].fd); // >:D 
+		}
 	}
 	for (map<string, addrinfo *>::iterator it = res.begin(); it != res.end(); it++)
 	{
@@ -197,55 +198,45 @@ int webserv::onReceive() //read message => Disconnect or other
 
 int webserv::handleRequests(Request req)
 {
-	int c = 0;
-	if (_req.empty())
+	int code = 0;// Return Values
+	if (_req.empty())// Check for bad requests
 		return (1);
 
-	string method = req.getMethod();
-	_cookie.clear();
-	redirect = req.getPath();
+	string method = req.getMethod();// Easy method
+	_cookie.clear();// Reset cookies
+	redirect = req.getPath();// Redirect will
 
-	cout << "--------------------------------------------" << endl << endl;
-	req.printRequest();
-	cout << endl;
-	cout << endl;
+	// req.printRequest(); cout << endl; cout << endl;
+	sessionId = "";
+	map<string, string>	gotCookies = req.getCookies();
+	if (!gotCookies.empty())
+	{
+		map<string, string>::iterator it = gotCookies.find("sessionId");
+		if (it != gotCookies.end())
+			sessionId = it->second;
+	}// Catches current session
 
-	if (method == "GET")
-	{
-		if (req.getPath() == "./home")
-			return (onSend("Data/Title.html", "200", 0));
-		c = req.handleGET();
-	}
-	else if (method == "HEAD")
-		c = req.handleGET();
-	else if (method == "POST" && req.getPath() == "./login")
-	{
-		c = handleLOGINnnn(req.getBody());
-		cout << req.getBody() << endl;
-	}
-	else if (method == "POST" && req.getPath() == "./signup")
-		c = handlePOSTsignup("Data/users/", req.getPath(), req.getBody());
+	if (method == "GET" || method == "HEAD")
+		code = handleGET(req);
 	else if (method == "POST")
-		c = req.handlePOST();
+		code = handlePOST(req);
 	else if (method == "DELETE")
-		c = req.handleDELETE();
+		code = handleDELETE(req);
 	else
-		c = 405;
+		code = 405;
 
-	cout << redirect << endl;
+	// cout << redirect << endl;
 	ostringstream oss;
-	oss << c;
-	if (c == 0)
-		return (onSend("200", 0));
-	if (c == 1)
+	oss << code;
+	if (code == 1)
 	{
 		req.execPy(m[isock].fd, req.getPath());
 		onDisconnect();
 		return (0);
 	}
-	else if (c >= 400)
+	else if (code >= 400)
 		return (onSendErr(oss.str(), 0));
-	else if (c >= 200)
+	else if (code >= 200)
 		return (onSend(redirect, oss.str(), 0));
 	else
 		return (onSendErr("500", 0));
