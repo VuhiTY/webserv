@@ -51,6 +51,7 @@ class webserv
 		int		handlePOST(Request);
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
+		int		handleSIGNUP(string filename, string path, string b);
 		int		handleDELETE(Request);
 
 		vector<Request> getRequest();
@@ -60,6 +61,10 @@ class webserv
 		string	headerMaker(string code, size_t l);
 		void	html_template(string &content);
 		void	check_default();
+
+		string	desencodeming(string s);
+		string	encodeming(string s);
+		int		chckName(string s);
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

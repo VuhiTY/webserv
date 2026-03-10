@@ -30,7 +30,7 @@ class Request
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);
-		int	handlePOSTsignup(string filename);
+		// int	handlePOSTsignup(string filename);
 		// int handleDELETE();
 		// int handleLOGIN();
 		// int	handlePOSTsignup();

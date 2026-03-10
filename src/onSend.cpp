@@ -129,37 +129,6 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	return (0);
 }
 
-/*int	webserv::onSend(string co, int h) //send message to client
-{
-	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
-	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
-	string path = d.at("Home").get<string>();
-	std::ifstream f(path.c_str());
-	std::string content;
-	if (f)
-	{
-		std::ostringstream ss;
-		ss << f.rdbuf();
-		content = ss.str();
-		html_template(content);
-	}
-	std::ostringstream oss;
-	oss << headerMaker(co, content.size());
-	if (h == 0)
-	{
-		if (oss.str().empty())
-			return (1);
-		if (h == 0)
-			oss << content;
-	}
-	string msg = oss.str();
-	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
-	if (bs < (int)msg.size())
-		cout << "Issue with send" << endl;
-	onDisconnect();
-	return (0);
-}*/
-
 int	webserv::onSend(string file, string c, int h)
 {
 	string ext = getExtension(file);
@@ -186,11 +155,6 @@ int	webserv::onSend(string file, string c, int h)
 	}
 
 	string html = oss.str();
-
-	/*if (ext == ".json")
-	{
-		cout << html << "\n\n\n" << endl;
-	}*/
 
 	int wr = send(m[isock].fd, html.data(), html.size(), 0);
 	if (wr < static_cast<int>(html.size()))

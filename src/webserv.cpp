@@ -145,33 +145,55 @@ int	webserv::onDisconnect() //remove socket from master[]
 	return (0);
 }
 
-int	webserv::onReceive() //read message => Disconnect or other
+static int	ConLen(string buff)
+{
+	std::stringstream ss;
+	string	cl = "Content-Length: ";
+	int		d = -1;
+	size_t	pos = buff.find(cl);
+	if (pos != string::npos)
+	{
+		pos += cl.length();
+		for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
+			ss << buff[l];
+		ss >> d;
+	}
+	return (d);
+}
+
+int webserv::onReceive() //read message => Disconnect or other
 {
 	char buffer[4096];
-	string	buff;
+	string buff;
 	int len = 0;
-	int tlen = 0;
-	while (1)
+
+	while ((len = recv(m[isock].fd, buffer, sizeof(buffer), 0)) > 0)
 	{
-		len = recv(m[isock].fd, buffer, 4096, 0);
-		if (len <= 0)
-			break;
-		tlen += len;
 		buff.append(buffer, len);
-		if (len < (int)sizeof(buffer) || buff.find("\r\n\r\n") != std::string::npos)
-			break;
+
+		size_t headerEnd = buff.find("\r\n\r\n");
+		if (headerEnd != string::npos)
+		{
+			int cl = ConLen(buff);
+
+			if (cl <= 0)
+				break;
+
+			size_t bodyStart = headerEnd + 4;
+
+			if (buff.size() >= bodyStart + (size_t)cl)
+				break;
+		}
 	}
-	buff.push_back('\0');
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
-	else if (tlen == 0)
-		onDisconnect();
-	else
+	if (buff.empty())
 	{
-		_req.push_back(Request(buff.c_str()));
-		// _req.back().printRequest();
+		onDisconnect();
+		return 0;
 	}
-	return (0);
+	_req.push_back(Request(buff.c_str()));
+	return 0;
 }
 
 int webserv::handleRequests(Request req)
@@ -203,6 +225,7 @@ int webserv::handleRequests(Request req)
 	else
 		code = 405;
 
+	// cout << redirect << endl;
 	ostringstream oss;
 	oss << code;
 	if (code == 1)
@@ -211,8 +234,6 @@ int webserv::handleRequests(Request req)
 		onDisconnect();
 		return (0);
 	}
-	if (code == 7)
-		return (onSend("Data/sys/usr_taken.json", "200", 0));
 	else if (code >= 400)
 		return (onSendErr(oss.str(), 0));
 	else if (code >= 200)

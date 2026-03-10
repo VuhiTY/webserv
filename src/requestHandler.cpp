@@ -43,27 +43,81 @@ int webserv::handleGET(Request req)
 	return (200);
 }
 
-int	Request::handlePOSTsignup(string filename)
+string	webserv::desencodeming(string s)
 {
-	if (_path.find("..") != std::string::npos)
-        return (403);
-	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z < (size_t)d)
+			r.push_back(v[(z - d) + v.size()]);
+		else
+			r.push_back(v[z - d]);
+	}
+	return (r);
+}
+
+string	webserv::encodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z + d >= v.size())
+			r.push_back(v[(z + d) - v.size()]);
+		else
+			r.push_back(v[z + d]);
+	}
+	return (r);
+}
+
+int	webserv::chckName(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		if (v.find(s[l]) == string::npos)
+			return (1);
+	}
+	return (0);
+}
+
+int	webserv::handleSIGNUP(string filename, string path, string b)
+{
+	User name(b);
+	if (chckName(name.getName()) == 1)
+ 		return (403); // replace by error if username contain incorrect chae
+	if (path.find("..") != std::string::npos)
+ 		return (403);
+	filename += encodeming(name.getName());
+	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
-		return (7); // replace by error if username is taken
+	{
+		redirect = "Data/sys/usr_taken.json";
+		return (200);
+	}
 	std::ofstream new_file(filename.c_str());
 	if (!new_file.is_open())
 		return (500);
 	new_file << "{" << endl;
-	for (int j = 0; j < 3; j++)	// replace 3 by the user stuff
-	{
-		if (j + 1 < 3)
-			new_file << "\t\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
-		else
-			new_file << "\t\"" << filename << "\" : \"" << filename << "\"" << endl;
-	}
+
+	new_file << "\t\"uname\": \"" << name.getName() << "\"," << endl;
+	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
+	if (name.getRemember() == 1)
+		new_file << "\t\"remember\": true" << endl; 
+	else
+		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+
 	new_file << "}" << endl;
 	new_file.close();
+	redirect = "Data/sys/scss.json";
 	return (201);
 }
 
@@ -72,7 +126,7 @@ int	webserv::handlePOST(Request req)
 	string	_path = req.getPath();
 
 	if (_path == "./signup")
-		return (req.handlePOSTsignup("Data/database"));
+		return (handleSIGNUP("Data/users/", _path, req.getBody()));
 	else if (_path == "./login")
 		return (handleLOGIN(req.getBody()));
 	else if (_path == "./theme-toggle")
