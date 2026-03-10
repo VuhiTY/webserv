@@ -1,6 +1,7 @@
 #pragma once
 
 #include "include.h"
+#include "webconfig.hpp"
 
 class User
 {
@@ -17,6 +18,7 @@ class User
 
 	User(string);
 	User(const User&);
+	User(ConfigC&);
 	User& operator=(const User&);
 	~User();
 
@@ -35,5 +37,6 @@ class User
 
 	// Utility
 	void	parse(string);
+	int 	save();
 //
 };

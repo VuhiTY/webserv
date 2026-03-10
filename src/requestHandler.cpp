@@ -43,40 +43,6 @@ int Request::handleGET()
 	return (0);
 }
 
-static string	desencodeming(string s)
-{
-	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
-	string	r;
-	size_t	z = 0;
-	int		d = 7;
-	for (size_t l = 0; l < s.size(); l++)
-	{
-		z = v.find(s[l]);
-		if (z < (size_t)d)
-			r.push_back(v[(z - d) + v.size()]);
-		else
-			r.push_back(v[z - d]);
-	}
-	return (r);
-}
-
-static string	encodeming(string s)
-{
-	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
-	string	r;
-	size_t	z = 0;
-	int		d = 7;
-	for (size_t l = 0; l < s.size(); l++)
-	{
-		z = v.find(s[l]);
-		if (z + d >= v.size())
-			r.push_back(v[(z + d) - v.size()]);
-		else
-			r.push_back(v[z + d]);
-	}
-	return (r);
-}
-
 static int	chckName(string s)
 {
 	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");

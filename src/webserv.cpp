@@ -223,6 +223,11 @@ int webserv::handleRequests(Request req)
 		c = handleLOGINnnn(req.getBody());
 		cout << req.getBody() << endl;
 	}
+	else if (method == "POST" && req.getPath() == "./save")
+	{
+		if (_usr.size())
+			c = _usr.back().save();
+	}
 	else if (method == "POST" && req.getPath() == "./signup")
 		c = handlePOSTsignup("Data/users/", req.getPath(), req.getBody());
 	else if (method == "POST")
