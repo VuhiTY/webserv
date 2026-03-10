@@ -22,31 +22,26 @@ void Request::execPy(int socket, string path)
 	}
 }
 
-int Request::handleGET()
+int webserv::handleGET(Request req)
 {
-	string ext = getExtension(_path);
+	string path = req.getPath();
+	string ext = getExtension(path);
 
-	if (_path == "./")
-		return (0);
+	if (path == "./" || path == "./home")
+	{
+		redirect = c["default"]["Home"].getStr();
+		return (200);
+	}
 
 	// checking if file exists or if file has no extension
-	std::ifstream file(_path.c_str());
+	std::ifstream file(path.c_str());
 	if (!file || ext == "noext")// if not, send 404
 		return (404);
 
 	if (ext == ".py")
 		return (1);
-
-	else
-		return (200);
-
-	return (0);
+	return (200);
 }
-
-// int	Request::handlePOSTlogin(string filename)
-// {
-
-// }
 
 int	Request::handlePOSTsignup(string filename)
 {
@@ -72,37 +67,57 @@ int	Request::handlePOSTsignup(string filename)
 	return (201);
 }
 
-int	Request::handlePOST()
+int	webserv::handlePOST(Request req)
 {
-	string	filename;
-	if (_path[0] == '/')
-		filename = "Data/database";
-	else
-		filename = "Data/database/";
+	string	_path = req.getPath();
 
-	int		i = 0;
-	// if (_path.find("login"))
-	// 	return (handlePOSTlogin("Data/database"));
-	if (_path.find("/signup"))
-		return (handlePOSTsignup("Data/database"));
-	filename += _path.substr(1, _path.size() - 1);
-	filename += ".json";
-	if (access(filename.c_str(), F_OK))
-		i = 1;
-	std::ofstream new_file(filename.c_str(), std::ios::app);
+	if (_path == "./signup")
+		return (req.handlePOSTsignup("Data/database"));
+	else if (_path == "./login")
+		return (handleLOGIN(req.getBody()));
+	else if (_path == "./theme-toggle")
+		return (switch_theme(req.getCookies()));
+
+	string	filename = "Data/database/upload_";
+	string	path = filename;
+
+	ostringstream timestamp;
+	timestamp << static_cast<unsigned>(time(0));
+	path += timestamp.str();
+	string ext = ".txt";
+	path += ext;
+	int i = 1;
+	while (!access(path.c_str(), F_OK))
+	{
+		path.clear();
+		ostringstream num;
+		num << "(" << i++ << ")";
+		path = filename + timestamp.str() + num.str() + ext;
+	}
+
+	std::ofstream new_file(path.c_str());
 	if (!new_file.is_open())
 		return (500);
-	if (_path.find("..") != std::string::npos)
-        return (403);
-	new_file << _body << endl;
+	new_file << req.getBody() << endl;
 	new_file.close();
-	if (i == 0)
+
+	map<string, string> hed = req.getHeaders();
+	map<string, string>::iterator ref = hed.find("Referer");
+	map<string, string>::iterator ori = hed.find("Origin");
+	if (ref == hed.end() || ori == hed.end())
 		return (201);
-	return (200);
+	size_t size = ori->second.size();
+	redirect = "./" + ref->second.substr(size, -size + ref->second.find("\r", 0));
+	while (static_cast<int>(redirect.find("%20")) != -1)
+		redirect.replace(redirect.find("%20"), 3, " ");
+	if (redirect == "./" || redirect == "./home" || redirect == ".//")
+		redirect = c["default"]["Home"].getStr();
+	return (303);
 }
 
-int Request::handleDELETE()
+int webserv::handleDELETE(Request req)
 {
+	string	_path = req.getPath();
 	string filename = "Data/database/";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".json";
@@ -115,46 +130,3 @@ int Request::handleDELETE()
 		return (500);
 	return (200);
 }
-
-/*int Request::handleLOGIN()
-{
-	User usr(_body);
-	(void)usr;
-	//user usr(_body);
-
-	string path("Data/users/" + usr.getName() + ".json");
-	std::ifstream file(path.c_str());
-	if (!file)
-		return 404;
-
-	webconfig jsparse;
-	jsparse.up_path(path.c_str());
-
-	int err = 0;
-	ConfigC info = jsparse.parse(&err);
-
-	if (err == 1)
-		return 500;
-
-	if (info["uname"].getStr() != usr.getName())
-		return 401;
-
-	if (info["psw"].getStr() != usr.getPsw())
-		return 401;
-
-	// Create session and add to list
-	for (int i = 0; i < _usr.size(); i++)
-	{
-		if (_usr[i] == usr)
-		{
-			_usr[i].setRemember(usr.getRemember());
-			// Link to session
-			return 200;
-		}
-	}
-	// Fill info first
-	_usr.push_back(usr);
-	// Link to session
-
-	return 200;
-}*/

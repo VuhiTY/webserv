@@ -20,7 +20,30 @@ User*	webserv::session_user_exist()
 	return (NULL);
 }
 
-int webserv::handleLOGIN(string _body)
+int		webserv::switch_theme(map<string, string> gotCookies)
+{
+	string	theme_value = "dark";
+	if (!gotCookies.empty())
+	{
+		map<string, string>::iterator it = gotCookies.find("theme");
+		if (it != gotCookies.end())
+		{
+			if (it->second == "dark")
+				theme_value = "deleted";
+		}
+	}
+	_cookie.push_back("Set-Cookie: ");
+	_cookie.push_back("theme=" + theme_value);
+	User* found_user = session_user_exist();
+	if (found_user)
+	{
+		found_user->toggleTheme();
+		cout << found_user->getTheme() << endl;
+	}
+	return (200);
+}
+
+/*int webserv::handleLOGIN(string _body)
 {
 	User usr(_body);
 	(void)usr;
@@ -68,9 +91,9 @@ int webserv::handleLOGIN(string _body)
 	return 302;
 }
 
-#include "webserv.hpp"
+#include "webserv.hpp"*/
 
-int webserv::handleLOGINnnn(string _body)
+int webserv::handleLOGIN(string _body)
 {
 	User usr(_body);
 	(void)usr;
@@ -96,7 +119,7 @@ int webserv::handleLOGINnnn(string _body)
 	if (info["psw"].getStr() != usr.getPsw())
 		return 401;
 
-	redirect = "Data/Title.html";
+	redirect = "Data/sys/scss.json";
 	// Create session and add to list
 	for (size_t i = 0; i < _usr.size(); i++)
 	{
@@ -106,6 +129,7 @@ int webserv::handleLOGINnnn(string _body)
 			_ses.push_back(Session(&_usr[i]));
 			_cookie.push_back(_ses.back().getSetC());
 			_ses.back().upCookie(_cookie);
+			return (302);
 			return 8;
 		}
 	}
@@ -114,6 +138,6 @@ int webserv::handleLOGINnnn(string _body)
 	_ses.push_back(Session(&_usr.back()));
 	_cookie.push_back(_ses.back().getSetC());
 	_ses.back().upCookie(_cookie);
-
+	return (302);
 	return 8;
 }

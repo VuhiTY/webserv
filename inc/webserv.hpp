@@ -36,6 +36,7 @@ class webserv
 		webserv(ConfigC);
 		~webserv();
 
+		// Base
 		int		init(string); //port
 		int		run_error_handling(short ev);
 		int		run();
@@ -45,8 +46,12 @@ class webserv
 		int		onSend(string, int);
 		int		onSendErr(string c, int);
 		int 	onSend(string file, string c, int);
+		// Request Handling
+		int		handleGET(Request);
+		int		handlePOST(Request);
+		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
-		int		handleLOGINnnn(string);
+		int		handleDELETE(Request);
 
 		vector<Request> getRequest();
 
