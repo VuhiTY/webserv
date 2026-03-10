@@ -21,7 +21,6 @@ string	webserv::headerMaker(string c, size_t l)
 	if (!_cookie.empty())
 		oss << "\r\n";
 	oss << "\r\n";
-	cout << oss.str() << endl << endl;
 	return (oss.str());
 }
 
@@ -57,7 +56,6 @@ string	webserv::headerMaker(string c, string x, size_t l)
 	if (!_cookie.empty())
 		oss << "\r\n";
 	oss << "\r\n";
-	cout << oss.str() << endl << endl;
 	return (oss.str());
 }
 
@@ -145,11 +143,6 @@ int	webserv::onSend(string file, string c, int h)
 	}
 
 	string html = oss.str();
-
-	if (ext == ".json")
-	{
-		cout << html << endl << endl << endl << endl;
-	}
 
 	int wr = send(m[isock].fd, html.data(), html.size(), 0);
 	if (wr < static_cast<int>(html.size()))

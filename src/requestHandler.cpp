@@ -58,11 +58,13 @@ int	webserv::handlePOSTsignup(string filename, string path, string b)
 {
 	User name(b);
 	if (chckName(name.getName()) == 1)
- 		return (403); // replace by error if username contain incorrect chae
+	{
+		redirect = "Data/sys/inv_char.json";
+ 		return (200); // replace by error if username contain incorrect chae
+	}
 	if (path.find("..") != std::string::npos)
  		return (403);
 	filename += encodeming(name.getName());
-	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
 	{

@@ -40,7 +40,6 @@ webserv::webserv(ConfigC config) : c(config)
 	int e = 0;
 	codes = html.parse(&e);
 	check_default();
-	cout << codes["404"].getStr() << endl;
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
@@ -205,7 +204,6 @@ int webserv::handleRequests(Request req)
 	_cookie.clear();
 	redirect = req.getPath();
 
-	cout << "--------------------------------------------" << endl << endl;
 	req.printRequest();
 	cout << endl;
 	cout << endl;
@@ -219,10 +217,7 @@ int webserv::handleRequests(Request req)
 	else if (method == "HEAD")
 		c = req.handleGET();
 	else if (method == "POST" && req.getPath() == "./login")
-	{
 		c = handleLOGINnnn(req.getBody());
-		cout << req.getBody() << endl;
-	}
 	else if (method == "POST" && req.getPath() == "./save")
 	{
 		if (_usr.size())
