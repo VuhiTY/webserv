@@ -20,3 +20,4 @@ string getExtension(string file)
 
 	return extension;
 }
+

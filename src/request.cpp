@@ -53,9 +53,6 @@ string Request::_HTTParseElement(const char*& buf)
 	if (*buf == '\r' && *(buf + 1) == '\n')
 	{
 		buf += 2;
-		if (!*buf || (*buf == '\r' && *(buf + 1) == '\n'))
-			return ("EOF");
-
 		// there should be a new header to add
 		while (*buf && (*buf != '\r' && *(buf + 1) != '\n'))
 		{
@@ -201,7 +198,7 @@ Request::Request(const char* buf)
 
 	while (*buf)
 	{
-		if (!buf[1] || !buf[2])
+		if (!buf[1] || !buf[2] || std::isspace(buf[2]))
 			break;
 		_addHeader(_HTTParseElement(buf));
 	}
@@ -209,8 +206,13 @@ Request::Request(const char* buf)
 	// rest of the buffer is thrown into _body
 	if (*buf && _method == "POST")
 	{
-		buf++;
-		_body = buf;
+		if (std::strlen(buf) >= 4)
+		{
+			buf += 4;
+			_body = buf;
+		}
+		else
+			_body = '\0';
 	}
 
 	_cookieParse();
