@@ -16,5 +16,9 @@
 	"55000" :
 	{
 		"Home" : "Data/index.html"
-  	}
+  	},
+	"56000" :
+	{
+		"Home" : "Data/Title.html"
+	}
 }

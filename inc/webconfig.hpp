@@ -15,11 +15,12 @@ class ConfigC //Config Class
 	ConfigC();
 	ConfigC(TYPE);
 	ConfigC(const ConfigC&);
-	ConfigC& operator==(const ConfigC&);
+	ConfigC& operator=(const ConfigC&);
 	~ConfigC();
 
 	ConfigC&	operator[](string);
 	ConfigC&	operator[](int);
+	bool		operator==(const ConfigC&) const;
 
 	template<typename T>
 	T& 						get(); // primary template

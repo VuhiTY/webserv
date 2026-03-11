@@ -31,8 +31,8 @@ fclean:	clean
 	@echo "\033[1;35m🧹Poof all gone !!!!💨​\033[0m"
 
 sclean:	fclean
-	@$(RM) ./Data/database/*.csv
-	@echo "\033[1;31m🤠Even the .csv babies !!!!!!!!👶​\033[0m"
+	@$(RM) ./Data/database/upload_*
+	@echo "\033[1;31m🤠Even the baby uploads !!!!!!!!👶​\033[0m"
 
 leak: re
 	@echo "\033[1;35mEntering the super dangerous zone 😎\n​\033[0m"

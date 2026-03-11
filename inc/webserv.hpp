@@ -17,6 +17,7 @@ class webserv
 		vector<string>			pl; //port list
 		vector<int>				sl; //listener socket(s) list
 		vector<pollfd>			m; //list of sockets - master
+		// vector<int>				mi; //list of sockets - master -> points to index of their sl and pl
 		addrinfo				hints; //config
 		map<string, addrinfo *>	res; //port - address
 		ConfigC					codes; //code - message
@@ -56,11 +57,13 @@ class webserv
 
 		vector<Request> getRequest();
 
+		string	getSp();
 		User*	session_user_exist();
 		string	headerMaker(string c, string x, size_t l);
 		string	headerMaker(string code, size_t l);
 		void	html_template(string &content);
-		void	check_default();
+		void	check_default(ConfigC&);
+		void	config_override(ConfigC&, ConfigC&);
 
 		string	desencodeming(string s);
 		string	encodeming(string s);

@@ -29,7 +29,7 @@ int webserv::handleGET(Request req)
 
 	if (path == "./" || path == "./home")
 	{
-		redirect = c["default"]["Home"].getStr();
+		redirect = c[getSp()]["Home"].getStr();
 		return (200);
 	}
 
@@ -165,7 +165,7 @@ int	webserv::handlePOST(Request req)
 	while (static_cast<int>(redirect.find("%20")) != -1)
 		redirect.replace(redirect.find("%20"), 3, " ");
 	if (redirect == "./" || redirect == "./home" || redirect == ".//")
-		redirect = c["default"]["Home"].getStr();
+		redirect = c[getSp()]["Home"].getStr();
 	return (303);
 }
 

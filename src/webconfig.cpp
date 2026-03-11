@@ -3,7 +3,7 @@
 ConfigC::ConfigC() : type(MAP), v(0) {}
 ConfigC::ConfigC(TYPE t) : type(t), v(0) {}
 ConfigC::ConfigC(const ConfigC& o) : type(o.type), m(o.m), a(o.a), s(o.s), v(o.v) {}
-ConfigC& ConfigC::operator==(const ConfigC& o)
+ConfigC& ConfigC::operator=(const ConfigC& o)
 {
 	if (this != &o)
 	{
@@ -19,6 +19,31 @@ ConfigC::~ConfigC() {}
 
 ConfigC&	ConfigC::operator[](string key)	{ return (m[key]); } //quick use can segfault
 ConfigC&	ConfigC::operator[](int key)	{ return (a[key]); }
+bool		ConfigC::operator==(const ConfigC& o) const
+{
+	if (type != o.type)
+		return (0);
+	switch (type)
+	{
+		case MAP:
+		if (m == o.m)
+			return (1);
+		return (0);
+		case ARR:
+		if (a == o.a)
+			return (1);
+		return (0);
+		case STR:
+		if (s == o.s)
+			return (1);
+		return (0);
+		case VAL:
+		if (v == o.v)
+			return (1);
+		return (0);
+	}
+	return (0);
+}
 
 void					ConfigC::setType(TYPE t)	{ type = t;		}
 ConfigC::TYPE			ConfigC::getType()			{ return (type);}

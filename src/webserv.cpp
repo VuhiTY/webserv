@@ -1,9 +1,42 @@
 #include "../inc/webserv.hpp"// RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAh (???)
 
-void	webserv::check_default()
+void	webserv::config_override(ConfigC& base, ConfigC& add)
 {
-	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
-	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	map<string, ConfigC>	add_map;
+	// vector<ConfigC>			add_vec;
+	switch (add.getType())
+	{
+		case ConfigC::MAP:
+			base.setType(ConfigC::MAP);
+			add_map = add.getMap();
+			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
+				config_override(base[it->first], add_map[it->first]);
+			return ;
+		case ConfigC::ARR:
+			base.setType(ConfigC::ARR);
+			base.getArr() = add.getArr();
+			/*for (size_t i = 0; i < add_vec.size(); i++)
+			{
+				if (i < base.getArr().size())
+					config_override(base.getArr()[i], add_vec[i]);
+				else
+					base.getArr().push_back(add_vec[i]);
+			}*/
+			return ;
+		case ConfigC::STR:
+			base.setType(ConfigC::STR);
+			base.getStr() = add.getStr();
+			return ;
+		case ConfigC::VAL:
+			base.setType(ConfigC::VAL);
+			base.getNum() = add.getNum();
+			return ;
+	}
+}
+
+void	webserv::check_default(ConfigC& dc)
+{
+	map<string, ConfigC> d = dc.get<map<string, ConfigC> >();
 	d.at("PageIsDirectory").get<string>();
 	d.at("PageNotFound").get<string>();
 	d.at("Redirect").get<string>();
@@ -39,10 +72,24 @@ webserv::webserv(ConfigC config) : c(config)
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
 	codes = html.parse(&e);
-	check_default();
+	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+	// map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	check_default(ugly.at("default"));
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
+		ConfigC fport = c["default"];
+		if (c.getMap().find((*it).get<string>()) != c.getMap().end())
+			config_override(fport, c[(*it).get<string>()]);
+		check_default(fport);
+		c[(*it).get<string>()] = fport;
+	}
+	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
+	{
+		/*ConfigC fport = c["default"];
+		if (c.getMap().find((*it).get<string>()) != c.getMap().end())
+			config_override(fport, c[(*it).get<string>()]);
+		c[(*it).get<string>()] = fport;*/
 		if (!init((*it).get<string>()))
 			cout << (*it).getStr() << " initialised successfully" << endl;
 	} //missing default/special config
@@ -125,7 +172,6 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 		add.events = POLLIN;
 		add.revents = 0;
 		m.push_back(add);
-		// cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
 	}
 	return (0);
 }
@@ -134,7 +180,8 @@ int	webserv::onDisconnect() //remove socket from master[]
 {
 	// cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
 	close(m[isock].fd);
-	vector<pollfd> n;
+	vector<pollfd>	n;
+	vector<int>		ni;
 	for (int k = 0; k < (int)m.size(); k++)
 	{
 		if (isock != k)
@@ -196,11 +243,29 @@ int webserv::onReceive() //read message => Disconnect or other
 	return 0;
 }
 
+string webserv::getSp()
+{
+	int fd = m[isock].fd;
+    sockaddr_in addr;
+    socklen_t len = sizeof(addr);
+
+    if (getsockname(fd, (sockaddr*)&addr, &len) == -1)
+        return NULL;
+
+    int port = ntohs(addr.sin_port);
+	ostringstream oss;
+	oss << port;
+	return (oss.str());
+}
+
 int webserv::handleRequests(Request req)
 {
 	int code = 0;// Return Values
 	if (_req.empty())// Check for bad requests
 		return (1);
+	/*if (getSp(m[isock].fd).empty())
+		return (1);
+	cout << "Port found: " << getSp(m[isock].fd) << endl;*/
 
 	string method = req.getMethod();// Easy method
 	_cookie.clear();// Reset cookies
