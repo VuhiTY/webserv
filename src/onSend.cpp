@@ -146,7 +146,7 @@ int	webserv::onSend(string file, string c, int h)
 
 	if (ext == ".json")
 	{
-		cout << html << endl << endl << endl << endl;
+		// cout << html << endl << endl << endl << endl;
 	}
 
 	int wr = send(m[isock].fd, html.data(), html.size(), 0);

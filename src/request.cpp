@@ -180,7 +180,7 @@ Request::Request(const char* buf)
 	_method = _HTTParseElement(buf);
 
 	// second call returns path
-	_path = _HTTParseElement(buf);
+	_path = percentDecoder(_HTTParseElement(buf));
 
 	// adjusting path
 	string path = _path;

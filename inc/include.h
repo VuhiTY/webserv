@@ -38,3 +38,4 @@ using std::exception;
 using std::ostringstream;
 
 string getExtension(string file);
+string percentDecoder(string);
