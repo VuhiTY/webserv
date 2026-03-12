@@ -37,7 +37,7 @@ double& ConfigC::get<double>()
 template<>
 string& ConfigC::get<string>()
 {
-	if (this->getType() != ConfigC::STR)
+	if (this->getType() != ConfigC::STR || this->getStr().empty())
 		throw ExWrongVal();
 	return this->getStr();
 }
