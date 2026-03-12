@@ -91,15 +91,17 @@ string	webserv::headerMaker(string c, string x, size_t l)
 	else if (c != "201")// NEED CHANGE
 		oss << "Content-Type: image/gif\r\n";
 	oss << "Connection: close\r\n";
+	// NEED SETCOOKIE PER SETTING; UPDATE
 	for (size_t i = 0; i < _cookie.size(); i++)
 	{
-		if (i > 1)
+		oss << _cookie[i] << "\r\n";
+		/*if (i > 1)
 			oss << "; " << _cookie[i];
 		else
-			oss << _cookie[i];
+			oss << _cookie[i];*/
 	}
-	if (!_cookie.empty())
-		oss << "\r\n";
+	/*if (!_cookie.empty())
+		oss << "\r\n";*/
 	 oss << "\r\n";
 	return (oss.str());
 }

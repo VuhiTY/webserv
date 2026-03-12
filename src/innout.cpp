@@ -43,6 +43,37 @@ int		webserv::switch_theme(map<string, string> gotCookies)
 	return (200);
 }
 
+int webserv::handleLOGOUT(Request req)
+{
+	string sesId = sessionId;
+	if (sesId.empty())
+		return (204);
+	User*	found = session_user_exist();
+	if (!found)
+		return (204);
+	redirect = "Data/sys/scss.json";
+	vector<Session>	new_ses;
+	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
+	{
+		if (it->getId() != sesId)
+			new_ses.push_back(*it);
+	}
+	map<string, string>	cook = req.getCookies();
+	_cookie.clear();
+	for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
+	{
+		cout << "Cookie: '" << it->first << "' = '" << it->second << "'" << endl;
+		string	content = "Set-Cookie: ";
+		content += it->first;
+		content += "=";
+		content += it->second;
+		content += "; Max-Age=0; Path=/";
+		_cookie.push_back(content);
+		cout << content << endl;
+	}
+	return (303);
+}
+
 int webserv::handleLOGIN(string _body)
 {
 	User usr(_body);
@@ -81,15 +112,27 @@ int webserv::handleLOGIN(string _body)
 		{
 			_usr[i].setRemember(usr.getRemember());
 			_ses.push_back(Session(&_usr[i]));
-			_cookie.push_back(_ses.back().getSetC());
-			_ses.back().upCookie(_cookie);
+			string	content = "Set-Cookie: ";
+			content += "sessionId";
+			content += "=";
+			content += _ses.back().getId();
+			content += "; Path=/";
+			_cookie.push_back(content);
+			/*_cookie.push_back(_ses.back().getSetC());
+			_ses.back().upCookie(_cookie);*/
 			return (302);
 		}
 	}
 	// Fill info first
 	_usr.push_back(usr);
 	_ses.push_back(Session(&_usr.back()));
-	_cookie.push_back(_ses.back().getSetC());
-	_ses.back().upCookie(_cookie);
+	string	content = "Set-Cookie: ";
+	content += "sessionId";
+	content += "=";
+	content += _ses.back().getId();
+	content += "; Path=/";
+	_cookie.push_back(content);
+	/*_cookie.push_back(_ses.back().getSetC());
+	_ses.back().upCookie(_cookie);*/
 	return (302);
 }

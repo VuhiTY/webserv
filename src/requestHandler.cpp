@@ -129,6 +129,8 @@ int	webserv::handlePOST(Request req)
 		return (handleSIGNUP("Data/users/", _path, req.getBody()));
 	else if (_path == "./login")
 		return (handleLOGIN(req.getBody()));
+	else if (_path == "./logout")
+		return (handleLOGOUT(req));
 	else if (_path == "./theme-toggle")
 		return (switch_theme(req.getCookies()));
 

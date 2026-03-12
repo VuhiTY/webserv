@@ -52,6 +52,7 @@ class webserv
 		int		handlePOST(Request);
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
+		int		handleLOGOUT(Request);
 		int		handleSIGNUP(string filename, string path, string b);
 		int		handleDELETE(Request);
 
