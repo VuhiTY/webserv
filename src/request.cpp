@@ -181,12 +181,7 @@ Request::Request(const char* buf)
 
 	// second call returns path
 	_path = percentDecoder(_HTTParseElement(buf));
-
-	// adjusting path
-	string path = _path;
-	while (static_cast<int>(path.find("%20")) != -1)
-		path.replace(path.find("%20"), 3, " ");
-	_path = "." + path;
+	_path = "." + _path;
 
 	// third call returns HTTP version
 	_HTTPVersion = _HTTParseElement(buf);
