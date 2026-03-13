@@ -1,6 +1,7 @@
 #pragma once
 
 #include "include.h"
+#include "webconfig.hpp"
 
 class Request
 {
@@ -18,15 +19,16 @@ class Request
 
 	public:
 		// getters
-		string getMethod();
-		string getPath();
-		string getHTTPVersion();
-		map<string, string> getHeaders();
-		map<string, string> getCookies();
-		string getBody();
+		const string& getMethod();
+		const string& getPath();
+		const string& getHTTPVersion();
+		const map<string, string>& getHeaders();
+		const map<string, string>& getCookies();
+		const string& getBody();
 
 		// member functions
 		int printRequest();
+		int isvalid(vector<ConfigC> methods) const;
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);

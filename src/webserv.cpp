@@ -96,9 +96,7 @@ webserv::~webserv()
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
-		{
 			close(m[k].fd); // >:D 
-		}
 	}
 	for (map<string, addrinfo *>::iterator it = res.begin(); it != res.end(); it++)
 	{
@@ -188,12 +186,10 @@ int webserv::onReceive() //read message => Disconnect or other
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
 	if (buff.empty())
-	{
 		onDisconnect();
-		return 0;
-	}
-	_req.push_back(Request(buff.c_str()));
-	return 0;
+	else
+		_req.push_back(Request(buff.c_str()));
+	return (0);
 }
 
 int webserv::handleRequests(Request req)
@@ -201,6 +197,7 @@ int webserv::handleRequests(Request req)
 	int code = 0;// Return Values
 	if (_req.empty())// Check for bad requests
 		return (1);
+
 
 	string method = req.getMethod();// Easy method
 	_cookie.clear();// Reset cookies
@@ -216,16 +213,19 @@ int webserv::handleRequests(Request req)
 			sessionId = it->second;
 	}// Catches current session
 
-	if (method == "GET" || method == "HEAD")
-		code = handleGET(req);
-	else if (method == "POST")
-		code = handlePOST(req);
-	else if (method == "DELETE")
-		code = handleDELETE(req);
-	else
-		code = 405;
+	code = req.isvalid(c["default"]["Method"].getArr());
+	if (code == 0)
+	{
+		if (method == "GET" || method == "HEAD")
+			code = handleGET(req);
+		else if (method == "POST")
+			code = handlePOST(req);
+		else if (method == "DELETE")
+			code = handleDELETE(req);
+		else
+			code = 405;
+	}
 
-	// cout << redirect << endl;
 	ostringstream oss;
 	oss << code;
 	if (code == 1)

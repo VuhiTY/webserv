@@ -40,3 +40,4 @@ using std::ostringstream;
 string	encodeming(string s);
 string	desencodeming(string s);
 string getExtension(string file);
+string percentDecoder(string);
