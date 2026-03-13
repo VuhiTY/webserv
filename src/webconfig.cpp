@@ -106,13 +106,14 @@ string	webconfig::is_str(string::iterator& it, string::iterator& end)
 		throw ExBadChar();
 
 	string	ret;
-	while (!accept(it, end, '\"'))
+	while (*it != '\"')
 	{
 		if (it == end)
 			throw ExBadChar();
 		ret.push_back(*it);
 		it++;
 	}
+	it++;
 	if (ret.empty())
 	{
 		it = end;

@@ -143,26 +143,49 @@ int	webserv::onDisconnect() //remove socket from master[]
 	return (0);
 }
 
-int	webserv::onReceive() //read message => Disconnect or other
+static int	ConLen(string buff)
+{
+	std::stringstream ss;
+	string	cl = "Content-Length: ";
+	int		d = -1;
+	size_t	pos = buff.find(cl);
+	if (pos != string::npos)
+	{
+		pos += cl.length();
+		for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
+			ss << buff[l];
+		ss >> d;
+	}
+	return (d);
+}
+
+int webserv::onReceive() //read message => Disconnect or other
 {
 	char buffer[4096];
-	string	buff;
+	string buff;
 	int len = 0;
-	int tlen = 0;
-	while (1)
+
+	while ((len = recv(m[isock].fd, buffer, sizeof(buffer), 0)) > 0)
 	{
-		len = recv(m[isock].fd, buffer, 4096, 0);
-		if (len <= 0)
-			break;
-		tlen += len;
 		buff.append(buffer, len);
-		if (len < (int)sizeof(buffer) || buff.find("\r\n\r\n") != std::string::npos)
-			break;
+
+		size_t headerEnd = buff.find("\r\n\r\n");
+		if (headerEnd != string::npos)
+		{
+			int cl = ConLen(buff);
+
+			if (cl <= 0)
+				break;
+
+			size_t bodyStart = headerEnd + 4;
+
+			if (buff.size() >= bodyStart + (size_t)cl)
+				break;
+		}
 	}
-	buff.push_back('\0');
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
-	else if (tlen == 0)
+	if (buff.empty())
 		onDisconnect();
 	else
 		_req.push_back(Request(buff.c_str()));
@@ -171,58 +194,50 @@ int	webserv::onReceive() //read message => Disconnect or other
 
 int webserv::handleRequests(Request req)
 {
-	int code = 0;
-	if (_req.empty())
+	int code = 0;// Return Values
+	if (_req.empty())// Check for bad requests
 		return (1);
+
+
+	string method = req.getMethod();// Easy method
+	_cookie.clear();// Reset cookies
+	redirect = req.getPath();// Redirect will
+
+	// req.printRequest(); cout << endl; cout << endl;
+	sessionId = "";
+	map<string, string>	gotCookies = req.getCookies();
+	if (!gotCookies.empty())
+	{
+		map<string, string>::iterator it = gotCookies.find("sessionId");
+		if (it != gotCookies.end())
+			sessionId = it->second;
+	}// Catches current session
 
 	code = req.isvalid(c["default"]["Method"].getArr());
 	if (code == 0)
 	{
-		string method = req.getMethod();
-		_cookie.clear();
-		redirect = req.getPath();
-	
-		if (method == "GET")
-		{
-			if (req.getPath() == "./home")
-				return (onSend("Data/Title.html", "200", 0));
-			code = req.handleGET();
-		}
-		else if (method == "HEAD")
-			code = req.handleGET();
-		else if (method == "POST" && req.getPath() == "./login")
-		{
-			code = handleLOGINnnn(req.getBody());
-			cout << req.getBody() << endl;
-		}
+		if (method == "GET" || method == "HEAD")
+			code = handleGET(req);
 		else if (method == "POST")
-			code = req.handlePOST();
+			code = handlePOST(req);
 		else if (method == "DELETE")
-			code = req.handleDELETE();
+			code = handleDELETE(req);
 		else
 			code = 405;
 	}
 
 	ostringstream oss;
 	oss << code;
-	if (code == 0)
-		return (onSend("200", 0));
 	if (code == 1)
 	{
 		req.execPy(m[isock].fd, req.getPath());
 		onDisconnect();
 		return (0);
 	}
-	if (code == 7)
-		return (onSend("Data/sys/usr_taken.json", "200", 0));
-	else if (code == 8)
-		return (onSend("Data/sys/scss.json", "302", 0));
 	else if (code >= 400)
 		return (onSendErr(oss.str(), 0));
-	else if (code >= 300)
-		return (onSend(redirect, oss.str(), 0));
 	else if (code >= 200)
-		return (onSend(req.getPath(), oss.str(), 0));
+		return (onSend(redirect, oss.str(), 0));
 	else
 		return (onSendErr("500", 0));
 }

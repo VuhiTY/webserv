@@ -22,87 +22,156 @@ void Request::execPy(int socket, string path)
 	}
 }
 
-int Request::handleGET()
+int webserv::handleGET(Request req)
 {
-	string ext = getExtension(_path);
+	string path = req.getPath();
+	string ext = getExtension(path);
 
-	if (_path == "./")
-		return (0);
+	if (path == "./" || path == "./home")
+	{
+		redirect = c["default"]["Home"].getStr();
+		return (200);
+	}
 
 	// checking if file exists or if file has no extension
-	std::ifstream file(_path.c_str());
+	std::ifstream file(path.c_str());
 	if (!file || ext == "noext")// if not, send 404
 		return (404);
 
 	if (ext == ".py")
 		return (1);
+	return (200);
+}
 
-	else
-		return (200);
+string	webserv::desencodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z < (size_t)d)
+			r.push_back(v[(z - d) + v.size()]);
+		else
+			r.push_back(v[z - d]);
+	}
+	return (r);
+}
 
+string	webserv::encodeming(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	string	r;
+	size_t	z = 0;
+	int		d = 7;
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		z = v.find(s[l]);
+		if (z + d >= v.size())
+			r.push_back(v[(z + d) - v.size()]);
+		else
+			r.push_back(v[z + d]);
+	}
+	return (r);
+}
+
+int	webserv::chckName(string s)
+{
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	for (size_t l = 0; l < s.size(); l++)
+	{
+		if (v.find(s[l]) == string::npos)
+			return (1);
+	}
 	return (0);
 }
 
-// int	Request::handlePOSTlogin(string filename)
-// {
-
-// }
-
-int	Request::handlePOSTsignup(string filename)
+int	webserv::handleSIGNUP(string filename, string path, string b)
 {
-	if (_path.find("..") != std::string::npos)
-        return (403);
-	filename += _path.substr(1, _path.size() - 1); // replace by username!!!
+	User name(b);
+	if (chckName(name.getName()) == 1)
+ 		return (403); // replace by error if username contain incorrect chae
+	if (path.find("..") != std::string::npos)
+ 		return (403);
+	filename += encodeming(name.getName());
+	// filename += path.substr(1, path.size() - 1); // replace by username!!!
 	filename += ".json";
 	if (access(filename.c_str(), F_OK) == 0)
-		return (7); // replace by error if username is taken
+	{
+		redirect = "Data/sys/usr_taken.json";
+		return (200);
+	}
 	std::ofstream new_file(filename.c_str());
 	if (!new_file.is_open())
 		return (500);
 	new_file << "{" << endl;
-	for (int j = 0; j < 3; j++)	// replace 3 by the user stuff
-	{
-		if (j + 1 < 3)
-			new_file << "\t\"" << filename << "\" : \"" << filename << "\"," << endl; // replace by key and value of user stuff
-		else
-			new_file << "\t\"" << filename << "\" : \"" << filename << "\"" << endl;
-	}
+
+	new_file << "\t\"uname\": \"" << name.getName() << "\"," << endl;
+	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
+	if (name.getRemember() == 1)
+		new_file << "\t\"remember\": true" << endl; 
+	else
+		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+
 	new_file << "}" << endl;
 	new_file.close();
+	redirect = "Data/sys/scss.json";
 	return (201);
 }
 
-int	Request::handlePOST()
+int	webserv::handlePOST(Request req)
 {
-	string	filename;
-	if (_path[0] == '/')
-		filename = "Data/database";
-	else
-		filename = "Data/database/";
+	string	_path = req.getPath();
 
-	int		i = 0;
-	// if (_path.find("login"))
-	// 	return (handlePOSTlogin("Data/database"));
-	if (_path.find("/signup"))
-		return (handlePOSTsignup("Data/database"));
-	filename += _path.substr(1, _path.size() - 1);
-	filename += ".json";
-	if (access(filename.c_str(), F_OK))
-		i = 1;
-	std::ofstream new_file(filename.c_str(), std::ios::app);
+	if (_path == "./signup")
+		return (handleSIGNUP("Data/users/", _path, req.getBody()));
+	else if (_path == "./login")
+		return (handleLOGIN(req.getBody()));
+	else if (_path == "./theme-toggle")
+		return (switch_theme(req.getCookies()));
+
+	string	filename = "Data/database/upload_";
+	string	path = filename;
+
+	ostringstream timestamp;
+	timestamp << static_cast<unsigned>(time(0));
+	path += timestamp.str();
+	string ext = ".txt";
+	path += ext;
+	int i = 1;
+	while (!access(path.c_str(), F_OK))
+	{
+		path.clear();
+		ostringstream num;
+		num << "(" << i++ << ")";
+		path = filename + timestamp.str() + num.str() + ext;
+	}
+
+	std::ofstream new_file(path.c_str());
 	if (!new_file.is_open())
 		return (500);
-	if (_path.find("..") != std::string::npos)
-        return (403);
-	new_file << _body << endl;
+	new_file << req.getBody() << endl;
 	new_file.close();
-	if (i == 0)
+
+	map<string, string> hed = req.getHeaders();
+	map<string, string>::iterator ref = hed.find("Referer");
+	map<string, string>::iterator ori = hed.find("Origin");
+	if (ref == hed.end() || ori == hed.end())
 		return (201);
-	return (200);
+	size_t size = ori->second.size();
+	redirect = "./" + ref->second.substr(size, -size + ref->second.find("\r", 0));
+	while (static_cast<int>(redirect.find("%20")) != -1)
+		redirect.replace(redirect.find("%20"), 3, " ");
+	if (redirect == "./" || redirect == "./home" || redirect == ".//")
+		redirect = c["default"]["Home"].getStr();
+	return (303);
 }
 
-int Request::handleDELETE()
+int webserv::handleDELETE(Request req)
 {
+	string	_path = req.getPath();
 	string filename = "Data/database/";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".json";
@@ -115,46 +184,3 @@ int Request::handleDELETE()
 		return (500);
 	return (200);
 }
-
-/*int Request::handleLOGIN()
-{
-	User usr(_body);
-	(void)usr;
-	//user usr(_body);
-
-	string path("Data/users/" + usr.getName() + ".json");
-	std::ifstream file(path.c_str());
-	if (!file)
-		return 404;
-
-	webconfig jsparse;
-	jsparse.up_path(path.c_str());
-
-	int err = 0;
-	ConfigC info = jsparse.parse(&err);
-
-	if (err == 1)
-		return 500;
-
-	if (info["uname"].getStr() != usr.getName())
-		return 401;
-
-	if (info["psw"].getStr() != usr.getPsw())
-		return 401;
-
-	// Create session and add to list
-	for (int i = 0; i < _usr.size(); i++)
-	{
-		if (_usr[i] == usr)
-		{
-			_usr[i].setRemember(usr.getRemember());
-			// Link to session
-			return 200;
-		}
-	}
-	// Fill info first
-	_usr.push_back(usr);
-	// Link to session
-
-	return 200;
-}*/

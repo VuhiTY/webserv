@@ -1,0 +1,106 @@
+:root {
+    --post-color: #4CAF50;
+    --get-color: #2196F3;
+    --delete-color: #E53935;
+
+    --text-color: white;
+	--bg-color:  rgb(255, 221, 161);
+}
+
+body.dark {
+    --post-color: #27672a;
+    --get-color: #0f5099;
+    --delete-color: #981818;
+
+    --text-color: #f5f5f5;
+	--bg-color:  rgb(47, 0, 81);
+}
+
+body {
+	background-color: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* vertical center */
+    align-items: center;     /* horizontal center */
+    min-height: 100vh;
+	transition: background 0.3s, color 0.3s;
+}
+
+.theme {
+	position: fixed;
+	left: 0px;
+	top: 0px;
+}
+
+.theme-switch {
+    width: 60px;
+    height: 30px;
+    background: #ccc;
+    border-radius: 30px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.switch-knob {
+    width: 30px;
+    height: 30px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    transition: transform 0.3s;
+}
+
+/* Dark mode */
+body.dark .theme-switch {
+    background: #444;
+}
+
+body.dark .switch-knob {
+    transform: translateX(30px);
+}
+
+.miniprofile {
+	position: fixed;
+	right: 0px;
+	top: 0px;
+}
+.methods, .locked {
+	text-align: center;
+	margin: 80px auto;
+    border-collapse: collapse;
+}
+
+.methods td {
+    padding: 20px;
+}
+
+.post, .get, .delete {
+    width: 160px;
+    height: 160px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--text-color);
+
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.post {
+    background: var(--post-color);
+}
+
+.get {
+    background: var(--get-color);
+}
+
+.delete {
+    background: var(--delete-color);
+}

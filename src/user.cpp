@@ -16,7 +16,7 @@ User::User(string body)
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		id.push_back(characters[roulette() % characters.size()]);// Base64 name pls
-	theme = 0;
+	theme = 1;
 	parse(body);
 	cout << (int)remember << " " << name << " : " << psw << endl;
 }
@@ -44,6 +44,12 @@ void	User::setRemember(bool r)
 	remember = r;
 }
 
+bool	User::toggleTheme()
+{
+	theme = !theme;
+	return (theme);
+}
+
 // Getter
 string	User::getId()
 {
@@ -63,6 +69,11 @@ string	User::getPsw()
 bool	User::getRemember()
 {
 	return (remember);
+}
+
+bool	User::getTheme()
+{
+	return (theme);
 }
 
 

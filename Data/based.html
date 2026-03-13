@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Home</title>
+	<link rel="stylesheet" type="text/css" href="Data/style/Home.css">
+</head>
+<body>
+<div class="theme">
+	<button class="theme-switch" onclick="toggleTheme()">
+    <div class="switch-knob"></div>
+	</button>
+</div>
+<a href="Data/login.html" class="miniprofile">miniprofile</a>
+<div class="public">
+	<table class="methods"><tr>
+		<td><div class="post">POST</div></td>
+		<td><div class="get">GET</div></td>
+		<td><div class="delete">DELETE</div></td>
+	</tr></table>
+</div>
+{{USER}}
+<div class="private">
+	<table class="methods"><tr>
+		<td><div class="post">POST</div></td>
+		<td><div class="get">GET</div></td>
+		<td><div class="delete">DELETE</div></td>
+	</tr></table>
+</div>
+{{END_USER}}
+{{DEFAULT}}
+<div class="locked">locked</div>
+{{END_DEFAULT}}
+<a href="Data/Title.html" class="link">Title</a>
+<form action="/upload" method="POST">
+	<input type="text" name="name">
+	<input type="submit">
+</form>
+<script>
+	document.querySelector(".theme-switch").onclick = function () {
+    	document.body.classList.toggle("dark");
+		fetch("/theme-toggle", { method: "POST" }); };
+</script>
+</body>
+</html>

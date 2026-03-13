@@ -106,6 +106,7 @@ void Request::_addHeader(string header)
 
 void Request::_cookieParse()
 {
+	_cookies.clear();
 	// checking if there is an active "Cookie" header
 	map<string, string>::iterator it = _headers.find("Cookie");
 	if (it == _headers.end())
@@ -126,10 +127,10 @@ void Request::_cookieParse()
 			key += cookies[i];
 			i++;
 		}
-		if (cookies[i] == '=' && cookies[i + 1])
+		if (cookies[i] && cookies[i] == '=' && cookies[i + 1])
 		{
 			i++;
-			while (cookies[i] && cookies[i] != ';' && cookies[i + 1] != ' ')
+			while (cookies[i] && cookies[i] != ';' && cookies[i] != '\r' && cookies[i + 1] != ' ')
 			{
 				val += cookies[i];
 				i++;
