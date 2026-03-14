@@ -206,7 +206,7 @@ int webserv::handleRequests(Request req)
 	_cookie.clear();// Reset cookies
 	redirect = req.getPath();// Redirect will
 
-	// req.printRequest(); cout << endl; cout << endl;
+	// req.printRequest(); cout << endl << endl;
 	sessionId = "";
 	map<string, string>	gotCookies = req.getCookies();
 	if (!gotCookies.empty())

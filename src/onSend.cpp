@@ -90,6 +90,44 @@ string	webserv::headerMaker(string c, string x, size_t l)
 		oss << "Content-Type: application/json\r\n";
 	else if (c != "201")// NEED CHANGE
 		oss << "Content-Type: image/gif\r\n";
+	oss << "Content-Length: " << l << "\r\n";
+	oss << "Connection: close\r\n";
+	for (size_t i = 0; i < _cookie.size(); i++)
+	{
+		if (i > 1)
+			oss << "; " << _cookie[i];
+		else
+			oss << _cookie[i];
+	}
+	if (!_cookie.empty())
+		oss << "\r\n";
+	oss << "\r\n";
+	return (oss.str());
+}
+
+string	webserv::headerMaker(string file, string c, string x, size_t l)
+{
+	(void)l;
+	std::ostringstream oss;
+	if (codes.getMap().find(c) == codes.getMap().end())
+		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
+	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
+	oss << "Cache-Control: no-cache, private\r\n";
+	if (c == "303")
+		oss << "Location: /\r\n";
+	if (c == "301")
+		oss << "Location: " << file << "\r\n";
+	if (x == ".css")
+		oss << "Content-Type: text/css\r\n";
+	else if (x == ".html")
+		oss << "Content-Type: text/html; charset=utf-8\r\n";
+	else if (x == ".ico")
+		oss << "Content-Type: image/x-icon\r\n";
+	else if (x == ".json")
+		oss << "Content-Type: application/json\r\n";
+	else if (c != "201")// NEED CHANGE
+		oss << "Content-Type: image/gif\r\n";
+	oss << "Content-Length: " << l << "\r\n";
 	oss << "Connection: close\r\n";
 	for (size_t i = 0; i < _cookie.size(); i++)
 	{
@@ -127,6 +165,7 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
+	// cout << msg << endl; // lets keep this for tests then we'll remove it later
 	onDisconnect();
 	return (0);
 }
@@ -146,7 +185,7 @@ int	webserv::onSend(string file, string c, int h)
 	}	// Convert to string
 
 	ostringstream oss;
-    oss << headerMaker(c, ext, content.size());
+    oss << headerMaker(file, c, ext, content.size());
 
 	if (h == 0)
 	{
@@ -161,7 +200,7 @@ int	webserv::onSend(string file, string c, int h)
 	int wr = send(m[isock].fd, html.data(), html.size(), 0);
 	if (wr < static_cast<int>(html.size()))
 		cerr << "write error" << endl;
-
+	// cout << html << endl; // lets keep this for tests then we'll remove it later
 	onDisconnect();
 	return (0);
 }
