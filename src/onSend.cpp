@@ -107,9 +107,9 @@ string	webserv::headerMaker(string c, string x, size_t l)
 
 string	webserv::headerMaker(string file, string c, string x, size_t l)
 {
-	int	code = 0;
+	int					code = 0;
 	std::stringstream	ss(c);
-	std::ostringstream oss;
+	std::ostringstream	oss;
 	ss >> code;
 	if (codes.getMap().find(c) == codes.getMap().end())
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
