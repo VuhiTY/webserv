@@ -117,16 +117,17 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 		oss << "Location: /\r\n";
 	if (c == "301")
 		oss << "Location: " << file << "\r\n";
-	if (x == ".css")
-		oss << "Content-Type: text/css\r\n";
-	else if (x == ".html")
-		oss << "Content-Type: text/html; charset=utf-8\r\n";
-	else if (x == ".ico")
-		oss << "Content-Type: image/x-icon\r\n";
-	else if (x == ".json")
-		oss << "Content-Type: application/json\r\n";
-	else if (c != "201")// NEED CHANGE
-		oss << "Content-Type: image/gif\r\n";
+	// if (x == ".css")
+	// 	oss << "Content-Type: text/css\r\n";
+	// else if (x == ".html")
+	// 	oss << "Content-Type: text/html; charset=utf-8\r\n";
+	// else if (x == ".ico")
+	// 	oss << "Content-Type: image/x-icon\r\n";
+	// else if (x == ".json")
+	// 	oss << "Content-Type: application/json\r\n";
+	// else if (c != "201")// NEED CHANGE
+	// 	oss << "Content-Type: image/gif\r\n";
+	oss << "Content-Type: " << creaType(x) << "\r\n";
 	oss << "Content-Length: " << l << "\r\n";
 	oss << "Connection: close\r\n";
 	for (size_t i = 0; i < _cookie.size(); i++)
