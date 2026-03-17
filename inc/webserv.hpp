@@ -67,13 +67,9 @@ class webserv
 		void		check_default(ConfigC&);
 		void		config_override(ConfigC&, ConfigC&);
 
-		string	desencodeming(string s);
+		/*string	desencodeming(string s);
 		string	encodeming(string s);
-		int		chckName(string s);
-
-		string	desencodeming(string s);
-		string	encodeming(string s);
-		int		chckName(string s);
+		int		chckName(string s);*/
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

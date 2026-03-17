@@ -19,6 +19,8 @@ ConfigC::~ConfigC() {}
 
 ConfigC&	ConfigC::operator[](string key)	{ return (m[key]); } //quick use can segfault
 ConfigC&	ConfigC::operator[](int key)	{ return (a[key]); }
+/*const ConfigC	ConfigC::operator[](string key) const	{ return (m[key]); }
+ConfigC	ConfigC::operator[](int key) const	{ return (a[key]); }*/
 bool		ConfigC::operator==(const ConfigC& o) const
 {
 	if (type != o.type)
@@ -45,12 +47,77 @@ bool		ConfigC::operator==(const ConfigC& o) const
 	return (0);
 }
 
+void	config_print(ConfigC add, std::ofstream& ss, string deg)
+{
+	map<string, ConfigC>	add_map;
+	vector<ConfigC>			add_vec;
+	switch (add.getType())
+	{
+		case ConfigC::MAP:
+		{
+			add_map = add.getMap();
+			if (!deg.empty())
+				ss << "\n" << deg;
+			ss << "{";
+			map<string, ConfigC>::iterator back = add_map.end();
+			if (!add_map.empty())
+				back--;
+			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
+			{
+				ss << "\n" << deg << "\t\"" << it->first << "\" : ";
+				config_print(add_map[it->first], ss, deg + "\t");
+				if (it != back)
+					ss << ",";
+			}
+			ss << "\n" << deg << "}";
+			return ;
+		}
+		case ConfigC::ARR:
+		{
+			add_vec = add.getArr();
+			ss << "[";
+			for (size_t i = 0; i < add_vec.size(); i++)
+			{
+				config_print(add_vec[i], ss, deg);
+				if (i + 1 < add_vec.size())
+					ss << ", ";
+			}
+			ss << "]";
+			return ;
+		}
+		case ConfigC::STR:
+		{
+			ss << "\"" << add.getStr() << "\"";
+			return ;
+		}
+		case ConfigC::VAL:
+		{
+			ss << add.getNum();
+			return ;
+		}
+	}
+}
+
+int	ConfigC::toJson(string file)
+{
+	std::ofstream f(file.c_str());
+	if (!f.is_open())
+		return (1);
+	config_print(*this, f, "");
+	f.close();
+	return (0);
+}
+
 void					ConfigC::setType(TYPE t)	{ type = t;		}
 ConfigC::TYPE			ConfigC::getType()			{ return (type);}
 map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	} //NON CONST!!!
 vector<ConfigC>&		ConfigC::getArr()			{ return (a);	}
 string&					ConfigC::getStr()			{ return (s);	}
 double&					ConfigC::getNum()			{ return (v);	}
+map<string, ConfigC>	ConfigC::getcMap()	const		{ return (m);	}
+vector<ConfigC>			ConfigC::getcArr()	const		{ return (a);	}
+string					ConfigC::getcStr()	const		{ return (s);	}
+double					ConfigC::getcNum()	const		{ return (v);	}
 
 template<>
 double& ConfigC::get<double>()

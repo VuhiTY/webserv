@@ -38,3 +38,6 @@ using std::exception;
 using std::ostringstream;
 
 string getExtension(string file);
+string	desencodeming(string s);
+string	encodeming(string s);
+int		chckName(string s);

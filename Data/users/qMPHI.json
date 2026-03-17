@@ -1,5 +1,7 @@
 {
-	"uname": "Nilde",
-	"psw": "1234567890",
-	"remember": true
+	"id" : "A4Zr9DhV1e",
+	"name" : "Nilde",
+	"psw" : "1234567890",
+	"remember" : 1,
+	"theme" : 0
 }

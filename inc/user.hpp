@@ -1,21 +1,24 @@
 #pragma once
 
 #include "include.h"
+#include "webconfig.hpp"
 
 class User
 {
 	private :
 
 	// All info needs to be read from user file
-	string	id;// Based64 name really
+	/*string	id;// Based64 name really
 	string	name;
 	string	psw;
 	bool	remember;
-	bool	theme;
+	bool	theme;*/
+	ConfigC	info;// Info
 //
 	public :
 
 	User(string);
+	User(ConfigC);
 	User(const User&);
 	User& operator=(const User&);
 	~User();
@@ -31,11 +34,12 @@ class User
 	bool	getTheme();
 
 	// Over
-	void operator*=(const User&);
+	// void operator*=(const User&);
 	bool operator==(const User&);
 	bool operator!=(const User&);
 
 	// Utility
 	void	parse(string);
+	int		save(string);
 //
 };

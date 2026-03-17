@@ -26,6 +26,7 @@
 
 void	webserv::html_template(string &content, Request req)
 {
+	req.printRequest();
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = "light";
@@ -47,6 +48,10 @@ void	webserv::html_template(string &content, Request req)
 	activity.push_back(my_user != NULL);
 	templ.push_back("DEFAULT");
 	activity.push_back(my_user == NULL);
+	if (my_user != NULL)
+	{
+		cout << "Found " << my_user->getName() << " : " << my_user->getPsw() << endl;
+	}
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{

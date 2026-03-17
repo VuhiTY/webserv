@@ -49,7 +49,7 @@ document.getElementById("loginForm").addEventListener("submit", function(e) {
 	const params = new URLSearchParams();
 	params.append("uname", this.uname.value);
 	params.append("psw", this.psw.value);
-	params.append("remember", this.remember.checked ? "on" : "off");
+	params.append("remember", this.remember.checked ? "y" : "n");
 
 	fetch("/login", {
 		method: "POST",
@@ -71,7 +71,7 @@ document.getElementById("signupForm").addEventListener("submit", function(e) {
     const params = new URLSearchParams();
     params.append("uname", this.uname.value);
     params.append("psw", this.psw.value);
-    params.append("remember", this.remember.checked ? "on" : "off");
+    params.append("remember", this.remember.checked ? "y" : "n");
 
     fetch("/signup", {
         method: "POST",

@@ -15,13 +15,6 @@ void	webserv::config_override(ConfigC& base, ConfigC& add)
 		case ConfigC::ARR:
 			base.setType(ConfigC::ARR);
 			base.getArr() = add.getArr();
-			/*for (size_t i = 0; i < add_vec.size(); i++)
-			{
-				if (i < base.getArr().size())
-					config_override(base.getArr()[i], add_vec[i]);
-				else
-					base.getArr().push_back(add_vec[i]);
-			}*/
 			return ;
 		case ConfigC::STR:
 			base.setType(ConfigC::STR);

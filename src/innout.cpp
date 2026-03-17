@@ -91,7 +91,6 @@ int webserv::handleLOGIN(string _body)
 {
 	User usr(_body);
 	(void)usr;
-	//user usr(_body);
 
 	string path("Data/users/" + encodeming(usr.getName()) + ".json");
 	std::ifstream file(path.c_str());
@@ -109,43 +108,46 @@ int webserv::handleLOGIN(string _body)
 
 	if (err == 1)
 		return (500);
-	// cout << info["uname"].getStr() << "  :  " << usr.getName() << endl << info["psw"].getStr() << "  :  " << usr.getPsw() << endl << endl;
-	if (info["uname"].getStr() != usr.getName())
+	// cout << info["name"].getStr() << "  :  " << usr.getName() << "\n" << info["psw"].getStr() << "  :  " << usr.getPsw() << "\n" << endl;
+	if (info["name"].getStr() != usr.getName())
 		return (401);
 
 	if (info["psw"].getStr() != usr.getPsw())
 		return (401);
+	User nusr(info);
+	nusr.setRemember(usr.getRemember());
+	nusr.save("Data/users/");
 
 	// redirect = "Data/Title.html";
 	redirect = "Data/sys/scss.json";
 	// Create session and add to list
 	for (size_t i = 0; i < _usr.size(); i++)
 	{
-		if (_usr[i] == usr)
+		if (_usr[i] == nusr)
 		{
-			_usr[i].setRemember(usr.getRemember());
+			_usr[i].setRemember(nusr.getRemember());
 			_ses.push_back(Session(&_usr[i]));
 			string	content = "Set-Cookie: sessionId=";
 			content += _ses.back().getId();
 			content += "; Path=/";
 			_cookie.push_back(content);
-			content = "Set-Cookie: userId=";
+			/*content = "Set-Cookie: userId=";
 			content += encodeming(_usr[i].getId());
 			content += "; Path=/";
-			_cookie.push_back(content);
+			_cookie.push_back(content);*/
 			return (302);
 		}
 	}
 	// Fill info first
-	_usr.push_back(usr);
+	_usr.push_back(nusr);
 	_ses.push_back(Session(&_usr.back()));
 	string	content = "Set-Cookie: sessionId=";
 	content += _ses.back().getId();
 	content += "; Path=/";
 	_cookie.push_back(content);
-	content = "Set-Cookie: userId=";
+	/*content = "Set-Cookie: userId=";
 	content += encodeming(_usr.back().getId());
 	content += "; Path=/";
-	_cookie.push_back(content);
+	_cookie.push_back(content);*/
 	return (302);
 }
