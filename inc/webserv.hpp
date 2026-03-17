@@ -52,12 +52,14 @@ class webserv
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
 		int		handleSIGNUP(string filename, string path, string b);
+		int		handleSIGNOUT(string filename);
 		int		handleDELETE(Request);
 
 		vector<Request> getRequest();
 
 		User*	session_user_exist();
 		string	headerMaker(string c, string x, size_t l);
+		string	headerMaker(string file, string c, string x, size_t l);
 		string	headerMaker(string code, size_t l);
 		void	html_template(string &content);
 		void	check_default();

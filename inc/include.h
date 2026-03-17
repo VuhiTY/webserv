@@ -39,5 +39,6 @@ using std::ostringstream;
 
 string	encodeming(string s);
 string	desencodeming(string s);
-string getExtension(string file);
-string percentDecoder(string);
+string	percentDecoder(string);
+string	getExtension(string file);
+string	creaType(string x);

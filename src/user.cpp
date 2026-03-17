@@ -16,9 +16,9 @@ User::User(string body)
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		id.push_back(characters[roulette() % characters.size()]);// Base64 name pls
-	theme = 1;
+	theme = 0;
 	parse(body);
-	cout << (int)remember << " " << name << " : " << psw << endl;
+	// cout << (int)remember << " " << name << " : " << psw << endl;
 }
 // copy constructor
 User::User(const User& o) : id(o.id), name(o.name), psw(o.psw), remember(o.remember), theme(o.theme) {}
@@ -145,9 +145,13 @@ int User::save()
 	new_file << "\t\"uname\": \"" << name << "\"," << endl;
 	new_file << "\t\"psw\": \"" << psw << "\"," << endl;
 	if (remember == 1)
-		new_file << "\t\"remember\": true" << endl; 
+		new_file << "\t\"remember\": true," << endl; 
 	else
-		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+		new_file << "\t\"remember\": false," << endl;
+	if (theme == 1)
+		new_file << "\t\"theme\": true" << endl; 
+	else
+		new_file << "\t\"theme\": false" << endl; // proobably change smt at some point
 
 	new_file << "}" << endl;
 	new_file.close();

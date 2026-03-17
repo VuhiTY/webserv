@@ -66,11 +66,17 @@ int webserv::handleLOGIN(string _body)
 	if (err == 1)
 		return (500);
 	// cout << info["uname"].getStr() << "  :  " << usr.getName() << endl << info["psw"].getStr() << "  :  " << usr.getPsw() << endl << endl;
-	if (info["uname"].getStr() != usr.getName() || info["psw"].getStr() != usr.getPsw())
+	try
 	{
-		redirect = "Data/sys/psw.json";
-		return (200);
+		if (info["uname"].get<string>() != usr.getName() || info["psw"].get<string>() != usr.getPsw())
+		{
+			redirect = "Data/sys/psw.json";
+			return (200);
+		}
+		User new_usr(info);
+		usr = new_usr;
 	}
+	catch (...)	{}
 
 	// redirect = "Data/Title.html";
 	redirect = "Data/sys/scss.json";

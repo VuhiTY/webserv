@@ -32,7 +32,25 @@ int webserv::handleGET(Request req)
 		redirect = c["default"]["Home"].getStr();
 		return (200);
 	}
+	struct stat st;
 
+	if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
+	{
+		int code = 200;
+		if ((access(path.c_str(), R_OK) != 0 || access(path.c_str(), X_OK) != 0) /
+			path.find("../") != std::string::npos)
+			return (403);
+		if (path[path.size() - 1] != '/')
+		{
+			code = 301;
+			path += "/";
+		}
+		path += "index.html";
+		if (access(path.c_str(), F_OK) != 0)
+			return (403);
+		redirect = path;
+		return (code);
+	}
 	// checking if file exists or if file has no extension
 	std::ifstream file(path.c_str());
 	if (!file || ext == "noext")// if not, send 404
@@ -79,14 +97,30 @@ int	webserv::handleSIGNUP(string filename, string path, string b)
 	new_file << "\t\"uname\": \"" << name.getName() << "\"," << endl;
 	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
 	if (name.getRemember() == 1)
-		new_file << "\t\"remember\": true" << endl; 
+		new_file << "\t\"remember\": true," << endl; 
 	else
-		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+		new_file << "\t\"remember\": false," << endl;
+	new_file << "\t\"theme\": false" << endl; // proobably change smt at some point
 
 	new_file << "}" << endl;
 	new_file.close();
 	redirect = "Data/sys/scss.json";
 	return (201);
+}
+
+int	webserv::handleSIGNOUT(string filename)
+{
+	User*	usr = session_user_exist();
+	filename += encodeming(usr->getName());
+	filename += ".json";
+	string mama = filename.substr(0, filename.find_last_of("/"));
+	if (access(filename.c_str(), F_OK) != 0)
+		return (404);
+	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+		return (403);
+	if (std::remove(filename.c_str()))
+		return (500);
+	return (200);
 }
 
 int	webserv::handlePOST(Request req)
@@ -121,6 +155,9 @@ int	webserv::handlePOST(Request req)
 		path = filename + timestamp.str() + num.str() + ext;
 	}
 
+	if (req.getBody() == "\r\n") // huh
+		return (405);
+
 	std::ofstream new_file(path.c_str());
 	if (!new_file.is_open())
 		return (500);
@@ -144,15 +181,18 @@ int	webserv::handlePOST(Request req)
 int webserv::handleDELETE(Request req)
 {
 	string	_path = req.getPath();
-	string filename = "Data/database/";
-	filename += _path.substr(1, _path.size() - 1);
-	filename += ".json";
-	string mama = filename.substr(0, filename.find_last_of("/"));
-	if (access(filename.c_str(), F_OK) != 0)
-		return (404);
-	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
-		return (403);
-	if (std::remove(filename.c_str()))
-		return (500);
+
+	if (_path == "./signout")
+		return (handleSIGNOUT("Data/users/"));
+	// string filename = "Data/database/";
+	// filename += _path.substr(1, _path.size() - 1);
+	// filename += ".json";
+	// string mama = filename.substr(0, filename.find_last_of("/"));
+	// if (access(filename.c_str(), F_OK) != 0)
+	// 	return (404);
+	// if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+	// 	return (403);
+	// if (std::remove(filename.c_str()))
+	// 	return (500);
 	return (200);
 }
