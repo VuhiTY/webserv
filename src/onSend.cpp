@@ -24,13 +24,21 @@
 	return (oss.str());
 }*/
 
-void	webserv::html_template(string &content)
+void	webserv::html_template(string &content, Request req)
 {
 	User* my_user = session_user_exist();
+	map<string, string>	gotCookies = req.getCookies();
+	string theme = "light";
+	if (!gotCookies.empty())
+	{
+		map<string, string>::iterator it = gotCookies.find("theme");
+		if (it != gotCookies.end())
+			theme = it->second;
+	}
 	size_t body_class = content.find("<body>");
 	if (body_class == string::npos)
 		return ;
-	if (my_user != NULL && my_user->getTheme())
+	if ((my_user != NULL && my_user->getTheme()) || theme == "dark")
 		content.insert(body_class + 5, " class=\"dark\"");
 
 	vector<string>	templ;
@@ -133,7 +141,7 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	return (0);
 }
 
-int	webserv::onSend(string file, string c, int h)
+int	webserv::onSend(string file, string c, int h, Request req)
 {
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
@@ -144,7 +152,7 @@ int	webserv::onSend(string file, string c, int h)
 		ss << f.rdbuf();
 		content = ss.str();
 		if (ext == ".html")
-			html_template(content);
+			html_template(content, req);
 	}	// Convert to string
 
 	ostringstream oss;

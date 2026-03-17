@@ -1,5 +1,18 @@
 #include "webserv.hpp"
 
+Session*	webserv::session_exist()
+{
+	string sesId = sessionId;
+	if (sesId.empty())
+		return (NULL);
+	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
+	{
+		if (it->getId() == sesId)
+			return (&(*it));
+	}
+	return (NULL);
+}
+
 User*	webserv::session_user_exist()
 {
 	string sesId = sessionId;
@@ -10,10 +23,7 @@ User*	webserv::session_user_exist()
 		if (it->getId() == sesId)
 		{
 			if (it->getUser())
-			{
-				// cout << "User found: " << it->getUser()->getName() << endl;
 				return (it->getUser());
-			}
 			return (NULL);
 		}
 	}
@@ -29,11 +39,14 @@ int		webserv::switch_theme(map<string, string> gotCookies)
 		if (it != gotCookies.end())
 		{
 			if (it->second == "dark")
-				theme_value = "deleted";
+				theme_value = "light";
 		}
 	}
-	_cookie.push_back("Set-Cookie: ");
-	_cookie.push_back("theme=" + theme_value);
+	string	content = "Set-Cookie: ";
+	content += "theme=" + theme_value;
+	/*_cookie.push_back("Set-Cookie: ");
+	_cookie.push_back("theme=" + theme_value);*/
+	_cookie.push_back(content);
 	User* found_user = session_user_exist();
 	if (found_user)
 	{
@@ -112,27 +125,27 @@ int webserv::handleLOGIN(string _body)
 		{
 			_usr[i].setRemember(usr.getRemember());
 			_ses.push_back(Session(&_usr[i]));
-			string	content = "Set-Cookie: ";
-			content += "sessionId";
-			content += "=";
+			string	content = "Set-Cookie: sessionId=";
 			content += _ses.back().getId();
 			content += "; Path=/";
 			_cookie.push_back(content);
-			/*_cookie.push_back(_ses.back().getSetC());
-			_ses.back().upCookie(_cookie);*/
+			content = "Set-Cookie: userId=";
+			content += encodeming(_usr[i].getId());
+			content += "; Path=/";
+			_cookie.push_back(content);
 			return (302);
 		}
 	}
 	// Fill info first
 	_usr.push_back(usr);
 	_ses.push_back(Session(&_usr.back()));
-	string	content = "Set-Cookie: ";
-	content += "sessionId";
-	content += "=";
+	string	content = "Set-Cookie: sessionId=";
 	content += _ses.back().getId();
 	content += "; Path=/";
 	_cookie.push_back(content);
-	/*_cookie.push_back(_ses.back().getSetC());
-	_ses.back().upCookie(_cookie);*/
+	content = "Set-Cookie: userId=";
+	content += encodeming(_usr.back().getId());
+	content += "; Path=/";
+	_cookie.push_back(content);
 	return (302);
 }

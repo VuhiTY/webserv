@@ -44,9 +44,9 @@ class webserv
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive();
-		int		onSend(string, int);
+		// int		onSend(string, int);
 		int		onSendErr(string c, int);
-		int 	onSend(string file, string c, int);
+		int 	onSend(string file, string c, int, Request);
 		// Request Handling
 		int		handleGET(Request);
 		int		handlePOST(Request);
@@ -58,13 +58,14 @@ class webserv
 
 		vector<Request> getRequest();
 
-		string	getSp();
-		User*	session_user_exist();
-		string	headerMaker(string c, string x, size_t l);
-		string	headerMaker(string code, size_t l);
-		void	html_template(string &content);
-		void	check_default(ConfigC&);
-		void	config_override(ConfigC&, ConfigC&);
+		string		getSp();
+		Session*	session_exist();
+		User*		session_user_exist();
+		string		headerMaker(string c, string x, size_t l);
+		string		headerMaker(string code, size_t l);
+		void		html_template(string &content, Request);
+		void		check_default(ConfigC&);
+		void		config_override(ConfigC&, ConfigC&);
 
 		string	desencodeming(string s);
 		string	encodeming(string s);

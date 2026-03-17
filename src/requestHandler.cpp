@@ -157,6 +157,7 @@ int	webserv::handlePOST(Request req)
 	new_file << req.getBody() << endl;
 	new_file.close();
 
+	redirect = c[getSp()]["Home"].getStr();
 	map<string, string> hed = req.getHeaders();
 	map<string, string>::iterator ref = hed.find("Referer");
 	map<string, string>::iterator ori = hed.find("Origin");

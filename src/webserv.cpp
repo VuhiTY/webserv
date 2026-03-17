@@ -302,7 +302,7 @@ int webserv::handleRequests(Request req)
 	else if (code >= 400)
 		return (onSendErr(oss.str(), 0));
 	else if (code >= 200)
-		return (onSend(redirect, oss.str(), 0));
+		return (onSend(redirect, oss.str(), 0, req));
 	else
 		return (onSendErr("500", 0));
 }
