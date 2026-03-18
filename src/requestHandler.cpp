@@ -2,7 +2,7 @@
 #include "webserv.hpp"
 #include "request.hpp"
 
-void Request::execPy(int socket, string path)
+pid_t Request::execPy(int socket, string path)
 {
 	pid_t pid = fork();
 
@@ -20,6 +20,8 @@ void Request::execPy(int socket, string path)
 		strerror(errno);
 		exit(1);
 	}
+
+	return pid;
 }
 
 int webserv::handleGET(Request req)

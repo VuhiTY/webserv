@@ -230,7 +230,7 @@ int webserv::handleRequests(Request req)
 	oss << code;
 	if (code == 1)
 	{
-		req.execPy(m[isock].fd, req.getPath());
+		_cgi.push_back(req.execPy(m[isock].fd, req.getPath()));
 		onDisconnect();
 		return (0);
 	}
@@ -292,6 +292,8 @@ int webserv::run()
 		for (isock = 0; isock < (int)m.size(); isock++) //check connection belongs to who
 		{
 			// short ev = m[isock].revents;
+			if (!_cgi.empty())
+				cgiCheck();
 			if (run_error_handling(m[isock].revents) != 0)
 				return (1);
 		}

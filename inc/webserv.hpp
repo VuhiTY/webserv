@@ -6,6 +6,7 @@
 #include "request.hpp"
 #include "session.hpp"
 #include "user.hpp"
+#include "cgi.hpp"
 
 class webserv
 {
@@ -24,6 +25,7 @@ class webserv
 		vector<Session>			_ses;
 		vector<User>			_usr;
 		vector<string>			_cookie;
+		vector<cgi>				_cgi;
 		string					redirect;
 		string					sessionId;
 
@@ -53,7 +55,7 @@ class webserv
 		int		handleLOGIN(string);
 		int		handleSIGNUP(string filename, string path, string b);
 		int		handleDELETE(Request);
-
+		int		cgiCheck();
 		vector<Request> getRequest();
 
 		User*	session_user_exist();

@@ -36,6 +36,7 @@ using std::vector;
 using std::map;
 using std::exception;
 using std::ostringstream;
+using std::time_t;
 
 string	encodeming(string s);
 string	desencodeming(string s);

@@ -36,7 +36,7 @@ class Request
 		// int handleDELETE();
 		// int handleLOGIN();
 		// int	handlePOSTsignup();
-		void execPy(int socket, string path);
+		pid_t execPy(int socket, string path);
 
 		// constructors
 		Request();
