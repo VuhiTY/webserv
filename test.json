@@ -5,6 +5,23 @@
 		"Database" : "Data/database",
 		"Home" : "Data/based.html",
 		"Listing" : 1,
+		"Localisation" : 
+		{
+			"./" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"./home" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"default" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"]
+			}
+		},
 		"Method" : ["GET", "POST", "DELETE"],
 		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
@@ -16,8 +33,25 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/index.html",
+		"Home" : "Data/login.html",
 		"Listing" : 1,
+		"Localisation" : 
+		{
+			"./" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"./home" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"default" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"]
+			}
+		},
 		"Method" : ["GET", "POST", "DELETE"],
 		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
@@ -31,6 +65,23 @@
 		"Database" : "Data/database",
 		"Home" : "Data/Title.html",
 		"Listing" : 1,
+		"Localisation" : 
+		{
+			"./" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"./home" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"default" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"]
+			}
+		},
 		"Method" : ["GET", "POST", "DELETE"],
 		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
@@ -44,6 +95,23 @@
 		"Database" : "Data/database",
 		"Home" : "Data/based.html",
 		"Listing" : 1,
+		"Localisation" : 
+		{
+			"./" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"./home" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/based.html"
+			},
+			"default" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"]
+			}
+		},
 		"Method" : ["GET", "POST", "DELETE"],
 		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",

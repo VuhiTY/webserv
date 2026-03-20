@@ -88,6 +88,7 @@ webserv::webserv(ConfigC config) : c(config)
 	} //missing default/special config
 	if (pl.empty())
 		throw ExInvalidConfig();
+	c.toJson("test.json");
 }
 
 int	webserv::init(string p)//implement multiple ports pls
@@ -256,13 +257,8 @@ int webserv::handleRequests(Request req)
 	int code = 0;// Return Values
 	if (_req.empty())// Check for bad requests
 		return (1);
-	/*if (getSp(m[isock].fd).empty())
-		return (1);
-	cout << "Port found: " << getSp(m[isock].fd) << endl;*/
 
-	//string method = req.getMethod();// Easy method
 	_cookie.clear();// Reset cookies
-	redirect = req.getPath();// Redirect will
 
 	// req.printRequest(); cout << endl; cout << endl;
 	sessionId = "";
@@ -274,22 +270,8 @@ int webserv::handleRequests(Request req)
 			sessionId = it->second;
 	}// Catches current session
 
-	try
-	{
-		code = handlePATH(req);
-	}
-	catch (...)
-	{
-		code = 405;
-	}
-	/*if (method == "GET" || method == "HEAD")
-		code = handleGET(req);
-	else if (method == "POST")
-		code = handlePOST(req);
-	else if (method == "DELETE")
-		code = handleDELETE(req);
-	else
-		code = 405;*/
+	try { code = handlePATH(req); }
+	catch (...) { code = 405; }
 
 	// cout << redirect << endl;
 	ostringstream oss;

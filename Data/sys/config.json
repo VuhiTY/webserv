@@ -17,6 +17,16 @@
 			"default":
 			{
 				"Method": ["GET", "POST", "DELETE"]
+			},
+			"./":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
+			},
+			"./home":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
 			}
 		}
   	},

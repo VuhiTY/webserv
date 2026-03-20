@@ -22,16 +22,9 @@ void Request::execPy(int socket, string path)
 	}
 }
 
-int webserv::handleGET(Request req)
+int webserv::handleGET(string path)
 {
-	string path = req.getPath();
 	string ext = getExtension(path);
-
-	if (path == "./" || path == "./home")
-	{
-		redirect = c[getSp()]["Home"].getStr();
-		return (200);
-	}
 
 	// checking if file exists or if file has no extension
 	std::ifstream file(path.c_str());
@@ -45,16 +38,7 @@ int webserv::handleGET(Request req)
 
 int	webserv::handlePOST(Request req)
 {
-	string	_path = req.getPath();
-
-	/*if (_path == "./signup")
-		return (handleSIGNUP("Data/users/", _path, req.getBody()));
-	else if (_path == "./login")
-		return (handleLOGIN(req.getBody()));
-	else if (_path == "./logout")
-		return (handleLOGOUT(req));
-	else if (_path == "./theme-toggle")
-		return (switch_theme(req.getCookies()));*/
+	// string	_path = req.getPath();
 
 	string	filename = "Data/database/upload_";
 	string	path = filename;
@@ -94,9 +78,9 @@ int	webserv::handlePOST(Request req)
 	return (303);
 }
 
-int webserv::handleDELETE(Request req)
+int webserv::handleDELETE(string _path)
 {
-	string	_path = req.getPath();
+	// string	_path = req.getPath();
 	string filename = "Data/database/";
 	filename += _path.substr(1, _path.size() - 1);
 	filename += ".json";
@@ -138,7 +122,7 @@ int		webserv::handlePATH(Request req)
 	int	code;
 
 	string _path = req.getPath();
-	cout << _path << endl;
+	// cout << _path << endl;
 	string method = req.getMethod();// Easy method
 
 	// strict paths/extensions
@@ -168,15 +152,27 @@ int		webserv::handlePATH(Request req)
 		key = it->first;
 	ConfigC	method_list = localisation[key]["Method"];
 
+	cout << "location : " << key << endl;
+
 	if (!handleMETHOD(method, method_list))
 		return (500);
 
+	cout << "method approved" << endl;
+
+	redirect = _path;// Redirect will
+	if (getExtension(_path) == "noext")
+		redirect = "./Data" + _path.substr(1, _path.size()) + ".html";
+	it = localisation[key].getMap().find("redirect");
+	if (it != localisation[key].getMap().end())
+		redirect = localisation[key]["redirect"].getStr();
+
+	cout << "Will get from '" << redirect << "'" << endl;
 	if (method == "GET" || method == "HEAD")
-		code = handleGET(req);// onSend() << code << file(path);
+		code = handleGET(redirect);// onSend() << code << file(path);
 	else if (method == "POST")
 		code = handlePOST(req);// file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
-		code = handleDELETE(req);// rm path.file; onSend() << code;
+		code = handleDELETE(redirect);// rm path.file; onSend() << code;
 	else
 		code = 405;
 	return (code);
