@@ -4,7 +4,7 @@
 
 int Request::printRequest()
 {
-	std::cout << _method << " " << _path << " " << _HTTPVersion << endl;
+	cout << "Method, path, version: " << _method << ", " << _path << ", " << _HTTPVersion << endl;
 
 	map<string, string>::iterator it = _headers.begin();
 	while (it != _headers.end())
