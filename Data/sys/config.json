@@ -18,12 +18,12 @@
 			{
 				"Method": ["GET", "POST", "DELETE"]
 			},
-			"./":
+			"/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
 			},
-			"./home":
+			"/home":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"

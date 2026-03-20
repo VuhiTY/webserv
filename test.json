@@ -7,12 +7,12 @@
 		"Listing" : 1,
 		"Localisation" : 
 		{
-			"./" : 
+			"/" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
-			"./home" : 
+			"/home" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
@@ -37,12 +37,12 @@
 		"Listing" : 1,
 		"Localisation" : 
 		{
-			"./" : 
+			"/" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
-			"./home" : 
+			"/home" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
@@ -67,12 +67,12 @@
 		"Listing" : 1,
 		"Localisation" : 
 		{
-			"./" : 
+			"/" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
-			"./home" : 
+			"/home" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
@@ -97,12 +97,12 @@
 		"Listing" : 1,
 		"Localisation" : 
 		{
-			"./" : 
+			"/" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
-			"./home" : 
+			"/home" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"

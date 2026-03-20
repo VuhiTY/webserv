@@ -36,9 +36,9 @@ int webserv::handleGET(string path)
 	return (200);
 }
 
-int	webserv::handlePOST(Request req)
+int	webserv::handlePOST(Request req, bool red)
 {
-	// string	_path = req.getPath();
+	cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
 
 	string	filename = "Data/database/upload_";
 	string	path = filename;
@@ -63,19 +63,9 @@ int	webserv::handlePOST(Request req)
 	new_file << req.getBody() << endl;
 	new_file.close();
 
-	redirect = c[getSp()]["Home"].getStr();
-	map<string, string> hed = req.getHeaders();
-	map<string, string>::iterator ref = hed.find("Referer");
-	map<string, string>::iterator ori = hed.find("Origin");
-	if (ref == hed.end() || ori == hed.end())
-		return (201);
-	size_t size = ori->second.size();
-	redirect = "./" + ref->second.substr(size, -size + ref->second.find("\r", 0));
-	while (static_cast<int>(redirect.find("%20")) != -1)
-		redirect.replace(redirect.find("%20"), 3, " ");
-	if (redirect == "./" || redirect == "./home" || redirect == ".//")
-		redirect = c[getSp()]["Home"].getStr();
-	return (303);
+	if (red)
+		return (303);
+	return (201);
 }
 
 int webserv::handleDELETE(string _path)
@@ -122,7 +112,7 @@ int		webserv::handlePATH(Request req)
 	int	code;
 
 	string _path = req.getPath();
-	// cout << _path << endl;
+	cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
 	// strict paths/extensions
@@ -147,7 +137,7 @@ int		webserv::handlePATH(Request req)
 	map<string, ConfigC>::iterator it = localisation.find(getExtension(_path));
 	if (it != localisation.end())
 		key = it->first;
-	it = localisation.find(_path);
+	it = localisation.find(_path.substr(1, _path.size()));
 	if (it != localisation.end())
 		key = it->first;
 	ConfigC	method_list = localisation[key]["Method"];
@@ -159,18 +149,22 @@ int		webserv::handlePATH(Request req)
 
 	cout << "method approved" << endl;
 
-	redirect = _path;// Redirect will
+	redirect = _path;// if path is more than one entry this is bad, fix it
 	if (getExtension(_path) == "noext")
-		redirect = "./Data" + _path.substr(1, _path.size()) + ".html";
+		redirect = "Data" + _path.substr(1, _path.size()) + ".html";
 	it = localisation[key].getMap().find("redirect");
+	bool red = false;
 	if (it != localisation[key].getMap().end())
+	{
 		redirect = localisation[key]["redirect"].getStr();
+		red = true;
+	}
 
 	cout << "Will get from '" << redirect << "'" << endl;
 	if (method == "GET" || method == "HEAD")
 		code = handleGET(redirect);// onSend() << code << file(path);
 	else if (method == "POST")
-		code = handlePOST(req);// file(path) << req.body(); onSend() << code << file(redirect);
+		code = handlePOST(req, red);// file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
 		code = handleDELETE(redirect);// rm path.file; onSend() << code;
 	else
