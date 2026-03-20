@@ -1,11 +1,12 @@
 
 #pragma once
 
+#include "fileInfos.hpp"
 #include "include.h"
-#include "webconfig.hpp"
 #include "request.hpp"
 #include "session.hpp"
 #include "user.hpp"
+#include "webconfig.hpp"
 
 class webserv
 {
@@ -63,6 +64,8 @@ class webserv
 		string	headerMaker(string code, size_t l);
 		void	html_template(string &content);
 		void	check_default();
+
+		vector<fileInfos>	fileInfosFinder(string);
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

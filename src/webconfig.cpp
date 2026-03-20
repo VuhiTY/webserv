@@ -59,13 +59,13 @@ map<string, ConfigC>& ConfigC::get<map<string, ConfigC> >()
 //include default path pls
 webconfig::webconfig()
 {
-	std::ostringstream tmp;
+	ostringstream tmp;
 	tmp << "Data/sys/config.json";
 	def_path = tmp.str();
 }
 webconfig::webconfig(char * p)
 {
-	std::ostringstream tmp;
+	ostringstream tmp;
 	tmp << p;
 	def_path = tmp.str();
 }
@@ -73,7 +73,7 @@ webconfig::~webconfig() {}
 
 void	webconfig::up_path(const char * p)
 {
-	std::ostringstream tmp;
+	ostringstream tmp;
 	tmp << p;
 	def_path = tmp.str();
 }
@@ -90,10 +90,10 @@ static int accept(string::iterator& it, string::iterator& end, char c)
 	return (0);
 }
 
-static bool string_to_double(const std::string& s, double& value)
+static bool string_to_double(const string& s, double& value)
 {
 	errno = 0;
-    std::stringstream ss(s);
+    stringstream ss(s);
     ss >> value;
     if (errno == ERANGE || std::isinf(value))
         return (0);
@@ -223,7 +223,7 @@ ConfigC	webconfig::is_arr(string::iterator& it, string::iterator& end)
 ConfigC	webconfig::parse(int* ret)
 {
 	ConfigC	data(ConfigC::MAP);
-	std::string content;
+	string content;
 	string::iterator	it = content.begin();
 	string::iterator	end = content.end();
 	//verify acces, open file, read all, store in map, sufficient info?
@@ -235,10 +235,10 @@ ConfigC	webconfig::parse(int* ret)
 		if (0 > fd)
 			throw ExAccess();
 		std::ifstream f(def_path.c_str()); 
-		//std::string content;
+		//string content;
 		if (f)
 		{
-			std::ostringstream ss;
+			ostringstream ss;
 			ss<<f.rdbuf();
 			content = ss.str();
 		}

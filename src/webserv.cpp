@@ -147,7 +147,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 static int	ConLen(string buff)
 {
-	std::stringstream ss;
+	stringstream ss;
 	string	cl = "Content-Length: ";
 	int		d = -1;
 	size_t	pos = buff.find(cl);

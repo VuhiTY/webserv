@@ -3,7 +3,7 @@
 /*string	webserv::headerMaker(string c, size_t l)
 {
 	(void)l;
-	std::ostringstream oss;
+	ostringstream oss;
 	if (codes.getMap().find(c) == codes.getMap().end())
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
 	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
@@ -73,7 +73,7 @@ void	webserv::html_template(string &content)
 string	webserv::headerMaker(string c, string x, size_t l)
 {
 	(void)l;
-	std::ostringstream oss;
+	ostringstream oss;
 	if (codes.getMap().find(c) == codes.getMap().end())
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
 	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
@@ -107,9 +107,9 @@ string	webserv::headerMaker(string c, string x, size_t l)
 
 string	webserv::headerMaker(string file, string c, string x, size_t l)
 {
-	int					code = 0;
-	std::stringstream	ss(c);
-	std::ostringstream	oss;
+	int				code = 0;
+	stringstream	ss(c);
+	ostringstream	oss;
 	ss >> code;
 	if (codes.getMap().find(c) == codes.getMap().end())
 		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
@@ -140,15 +140,15 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 
 int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 {
-	std::ostringstream oss;
-	std::string filename = "Data/errors_html/" + c + ".html";
+	ostringstream oss;
+	string filename = "Data/errors_html/" + c + ".html";
 	std::ifstream f(filename.c_str());
 	if (f.fail())
-		return (std::cerr << "no error.html found !!!" << endl, 1);
-	std::string content;
+		return (cerr << "no error.html found !!!" << endl, 1);
+	string content;
 	if (f)
 	{
-		std::ostringstream ss;
+		ostringstream ss;
 		ss << f.rdbuf();
 		content = ss.str();
 	}
@@ -170,10 +170,10 @@ int	webserv::onSend(string file, string c, int h)
 {
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
-	std::string content;
+	string content;
 	if (f)
 	{
-		std::ostringstream ss;
+		ostringstream ss;
 		ss << f.rdbuf();
 		content = ss.str();
 		if (ext == ".html")

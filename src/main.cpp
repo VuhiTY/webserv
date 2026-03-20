@@ -23,6 +23,11 @@ int	main(int ac, char **av) // D:< *stab stab*
 		webserv	serv(config); //should run as many init as config has ports
 		serv.run();
 	}
+	catch (std::out_of_range& e)
+	{
+		cerr << "Configuration file couldn't find object" << endl;
+		return (1);
+	}
 	catch (exception& e)
 	{
 		cerr << e.what() << endl;

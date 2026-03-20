@@ -1,0 +1,49 @@
+{
+  "server": {
+    "listen": 54000,
+    "server_name": "localhost",
+
+    "locations": [
+      {
+        "path": "/",
+        "methods": ["GET"],
+        "root": "./www",
+        "index": "index.html"
+      },
+      {
+        "path": "/login",
+        "methods": ["POST"],
+        "cgi": "./cgi-bin/login"
+      },
+      {
+        "path": "/signup",
+        "methods": ["POST"],
+        "cgi": "./cgi-bin/signup"
+      },
+      {
+        "path": ".bla",
+        "methods": ["POST"],
+        "cgi": "./cgi-bin/cgi_test",
+        "is_extension": true
+      },
+      {
+        "path": "/post_body",
+        "methods": ["POST"],
+        "root": "./www",
+        "client_max_body_size": 100
+      },
+      {
+        "path": "/directory/",
+        "methods": ["GET"],
+        "root": "./YoupiBanane",
+        "index": "youpi.bad_extension"
+      }
+    ],
+
+    "error_pages": {
+      "404": "./errors/404.html",
+      "403": "./errors/403.html",
+      "500": "./errors/500.html"
+    }
+  }
+}

@@ -75,6 +75,7 @@ document.getElementById("signupForm").addEventListener("submit", function(e) {
     const params = new URLSearchParams();
     params.append("uname", this.uname.value);
     params.append("psw", this.psw.value);
+	//vector<fileInfos>	f = fileInfosFinder("/Data"); 
     params.append("remember", this.remember.checked ? "on" : "off");
 
     fetch("/signup", {
