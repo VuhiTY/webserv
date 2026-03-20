@@ -151,3 +151,37 @@ int webserv::handleLOGIN(string _body)
 	_cookie.push_back(content);*/
 	return (302);
 }
+
+int	webserv::handleSIGNUP(string filename, string path, string b)
+{
+	User name(b);
+	if (chckName(name.getName()) == 1)
+ 		return (403); // replace by error if username contain incorrect chae
+	if (path.find("..") != std::string::npos)
+ 		return (403);
+	filename += encodeming(name.getName());
+	// filename += path.substr(1, path.size() - 1); // replace by username!!!
+	filename += ".json";
+	if (access(filename.c_str(), F_OK) == 0)
+	{
+		redirect = "Data/sys/usr_taken.json";
+		return (200);
+	}
+	name.save("Data/users");
+	/*std::ofstream new_file(filename.c_str());
+	if (!new_file.is_open())
+		return (500);
+	new_file << "{" << endl;
+
+	new_file << "\t\"name\": \"" << name.getName() << "\"," << endl;
+	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
+	if (name.getRemember() == 1)
+		new_file << "\t\"remember\": true" << endl; 
+	else
+		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
+
+	new_file << "}" << endl;
+	new_file.close();*/
+	redirect = "Data/sys/scss.json";
+	return (201);
+}

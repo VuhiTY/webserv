@@ -260,7 +260,7 @@ int webserv::handleRequests(Request req)
 		return (1);
 	cout << "Port found: " << getSp(m[isock].fd) << endl;*/
 
-	string method = req.getMethod();// Easy method
+	//string method = req.getMethod();// Easy method
 	_cookie.clear();// Reset cookies
 	redirect = req.getPath();// Redirect will
 
@@ -274,14 +274,22 @@ int webserv::handleRequests(Request req)
 			sessionId = it->second;
 	}// Catches current session
 
-	if (method == "GET" || method == "HEAD")
+	try
+	{
+		code = handlePATH(req);
+	}
+	catch (...)
+	{
+		code = 405;
+	}
+	/*if (method == "GET" || method == "HEAD")
 		code = handleGET(req);
 	else if (method == "POST")
 		code = handlePOST(req);
 	else if (method == "DELETE")
 		code = handleDELETE(req);
 	else
-		code = 405;
+		code = 405;*/
 
 	// cout << redirect << endl;
 	ostringstream oss;

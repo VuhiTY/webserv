@@ -43,52 +43,18 @@ int webserv::handleGET(Request req)
 	return (200);
 }
 
-int	webserv::handleSIGNUP(string filename, string path, string b)
-{
-	User name(b);
-	if (chckName(name.getName()) == 1)
- 		return (403); // replace by error if username contain incorrect chae
-	if (path.find("..") != std::string::npos)
- 		return (403);
-	filename += encodeming(name.getName());
-	// filename += path.substr(1, path.size() - 1); // replace by username!!!
-	filename += ".json";
-	if (access(filename.c_str(), F_OK) == 0)
-	{
-		redirect = "Data/sys/usr_taken.json";
-		return (200);
-	}
-	name.save("Data/users");
-	/*std::ofstream new_file(filename.c_str());
-	if (!new_file.is_open())
-		return (500);
-	new_file << "{" << endl;
-
-	new_file << "\t\"name\": \"" << name.getName() << "\"," << endl;
-	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
-	if (name.getRemember() == 1)
-		new_file << "\t\"remember\": true" << endl; 
-	else
-		new_file << "\t\"remember\": false" << endl; // proobably change smt at some point
-
-	new_file << "}" << endl;
-	new_file.close();*/
-	redirect = "Data/sys/scss.json";
-	return (201);
-}
-
 int	webserv::handlePOST(Request req)
 {
 	string	_path = req.getPath();
 
-	if (_path == "./signup")
+	/*if (_path == "./signup")
 		return (handleSIGNUP("Data/users/", _path, req.getBody()));
 	else if (_path == "./login")
 		return (handleLOGIN(req.getBody()));
 	else if (_path == "./logout")
 		return (handleLOGOUT(req));
 	else if (_path == "./theme-toggle")
-		return (switch_theme(req.getCookies()));
+		return (switch_theme(req.getCookies()));*/
 
 	string	filename = "Data/database/upload_";
 	string	path = filename;
@@ -142,4 +108,76 @@ int webserv::handleDELETE(Request req)
 	if (std::remove(filename.c_str()))
 		return (500);
 	return (200);
+}
+
+int		webserv::handleMETHOD(string method, string expected)
+{
+	if (method != expected)
+		throw ExInvalidConfig();
+	return (1);
+}
+
+int		webserv::handleMETHOD(string method, ConfigC expected)
+{
+	// ALL return 0 should be replaced by the fixed check_default()
+	if (expected.getType() != ConfigC::ARR)
+		return (0);
+	for (vector<ConfigC>::iterator it = expected.getArr().begin(); it != expected.getArr().end(); it++)
+	{
+		if (it->getType() != ConfigC::STR)
+			return (0);
+		if (it->getStr() == method)
+			return (1);
+	}
+	throw ExInvalidConfig();
+	return (0);
+}
+
+int		webserv::handlePATH(Request req)
+{
+	int	code;
+
+	string _path = req.getPath();
+	cout << _path << endl;
+	string method = req.getMethod();// Easy method
+
+	// strict paths/extensions
+	// config paths/extensions
+	// built  paths (from directory)
+	// simple paths (from files)
+
+	if (_path == "./signup" && handleMETHOD(method, "POST"))
+		return (handleSIGNUP("Data/users/", _path, req.getBody()));
+	else if (_path == "./login" && handleMETHOD(method, "POST"))
+		return (handleLOGIN(req.getBody()));
+	else if (_path == "./logout" && handleMETHOD(method, "POST"))
+		return (handleLOGOUT(req));
+	else if (_path == "./theme-toggle" && handleMETHOD(method, "POST"))
+		return (switch_theme(req.getCookies()));
+
+	// assign default method_list, check for extension and assign, check for full path and assign
+	// If localisation isn't found, default isn't found, Method isn't found, everything goes boom rn
+	// All those problems should be fixed by check_default()
+	map<string, ConfigC> localisation = c[getSp()]["Localisation"].getMap();
+	string	key = "default";
+	map<string, ConfigC>::iterator it = localisation.find(getExtension(_path));
+	if (it != localisation.end())
+		key = it->first;
+	it = localisation.find(_path);
+	if (it != localisation.end())
+		key = it->first;
+	ConfigC	method_list = localisation[key]["Method"];
+
+	if (!handleMETHOD(method, method_list))
+		return (500);
+
+	if (method == "GET" || method == "HEAD")
+		code = handleGET(req);// onSend() << code << file(path);
+	else if (method == "POST")
+		code = handlePOST(req);// file(path) << req.body(); onSend() << code << file(redirect);
+	else if (method == "DELETE")
+		code = handleDELETE(req);// rm path.file; onSend() << code;
+	else
+		code = 405;
+	return (code);
 }

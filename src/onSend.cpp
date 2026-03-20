@@ -26,7 +26,7 @@
 
 void	webserv::html_template(string &content, Request req)
 {
-	req.printRequest();
+	//req.printRequest();
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = "light";

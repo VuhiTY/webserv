@@ -48,13 +48,16 @@ class webserv
 		int		onSendErr(string c, int);
 		int 	onSend(string file, string c, int, Request);
 		// Request Handling
+		int		handlePATH(Request);
+		int		handleMETHOD(string, string);// Throws exception on fail
+		int		handleMETHOD(string, ConfigC);// Throws exception on fail
 		int		handleGET(Request);
 		int		handlePOST(Request);
+		int		handleDELETE(Request);
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
 		int		handleLOGOUT(Request);
 		int		handleSIGNUP(string filename, string path, string b);
-		int		handleDELETE(Request);
 
 		vector<Request> getRequest();
 
