@@ -1,9 +1,35 @@
 #include "../inc/webserv.hpp"// RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAh (???)
 
-void	webserv::check_default()
+void	webserv::config_override(ConfigC& base, ConfigC& add)
 {
-	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
-	map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	map<string, ConfigC>	add_map;
+	// vector<ConfigC>			add_vec;
+	switch (add.getType())
+	{
+		case ConfigC::MAP:
+			base.setType(ConfigC::MAP);
+			add_map = add.getMap();
+			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
+				config_override(base[it->first], add_map[it->first]);
+			return ;
+		case ConfigC::ARR:
+			base.setType(ConfigC::ARR);
+			base.getArr() = add.getArr();
+			return ;
+		case ConfigC::STR:
+			base.setType(ConfigC::STR);
+			base.getStr() = add.getStr();
+			return ;
+		case ConfigC::VAL:
+			base.setType(ConfigC::VAL);
+			base.getNum() = add.getNum();
+			return ;
+	}
+}
+
+void	webserv::check_default(ConfigC& dc)
+{
+	map<string, ConfigC> d = dc.get<map<string, ConfigC> >();
 	d.at("PageIsDirectory").get<string>();
 	d.at("PageNotFound").get<string>();
 	d.at("Redirect").get<string>();
@@ -39,15 +65,30 @@ webserv::webserv(ConfigC config) : c(config)
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
 	codes = html.parse(&e);
-	check_default();
+	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
+	// map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
+	check_default(ugly.at("default"));
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
+		ConfigC fport = c["default"];
+		if (c.getMap().find((*it).get<string>()) != c.getMap().end())
+			config_override(fport, c[(*it).get<string>()]);
+		check_default(fport);
+		c[(*it).get<string>()] = fport;
+	}
+	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
+	{
+		/*ConfigC fport = c["default"];
+		if (c.getMap().find((*it).get<string>()) != c.getMap().end())
+			config_override(fport, c[(*it).get<string>()]);
+		c[(*it).get<string>()] = fport;*/
 		if (!init((*it).get<string>()))
 			cout << (*it).getStr() << " initialised successfully" << endl;
 	} //missing default/special config
 	if (pl.empty())
 		throw ExInvalidConfig();
+	c.toJson("test.json");
 }
 
 int	webserv::init(string p)//implement multiple ports pls
@@ -123,7 +164,6 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 		add.events = POLLIN;
 		add.revents = 0;
 		m.push_back(add);
-		// cout << "new connection added successfully -> " << ns << "-" << m.size() << endl;
 	}
 	return (0);
 }
@@ -132,7 +172,8 @@ int	webserv::onDisconnect() //remove socket from master[]
 {
 	// cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
 	close(m[isock].fd);
-	vector<pollfd> n;
+	vector<pollfd>	n;
+	vector<int>		ni;
 	for (int k = 0; k < (int)m.size(); k++)
 	{
 		if (isock != k)
@@ -192,16 +233,28 @@ int webserv::onReceive() //read message => Disconnect or other
 	return (0);
 }
 
+string webserv::getSp()
+{
+	int fd = m[isock].fd;
+    sockaddr_in addr;
+    socklen_t len = sizeof(addr);
+
+    if (getsockname(fd, (sockaddr*)&addr, &len) == -1)
+        return NULL;
+
+    int port = ntohs(addr.sin_port);
+	ostringstream oss;
+	oss << port;
+	return (oss.str());
+}
+
 int webserv::handleRequests(Request req)
 {
 	int code = 0;// Return Values
 	if (_req.empty())// Check for bad requests
 		return (1);
 
-
-	string method = req.getMethod();// Easy method
 	_cookie.clear();// Reset cookies
-	redirect = req.getPath();// Redirect will
 
 	// req.printRequest(); cout << endl << endl;
 	sessionId = "";
@@ -213,17 +266,14 @@ int webserv::handleRequests(Request req)
 			sessionId = it->second;
 	}// Catches current session
 
-	code = req.isvalid(c["default"]["Method"].getArr());
-	if (code == 0)
+	try
 	{
-		if (method == "GET" || method == "HEAD")
-			code = handleGET(req);
-		else if (method == "POST")
-			code = handlePOST(req);
-		else if (method == "DELETE")
-			code = handleDELETE(req);
-		else
-			code = 405;
+		if (req.isvalid(c["default"]["Method"].getArr()) == 0)
+			code = handlePATH(req);
+	}
+	catch (...)
+	{
+		code = 405;
 	}
 
 	ostringstream oss;
@@ -237,7 +287,7 @@ int webserv::handleRequests(Request req)
 	else if (code >= 400)
 		return (onSendErr(oss.str(), 0));
 	else if (code >= 200)
-		return (onSend(redirect, oss.str(), 0));
+		return (onSend(redirect, oss.str(), 0, req));
 	else
 		return (onSendErr("500", 0));
 }

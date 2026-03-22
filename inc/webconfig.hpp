@@ -15,11 +15,14 @@ class ConfigC //Config Class
 	ConfigC();
 	ConfigC(TYPE);
 	ConfigC(const ConfigC&);
-	ConfigC& operator==(const ConfigC&);
+	ConfigC& operator=(const ConfigC&);
 	~ConfigC();
 
 	ConfigC&	operator[](string);
 	ConfigC&	operator[](int);
+	bool		operator==(const ConfigC&) const;
+
+	int			toJson(string);
 
 	template<typename T>
 	T& 						get(); // primary template
@@ -29,11 +32,11 @@ class ConfigC //Config Class
 	vector<ConfigC>&		getArr();
 	string&					getStr();
 	double&					getNum();
-	/*TYPE					getType() const;
-	map<string, ConfigC>	getMap() const;
-	vector<ConfigC>			getArr() const;
-	string					getStr() const;
-	double					getNum() const;*/
+	map<string, ConfigC>	getcMap() const;
+	vector<ConfigC>			getcArr() const;
+	string					getcStr() const;
+	double					getcNum() const;
+
 	class ExWrongVal : public std::exception { public :
 		const char *what() const throw()
 	{ return ("Error: called the wrong type value for ConfigC"); } };

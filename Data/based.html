@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<title>Home</title>
-	<link rel="stylesheet" type="text/css" href="Data/style/Home.css">
+	<link rel="stylesheet" type="text/css" href="/Data/style/Home.css">
 </head>
 <body>
 <div class="theme">
@@ -37,10 +37,19 @@ document.getElementById("signout").onclick = function() {
 </div>
 {{END_USER}}
 {{DEFAULT}}
-<div class="locked">locked</div>
+<div class="locked">
+	<div class="private">
+	<table class="methods"><tr>
+		<td><div class="post">POST</div></td>
+		<td><div class="get">GET</div></td>
+		<td><div class="delete">DELETE</div></td>
+	</tr></table>
+	locked
+</div>
+</div>
 {{END_DEFAULT}}
-<a href="Data/Title.html" class="link">Title</a>
-<form action="/upload" method="POST">
+<a href="/Title" class="link">Title</a>
+<form method="POST">
 	<input type="text" name="name">
 	<input type="submit">
 </form>

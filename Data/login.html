@@ -10,41 +10,38 @@
   <div class="container">
     <label for="uname"><b>Username</b></label>
     <input type="text" placeholder="Enter Username" name="uname" required>
-
     <label for="psw"><b>Password</b></label>
     <input type="password" placeholder="Enter Password" name="psw" required>
-	<div id="loginMessage" style="color:red; margin-top:11px;"></div>
-
-    <button type="submit">Login</button>
     <label>
       <input type="checkbox" checked="checked" name="remember"> Remember me
     </label>
+
+	<div id="loginMessage" style="color:red; margin-top:11px;"></div>
+    <button type="submit">Login</button>
   </div>
 
-  <div class="container">
-    <span class="psw">Forgot <a href="#">password?</a></span>
-  </div>
 </form>
 <form id="signupForm" action="/signup" method="post" style="background-color:#5cb6ff">
   <div class="container">
     <label for="uname"><b>Username</b></label>
     <input type="text" placeholder="Enter Username" name="uname" required>
-
     <label for="psw"><b>Password</b></label>
     <input type="password" placeholder="Enter Password" name="psw" required>
-	<div id="signupMessage" style="color:red; margin-top:11px;"></div>
-
-    <button type="submit">Sign Up</button>
-    <label>
+	<label>
       <input type="checkbox" checked="checked" name="remember"> Remember me
     </label>
-  </div>
 
+	<div id="signupMessage" style="color:red; margin-top:11px;"></div>
+    <button type="submit">Sign Up</button>
+  </div>
+</form>
+<form method="POST" action="/logout">
+            <input type="hidden" name="_method" value="POST">
+            <button type="submit">log out</button>
+	</form>
   <div class="container">
     <button type="button" class="cancelbtn">Cancel</button>
   </div>
-</form>
-<input type="submit" value="Sign in" method="post">
 <script>
 document.getElementById("loginForm").addEventListener("submit", function(e) {
 	e.preventDefault(); // bloque le reload
@@ -52,7 +49,7 @@ document.getElementById("loginForm").addEventListener("submit", function(e) {
 	const params = new URLSearchParams();
 	params.append("uname", this.uname.value);
 	params.append("psw", this.psw.value);
-	params.append("remember", this.remember.checked ? "on" : "off");
+	params.append("remember", this.remember.checked ? "y" : "n");
 
 	fetch("/login", {
 		method: "POST",
@@ -68,15 +65,13 @@ document.getElementById("loginForm").addEventListener("submit", function(e) {
 		document.getElementById("loginMessage").innerText = "Server error";
 	});
 });
-
 document.getElementById("signupForm").addEventListener("submit", function(e) {
     e.preventDefault();
 
     const params = new URLSearchParams();
     params.append("uname", this.uname.value);
     params.append("psw", this.psw.value);
-	//vector<fileInfos>	f = fileInfosFinder("/Data"); 
-    params.append("remember", this.remember.checked ? "on" : "off");
+    params.append("remember", this.remember.checked ? "y" : "n");
 
     fetch("/signup", {
         method: "POST",
@@ -91,6 +86,8 @@ document.getElementById("signupForm").addEventListener("submit", function(e) {
         document.getElementById("signupMessage").innerText = "Server error";
     });
 });
+document.querySelector(".cancelbtn").onclick = function () {
+    	window.location.href = "/home"; };
 </script>
 </body>
 </html>

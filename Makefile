@@ -32,7 +32,7 @@ fclean:	clean
 
 sclean:	fclean
 	@$(RM) ./Data/database/upload_*
-	@echo "\033[1;31m🤠Even the .txt babies !!!!!!!!👶​\033[0m"
+	@echo "\033[1;31m🤠Even the baby uploads !!!!!!!!👶​\033[0m"
 
 leak: re
 	@echo "\033[1;35mEntering the super dangerous zone 😎\n​\033[0m"
