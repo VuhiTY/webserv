@@ -35,10 +35,15 @@ void	webserv::html_template(string &content)
 
 	vector<string>	templ;
 	vector<bool>	activity;
+	vector<string>	toadd;
 	templ.push_back("USER");
 	activity.push_back(my_user != NULL);
+	toadd.push_back("");
 	templ.push_back("DEFAULT");
 	activity.push_back(my_user == NULL);
+	templ.push_back("LISTING");
+	// activity.push_back(my_user != NULL);
+	toadd.push_back(listing("Data/", fileInfosFinder("Data/")));
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
@@ -60,6 +65,8 @@ void	webserv::html_template(string &content)
 				content.erase(end, tofind.size());
 				// cout << "\" + \"" << content.substr(start, tofind.size() - 4) << "\"" << endl;
 				content.erase(start, tofind.size() - 4);
+				if (!toadd[it].empty())
+					content.insert(start, toadd[it]);
 			}
 			else
 			{

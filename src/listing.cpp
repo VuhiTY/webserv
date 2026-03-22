@@ -13,7 +13,7 @@ vector<fileInfos>	webserv::fileInfosFinder(string path) // change void by the co
 
 	cout << path << endl;
 	if (path.find("../") != string::npos)
-		throw std::runtime_error("What are you trying to do little thief");
+		throw std::runtime_error("What are you trying to do you little thief");
 	if (path[0] == '/')
 		path.insert(path.begin(), '.');
 	cout << path << endl;
@@ -40,4 +40,32 @@ vector<fileInfos>	webserv::fileInfosFinder(string path) // change void by the co
 	}
 	closedir(dir);
 	return (ret);
+}
+
+static string pathing(string path, string name)
+{
+	string ret;
+
+	ret = path + "/" + name;
+	if (name == ".")
+		ret = path;
+	else if (name == "..")
+	{
+		size_t lastSlash = path.rfind('/');
+		if (lastSlash != std::string::npos && lastSlash > 0)
+			ret = path.substr(0, lastSlash);
+		else
+			ret = "/";
+	}
+	return (ret);
+}
+
+string	webserv::listing(string path, vector<fileInfos> fi)
+{
+	stringstream				ss;
+	ss << "<table>\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
+	for (size_t k = 0; k < fi.size(); k++)
+		ss << "<tr><td><a href=<\"" << pathing(path, fi[k].getPath()) << "\">" << fi[k].getPath() << (fi[k].getDih() ? "/ " : " ") << "</a></td><td>" << fi[k].getSize() * 0.00125 << "kb</td></tr>\n";
+	ss << "</table>\n";
+	return (ss.str());
 }
