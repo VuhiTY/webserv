@@ -44,14 +44,17 @@ void	webserv::html_template(string &content, Request req)
 
 	vector<string>	templ;
 	vector<bool>	activity;
+	vector<string>	toadd;
 	templ.push_back("USER");
 	activity.push_back(my_user != NULL);
+	toadd.push_back("");
 	templ.push_back("DEFAULT");
 	activity.push_back(my_user == NULL);
-	if (my_user != NULL)
+	toadd.push_back("<img class=\"X\" src=\"/Data/image/X.png\" alt=\"X\" height=100>");
+	/*if (my_user != NULL)
 	{
 		cout << "Found " << my_user->getName() << " : " << my_user->getPsw() << endl;
-	}
+	}*/
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
@@ -69,14 +72,13 @@ void	webserv::html_template(string &content, Request req)
 				break ;
 			if (activity[it])
 			{
-				// cout << "1DELETED = \"" << content.substr(end, tofind.size());
 				content.erase(end, tofind.size());
-				// cout << "\" + \"" << content.substr(start, tofind.size() - 4) << "\"" << endl;
 				content.erase(start, tofind.size() - 4);
+				if (!toadd[it].empty())
+					content.insert(start, toadd[it]);
 			}
 			else
 			{
-				// cout << "2DELETED = \"" << content.substr(start, end - start + tofind.size()) << "\"" << endl;
 				content.erase(start, end - start + tofind.size());
 			}
 		}
