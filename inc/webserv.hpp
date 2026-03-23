@@ -62,7 +62,7 @@ class webserv
 		string	headerMaker(string c, string x, size_t l);
 		string	headerMaker(string file, string c, string x, size_t l);
 		string	headerMaker(string code, size_t l);
-		string	listing(string path, vector<fileInfos> fi);
+		string	listing(string path);
 		void	html_template(string &content);
 		void	check_default();
 

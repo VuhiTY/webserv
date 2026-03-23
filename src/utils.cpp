@@ -96,6 +96,6 @@ string	creaType(string x) // most boring function known to man
 		ret += "quicktime";
 	else
 		ret += x.substr(1, x.size());
-	cout << "LALALALALA = " << ret << endl << endl;
+	// cout << "LALALALALA = " << ret << endl << endl;
 	return (ret);
 }

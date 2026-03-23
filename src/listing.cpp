@@ -11,12 +11,10 @@ vector<fileInfos>	webserv::fileInfosFinder(string path) // change void by the co
 	struct dirent		*dirThingie;
 	struct stat			statThingie;
 
-	cout << path << endl;
 	if (path.find("../") != string::npos)
 		throw std::runtime_error("What are you trying to do you little thief");
 	if (path[0] == '/')
 		path.insert(path.begin(), '.');
-	cout << path << endl;
 	dir = opendir(path.c_str());
 	if (!dir)
 		throw std::runtime_error("Error with opendir");
@@ -46,7 +44,10 @@ static string pathing(string path, string name)
 {
 	string ret;
 
-	ret = path + "/" + name;
+	if (path[path.size() - 1] == '/')
+		ret = path + name;
+	else
+		ret = path + "/" + name;
 	if (name == ".")
 		ret = path;
 	else if (name == "..")
@@ -57,15 +58,18 @@ static string pathing(string path, string name)
 		else
 			ret = "/";
 	}
+	cout << ret << endl;
 	return (ret);
 }
 
-string	webserv::listing(string path, vector<fileInfos> fi)
+string	webserv::listing(string path)
 {
 	stringstream				ss;
+	vector<fileInfos>			fi = fileInfosFinder(path);
 	ss << "<table>\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
 	for (size_t k = 0; k < fi.size(); k++)
-		ss << "<tr><td><a href=<\"" << pathing(path, fi[k].getPath()) << "\">" << fi[k].getPath() << (fi[k].getDih() ? "/ " : " ") << "</a></td><td>" << fi[k].getSize() * 0.00125 << "kb</td></tr>\n";
+		ss << "<tr><td><a href=\"" << pathing(path, fi[k].getPath()) << "\">" << fi[k].getPath() << (fi[k].getDih() ? "/ " : " ") << "</a></td><td>" << fi[k].getSize() * 0.00125 << "kb</td></tr>\n";
 	ss << "</table>\n";
+	cout << ss.str() << endl;
 	return (ss.str());
 }
