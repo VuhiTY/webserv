@@ -4,7 +4,7 @@
 
 int Request::printRequest()
 {
-	std::cout << "Method, path, version: " << _method << ", " << _path << ", " << _HTTPVersion << endl;
+	cout << "Method, path, version: " << _method << ", " << _path << ", " << _HTTPVersion << endl;
 
 	map<string, string>::iterator it = _headers.begin();
 	while (it != _headers.end())
@@ -12,7 +12,35 @@ int Request::printRequest()
 		cout << it->first << ": " << it->second << endl;
 		it++;
 	}
-	cout << _body << endl;
+	return 0;
+}
+
+int Request::isvalid(vector<ConfigC> methods) const
+{
+	// checking method
+	if (_method.empty())
+		return 400;
+
+	if (methods.empty())
+		return 405;
+	int i = 0;
+	while (methods[i].getStr() != methods.back().getStr())
+	{
+		if (_method == methods[i].getStr())
+			break;
+		i++;
+	}
+	if (_method != methods[i].getStr())
+		return 405;
+
+	//checking path
+	if (_path.empty())
+		return 400;
+
+	// checking version
+	if (_HTTPVersion != "HTTP/1.1")
+		return 400;
+
 	return 0;
 }
 
@@ -21,14 +49,11 @@ string Request::_HTTParseElement(const char*& buf)
 	string element;
 
 	// calls for headers
-	if (*buf == '\n')
+	if (*buf == '\r' && *(buf + 1) == '\n')
 	{
-		buf++;
-		if (!*buf || *buf == '\n')
-			return ("EOF");
-
+		buf += 2;
 		// there should be a new header to add
-		while (*buf && *buf != '\n')
+		while (*buf && (*buf != '\r' && *(buf + 1) != '\n'))
 		{
 			element += *buf;
 			buf++;
@@ -37,12 +62,12 @@ string Request::_HTTParseElement(const char*& buf)
 	}
 
 	// calls for the first line of the request
-	while (*buf && *buf != ' ' && *buf != '\n')
+	while (*buf && *buf != ' ' && (*buf != '\r' && *(buf + 1) != '\n'))
 	{
 		element += *buf;
 		buf++;
 	}
-	if (*buf != '\n')
+	if (*buf && *buf != '\r' && *(buf + 1) != '\n')
 		buf++;
 	return (element);
 }
@@ -65,8 +90,8 @@ void Request::_addHeader(string header)
 	i++;
 	while (header[i] && isspace(header[i]))
 		i++;
-	
-	while (header[i] && header[i] != '\n')
+
+	while (header[i] && (header[i] != '\r' && header[i + 1] != '\n'))
 	{
 		s2 += header[i];
 		i++;
@@ -82,7 +107,7 @@ void Request::_cookieParse()
 	map<string, string>::iterator it = _headers.find("Cookie");
 	if (it == _headers.end())
 		return ;
-	
+
 	// actually parsing cookies
 	string cookies = _headers["Cookie"];
 	string key;
@@ -115,32 +140,32 @@ void Request::_cookieParse()
 }
 
 /// GETTERS
-string Request::getMethod()
+const string& Request::getMethod()
 {
 	return _method;
 }
 
-string Request::getPath()
+const string& Request::getPath()
 {
 	return _path;
 }
 
-string Request::getHTTPVersion()
+const string& Request::getHTTPVersion()
 {
 	return _HTTPVersion;
 }
 
-map<string, string> Request::getHeaders()
+const map<string, string>& Request::getHeaders()
 {
 	return _headers;
 }
 
-map<string, string> Request::getCookies()
+const map<string, string>& Request::getCookies()
 {
 	return _cookies;
 }
 
-string Request::getBody()
+const string& Request::getBody()
 {
 	return _body;
 }
@@ -151,12 +176,11 @@ Request::Request() {}
 
 Request::Request(const char* buf)
 {
-	// cout << "helloo request " << endl;
 	// first call returns method
 	_method = _HTTParseElement(buf);
 
 	// second call returns path
-	_path = _HTTParseElement(buf);
+	_path = percentDecoder(_HTTParseElement(buf));
 
 	// adjusting path
 	string path = _path;
@@ -174,7 +198,7 @@ Request::Request(const char* buf)
 
 	while (*buf)
 	{
-		if (!buf[1] || std::isspace(buf[1]))
+		if (!buf[1] || !buf[2] || std::isspace(buf[2]))
 			break;
 		_addHeader(_HTTParseElement(buf));
 	}
@@ -182,8 +206,13 @@ Request::Request(const char* buf)
 	// rest of the buffer is thrown into _body
 	if (*buf && _method == "POST")
 	{
-		buf++;
-		_body = buf;
+		if (std::strlen(buf) >= 4)
+		{
+			buf += 4;
+			_body = buf;
+		}
+		else
+			_body = '\0';
 	}
 
 	_cookieParse();

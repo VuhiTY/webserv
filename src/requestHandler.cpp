@@ -26,6 +26,25 @@ int webserv::handleGET(string path)
 {
 	string ext = getExtension(path);
 
+	struct stat st;
+
+	if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
+	{
+		int code = 200;
+		if ((access(path.c_str(), R_OK) != 0 || access(path.c_str(), X_OK) != 0) /
+			path.find("../") != std::string::npos)
+			return (403);
+		if (path[path.size() - 1] != '/')
+		{
+			code = 301;
+			path += "/";
+		}
+		path += "index.html";
+		if (access(path.c_str(), F_OK) != 0)
+			return (403);
+		redirect = path;
+		return (code);
+	}
 	// checking if file exists or if file has no extension
 	std::ifstream file(path.c_str());
 	if (!file || ext == "noext")// if not, send 404
@@ -38,7 +57,7 @@ int webserv::handleGET(string path)
 
 int	webserv::handlePOST(Request req, bool red)
 {
-	cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
+	// cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
 
 	string	filename = "Data/database/upload_";
 	string	path = filename;
@@ -56,6 +75,9 @@ int	webserv::handlePOST(Request req, bool red)
 		num << "(" << i++ << ")";
 		path = filename + timestamp.str() + num.str() + ext;
 	}
+
+	if (req.getBody() == "\r\n") // huh
+		return (405);
 
 	std::ofstream new_file(path.c_str());
 	if (!new_file.is_open())
@@ -112,7 +134,7 @@ int		webserv::handlePATH(Request req)
 	int	code;
 
 	string _path = req.getPath();
-	cout << "action = " << _path << endl;
+	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
 	// strict paths/extensions
@@ -128,6 +150,8 @@ int		webserv::handlePATH(Request req)
 		return (handleLOGOUT(req));
 	else if (_path == "./theme-toggle" && handleMETHOD(method, "POST"))
 		return (switch_theme(req.getCookies()));
+	else if (_path == "./signout" && handleMETHOD(method, "DELETE"))
+		return (handleSIGNOUT(req));
 
 	// assign default method_list, check for extension and assign, check for full path and assign
 	// If localisation isn't found, default isn't found, Method isn't found, everything goes boom rn
@@ -142,12 +166,12 @@ int		webserv::handlePATH(Request req)
 		key = it->first;
 	ConfigC	method_list = localisation[key]["Method"];
 
-	cout << "location : " << key << endl;
+	// cout << "location : " << key << endl;
 
 	if (!handleMETHOD(method, method_list))
 		return (500);
 
-	cout << "method approved" << endl;
+	// cout << "method approved" << endl;
 
 	redirect = _path;// if path is more than one entry this is bad, fix it
 	if (getExtension(_path) == "noext")
@@ -160,7 +184,7 @@ int		webserv::handlePATH(Request req)
 		red = true;
 	}
 
-	cout << "Will get from '" << redirect << "'" << endl;
+	// cout << "Will get from '" << redirect << "'" << endl;
 	if (method == "GET" || method == "HEAD")
 		code = handleGET(redirect);// onSend() << code << file(path);
 	else if (method == "POST")

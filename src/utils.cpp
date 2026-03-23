@@ -55,13 +55,92 @@ string	encodeming(string s)
 	return (r);
 }
 
-int	chckName(string s)
+string percentDecoder(string str)
 {
-	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
-	for (size_t l = 0; l < s.size(); l++)
+	size_t pos;
+
+	// checking if str contains '+' to replace with ' '
+	while (1)
 	{
-		if (v.find(s[l]) == string::npos)
-			return (1);
+		pos = str.find('+');
+		if (pos == str.npos)
+			break;
+		
+		str[pos] = ' ';
 	}
-	return (0);
+
+	// checking for any %xx to replace with the correponding char
+	int code;
+	int count = 1;
+	while (1)
+	{
+		std::stringstream convert; // variables are here so they reset with each iteration
+		string repl;
+
+		size_t adj = 0;
+		for (int i = 0; i < count; i++) // adjusting for actual '%' (hexcode 25)
+		{
+			pos = str.find('%', adj);
+			if (pos == str.npos)
+				break;
+			adj = pos + 1;
+		}
+		if (pos == str.npos)
+			break;
+
+		convert << str[pos + 1] << str[pos + 2];
+		convert >> std::hex >> code;
+
+		repl += static_cast<char>(code);
+		str.replace(pos, 3, repl);
+		if (code == 37)
+			count++;
+	}
+
+	return str;
+}
+
+string	creaType(string x) // most boring function known to man
+{
+	string	ret;
+	string	ext;
+	
+	if (x == ".css" || x == ".html" || x == ".csv" || x == ".txt")
+		ret = "text/";
+	else if (x == ".gif" || x == ".png" || x == ".jpeg"  || x == ".jpg"|| x == ".tiff" || x == ".ico" || x == ".webp" || x == ".bmp" || x == ".svg")
+		ret = "image/";
+	else if (x == ".mp4" || x == ".webm" || x == ".avi" || x == ".mov")
+		ret = "video/";
+	else if (x == ".wav" || x == ".mp3" || x == ".ogg")
+		ret = "audio/";
+	else if (x == ".json" || x == ".js" || x == ".pdf" || x == ".xml")
+		ret = "application/";
+	// else if (x == ".")
+		// 	ret = "multipart/"; // idk who you are but you're maybe useful (probably not lmao)
+	// else if (x == ".")
+		// 	ret = "application/vnd"; // 99% useless but idk
+	else
+		return ("application/octet-stream"); // if extension not found
+	if (x == ".htm")
+		ret += "html";
+	else if (x == ".js")
+		ret += "javascript";
+	else if (x == ".txt")
+		ret += "plain";
+	else if (x == ".jpg")
+		ret += "jpeg";
+	else if (x == ".ico")
+		ret += "x-icon";
+	else if (x == ".svg")
+		ret += "svg+xml";
+	else if (x == ".mp3")
+		ret += "mpeg";
+	else if (x == ".avi")
+		ret += "x-msvideo";
+	else if (x == ".mov")
+		ret += "quicktime";
+	else
+		ret += x.substr(1, x.size());
+	// cout << "LALALALALA = " << ret << endl << endl;
+	return (ret);
 }

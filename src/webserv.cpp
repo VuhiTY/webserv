@@ -137,9 +137,7 @@ webserv::~webserv()
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
-		{
 			close(m[k].fd); // >:D 
-		}
 	}
 	for (map<string, addrinfo *>::iterator it = res.begin(); it != res.end(); it++)
 	{
@@ -188,7 +186,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 static int	ConLen(string buff)
 {
-	std::stringstream ss;
+	stringstream ss;
 	string	cl = "Content-Length: ";
 	int		d = -1;
 	size_t	pos = buff.find(cl);
@@ -229,12 +227,10 @@ int webserv::onReceive() //read message => Disconnect or other
 	if (len < 0)
 		return (cerr << "recv() error" << endl, 1);
 	if (buff.empty())
-	{
 		onDisconnect();
-		return 0;
-	}
-	_req.push_back(Request(buff.c_str()));
-	return 0;
+	else
+		_req.push_back(Request(buff.c_str()));
+	return (0);
 }
 
 string webserv::getSp()
@@ -260,7 +256,7 @@ int webserv::handleRequests(Request req)
 
 	_cookie.clear();// Reset cookies
 
-	// req.printRequest(); cout << endl; cout << endl;
+	// req.printRequest(); cout << endl << endl;
 	sessionId = "";
 	map<string, string>	gotCookies = req.getCookies();
 	if (!gotCookies.empty())
@@ -270,10 +266,16 @@ int webserv::handleRequests(Request req)
 			sessionId = it->second;
 	}// Catches current session
 
-	try { code = handlePATH(req); }
-	catch (...) { code = 405; }
+	try
+	{
+		if (req.isvalid(c["default"]["Method"].getArr()) == 0)
+			code = handlePATH(req);
+	}
+	catch (...)
+	{
+		code = 405;
+	}
 
-	// cout << redirect << endl;
 	ostringstream oss;
 	oss << code;
 	if (code == 1)

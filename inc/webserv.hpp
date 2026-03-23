@@ -1,11 +1,12 @@
 
 #pragma once
 
+#include "fileInfos.hpp"
 #include "include.h"
-#include "webconfig.hpp"
 #include "request.hpp"
 #include "session.hpp"
 #include "user.hpp"
+#include "webconfig.hpp"
 
 class webserv
 {
@@ -58,14 +59,16 @@ class webserv
 		int		handleLOGIN(string);
 		int		handleLOGOUT(Request);
 		int		handleSIGNUP(string filename, string path, string b);
+		int		handleSIGNOUT(Request req);
+		// int		handleSIGNOUT(string filename);
 
 		vector<Request> getRequest();
 
 		string		getSp();
 		Session*	session_exist();
 		User*		session_user_exist();
-		string		headerMaker(string c, string x, size_t l);
-		string		headerMaker(string code, size_t l);
+		string		headerMaker(string, string, string, size_t);
+		// string		headerMaker(string code, size_t l);
 		void		html_template(string &content, Request);
 		void		check_default(ConfigC&);
 		void		config_override(ConfigC&, ConfigC&);
@@ -73,6 +76,7 @@ class webserv
 		/*string	desencodeming(string s);
 		string	encodeming(string s);
 		int		chckName(string s);*/
+		vector<fileInfos>	fileInfosFinder(string);
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

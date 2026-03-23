@@ -23,7 +23,7 @@ User::User(string body)
 	theme.getNum() = 0;
 	info["theme"] = theme;
 	parse(body);
-	cout << (int)info["remember"].getNum() << " " << info["name"].getStr() << " : " << info["psw"].getStr() << endl;
+	// cout << (int)info["remember"].getNum() << " " << info["name"].getStr() << " : " << info["psw"].getStr() << endl;
 }
 User::User(ConfigC ninfo) : info(ninfo) {}
 // copy constructor
@@ -34,6 +34,7 @@ User& User::operator=(const User& o)
 		info = o.info;
 	return (*this);
 }
+
 // destructor
 User::~User() {}
 

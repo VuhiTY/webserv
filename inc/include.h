@@ -36,8 +36,10 @@ using std::vector;
 using std::map;
 using std::exception;
 using std::ostringstream;
+using std::stringstream;
 
-string getExtension(string file);
-string	desencodeming(string s);
 string	encodeming(string s);
-int		chckName(string s);
+string	desencodeming(string s);
+string	percentDecoder(string);
+string	getExtension(string file);
+string	creaType(string x);
