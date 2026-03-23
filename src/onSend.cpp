@@ -51,6 +51,9 @@ void	webserv::html_template(string &content, Request req)
 	templ.push_back("DEFAULT");
 	activity.push_back(my_user == NULL);
 	toadd.push_back("");
+	templ.push_back("LISTING");
+	activity.push_back(true);
+	toadd.push_back(listing("./"));
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{

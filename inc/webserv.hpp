@@ -69,6 +69,7 @@ class webserv
 		User*		session_user_exist();
 		string		headerMaker(string, string, string, size_t);
 		// string		headerMaker(string code, size_t l);
+		string		listing(string path);
 		void		html_template(string &content, Request);
 		void		check_default(ConfigC&);
 		void		config_override(ConfigC&, ConfigC&);
