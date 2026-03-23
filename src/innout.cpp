@@ -75,7 +75,9 @@ int webserv::handleLOGOUT(Request req)
 	User*	found = session_user_exist();
 	if (!found)
 		return (204);
-	redirect = "Data/sys/scss.json";
+	found->save("Data/users/");
+	redirect = "Data/sys/scss.json";// wrong lol
+	redirect = c[getSp()]["Localisation"]["/"]["redirect"].getStr();
 	vector<Session>	new_ses;
 	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
 	{
@@ -86,14 +88,14 @@ int webserv::handleLOGOUT(Request req)
 	_cookie.clear();
 	for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
 	{
-		cout << "Cookie: '" << it->first << "' = '" << it->second << "'" << endl;
+		// cout << "Cookie: '" << it->first << "' = '" << it->second << "'" << endl;
 		string	content = "Set-Cookie: ";
 		content += it->first;
 		content += "=";
 		content += it->second;
 		content += "; Max-Age=0; Path=/";
 		_cookie.push_back(content);
-		cout << content << endl;
+		// cout << content << endl;
 	}
 	return (303);
 }
@@ -117,10 +119,10 @@ int webserv::handleLOGIN(string _body)
 	int err = 0;
 	ConfigC info = jsparse.parse(&err);
 
-	cout << "parsed with: " << err << endl;
+	// cout << "parsed with: " << err << endl;
 	if (err == 1)
 		return (500);
-	cout << info["name"].getStr() << "  :  " << usr.getName() << "\n"<< info["psw"].getStr() << "  :  " << usr.getPsw() << endl << endl;
+	// cout << info["name"].getStr() << "  :  " << usr.getName() << "\n"<< info["psw"].getStr() << "  :  " << usr.getPsw() << endl << endl;
 	try
 	{
 		if (info["name"].get<string>() != usr.getName() || info["psw"].get<string>() != usr.getPsw())
@@ -211,8 +213,9 @@ int	webserv::handleSIGNUP(string filename, string path, string b)
 	return (201);
 }
 
-int	webserv::handleSIGNOUT(string filename)
+int	webserv::handleSIGNOUT(Request req)
 {
+	string filename = "Data/users/";
 	User*	usr = session_user_exist();
 	filename += encodeming(usr->getName());
 	filename += ".json";
@@ -221,7 +224,8 @@ int	webserv::handleSIGNOUT(string filename)
 		return (404);
 	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
 		return (403);
+	int code = handleLOGOUT(req);
 	if (std::remove(filename.c_str()))
 		return (500);
-	return (200);
+	return (code);
 }

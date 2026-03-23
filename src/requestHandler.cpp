@@ -57,7 +57,7 @@ int webserv::handleGET(string path)
 
 int	webserv::handlePOST(Request req, bool red)
 {
-	cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
+	// cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
 
 	string	filename = "Data/database/upload_";
 	string	path = filename;
@@ -134,7 +134,7 @@ int		webserv::handlePATH(Request req)
 	int	code;
 
 	string _path = req.getPath();
-	cout << "action = " << _path << endl;
+	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
 	// strict paths/extensions
@@ -151,7 +151,7 @@ int		webserv::handlePATH(Request req)
 	else if (_path == "./theme-toggle" && handleMETHOD(method, "POST"))
 		return (switch_theme(req.getCookies()));
 	else if (_path == "./signout" && handleMETHOD(method, "DELETE"))
-		return (handleSIGNOUT("Data/users/"));
+		return (handleSIGNOUT(req));
 
 	// assign default method_list, check for extension and assign, check for full path and assign
 	// If localisation isn't found, default isn't found, Method isn't found, everything goes boom rn
@@ -166,12 +166,12 @@ int		webserv::handlePATH(Request req)
 		key = it->first;
 	ConfigC	method_list = localisation[key]["Method"];
 
-	cout << "location : " << key << endl;
+	// cout << "location : " << key << endl;
 
 	if (!handleMETHOD(method, method_list))
 		return (500);
 
-	cout << "method approved" << endl;
+	// cout << "method approved" << endl;
 
 	redirect = _path;// if path is more than one entry this is bad, fix it
 	if (getExtension(_path) == "noext")
@@ -184,7 +184,7 @@ int		webserv::handlePATH(Request req)
 		red = true;
 	}
 
-	cout << "Will get from '" << redirect << "'" << endl;
+	// cout << "Will get from '" << redirect << "'" << endl;
 	if (method == "GET" || method == "HEAD")
 		code = handleGET(redirect);// onSend() << code << file(path);
 	else if (method == "POST")

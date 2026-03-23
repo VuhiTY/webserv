@@ -23,7 +23,7 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
 			},
-			"/home":
+			"/Home":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"

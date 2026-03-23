@@ -59,7 +59,8 @@ class webserv
 		int		handleLOGIN(string);
 		int		handleLOGOUT(Request);
 		int		handleSIGNUP(string filename, string path, string b);
-		int		handleSIGNOUT(string filename);
+		int		handleSIGNOUT(Request req);
+		// int		handleSIGNOUT(string filename);
 
 		vector<Request> getRequest();
 
