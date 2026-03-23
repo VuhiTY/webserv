@@ -40,7 +40,7 @@ vector<fileInfos>	webserv::fileInfosFinder(string path) // change void by the co
 	return (ret);
 }
 
-static string pathing(string path, string name)
+static string pathing(string path, string name, bool dih)
 {
 	string ret;
 
@@ -68,7 +68,7 @@ string	webserv::listing(string path)
 	vector<fileInfos>			fi = fileInfosFinder(path);
 	ss << "<table>\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
 	for (size_t k = 0; k < fi.size(); k++)
-		ss << "<tr><td><a href=\"" << pathing(path, fi[k].getPath()) << "\">" << fi[k].getPath() << (fi[k].getDih() ? "/ " : " ") << "</a></td><td>" << fi[k].getSize() * 0.00125 << "kb</td></tr>\n";
+		ss << "<tr><td><a href=\"" << pathing(path, fi[k].getPath(), fi[k].getDih()) << "\">" << fi[k].getPath() << (fi[k].getDih() ? "/ " : " ") << "</a></td><td>" << fi[k].getSize() * 0.00125 << "kb</td></tr>\n";
 	ss << "</table>\n";
 	cout << ss.str() << endl;
 	return (ss.str());
