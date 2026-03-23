@@ -27,34 +27,36 @@ void	webserv::config_override(ConfigC& base, ConfigC& add)
 	}
 }
 
+void	webserv::check_default_local(ConfigC& ld)
+{
+	ld.get<map<string, ConfigC> >().at("Cgi").get<double>();
+	ld.get<map<string, ConfigC> >().at("Cgi-Path").get<string>();
+	ld.get<map<string, ConfigC> >().at("ClientMaxBodySize").get<double>();
+	ld.get<map<string, ConfigC> >().at("Listing").get<double>();
+	ld.get<map<string, ConfigC> >().at("Upload").get<double>();
+	ld.get<map<string, ConfigC> >().at("Method").get<vector<ConfigC> >();
+}
+
 void	webserv::check_default(ConfigC& dc)
 {
-	map<string, ConfigC> d = dc.get<map<string, ConfigC> >();
-	d.at("PageIsDirectory").get<string>();
-	d.at("PageNotFound").get<string>();
-	d.at("Redirect").get<string>();
-	d.at("Database").get<string>();
-	d.at("Home").get<string>();
-	d.at("Page").get<string>();
-	d.at("Listing").get<double>();
-	d.at("Upload").get<double>();
-	d.at("ClientMaxBodySize").get<double>();
-	vector<ConfigC> m = d.at("Method").get<vector<ConfigC> >();
-	vector<string> met;
-	met.push_back("GET");
-	met.push_back("POST");
-	met.push_back("DELETE");
-	for (vector<string>::iterator it = met.begin(); it != met.end(); it++)
-	{
-		size_t i;
-		for (i = 0; i < m.size(); i++)
-		{
-			if (m[i].get<string>() == *it)
-				break ;
-		}
-		if (i == m.size())
-			throw ExInvalidConfig();
-	}
+	map<string, ConfigC>& d = dc.get<map<string, ConfigC> >();
+		d.at("PageIsDirectory").get<string>();
+		d.at("PageNotFound").get<string>();
+		d.at("Database").get<string>();
+		d.at("Home").get<string>();
+		map<string, ConfigC> l = d.at("Localisation").get<map<string, ConfigC> >();
+			l.at("default").get<map<string, ConfigC> >();
+			check_default_local(l["default"]);
+			for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
+			{
+				if (it->first == "default")
+					continue ;
+				ConfigC newc = l["default"];
+				config_override(newc, l[it->first]);
+				check_default_local(newc);
+				l[it->first] = newc;
+			}
+		d["Localisation"].getMap() = l;
 }
 
 //"0.0.0.0", 54000 => default values to put in config
@@ -66,7 +68,6 @@ webserv::webserv(ConfigC config) : c(config)
 	int e = 0;
 	codes = html.parse(&e);
 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
-	// map<string, ConfigC> d = ugly.at("default").get<map<string, ConfigC> >();
 	check_default(ugly.at("default"));
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
@@ -268,7 +269,8 @@ int webserv::handleRequests(Request req)
 
 	try
 	{
-		if (req.isvalid(c["default"]["Method"].getArr()) == 0)
+		code = req.isvalid();
+		if (code == 0)
 			code = handlePATH(req);
 	}
 	catch (...)

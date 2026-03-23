@@ -1,100 +1,179 @@
 {
 	"54000" : 
 	{
-		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
 		"Home" : "Data/based.html",
-		"Listing" : 1,
 		"Localisation" : 
 		{
 			"/" : 
 			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
 				"redirect" : "Data/based.html"
+			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			},
 			"/Home" : 
 			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
 				"redirect" : "Data/based.html"
+			},
+			"/ztest" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Listing" : 0,
+				"Method" : ["GET"],
+				"Upload" : 0
 			},
 			"default" : 
 			{
-				"Method" : ["GET", "POST", "DELETE"]
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			}
 		},
-		"Method" : ["GET", "POST", "DELETE"],
-		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
-		"PageNotFound" : "Data/errors_html/404.html",
-		"Redirect" : "whatever/huh",
-		"Upload" : 1
+		"PageNotFound" : "Data/errors_html/404.html"
 	},
 	"55000" : 
 	{
-		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
 		"Home" : "Data/login.html",
-		"Listing" : 1,
 		"Localisation" : 
 		{
 			"/" : 
 			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
 				"redirect" : "Data/based.html"
+			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			},
 			"/Home" : 
 			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
 				"redirect" : "Data/based.html"
+			},
+			"/ztest" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Listing" : 0,
+				"Method" : ["GET"],
+				"Upload" : 0
 			},
 			"default" : 
 			{
-				"Method" : ["GET", "POST", "DELETE"]
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			}
 		},
-		"Method" : ["GET", "POST", "DELETE"],
-		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
-		"PageNotFound" : "Data/errors_html/404.html",
-		"Redirect" : "whatever/huh",
-		"Upload" : 1
+		"PageNotFound" : "Data/errors_html/404.html"
 	},
 	"56000" : 
 	{
-		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
 		"Home" : "Data/Title.html",
-		"Listing" : 1,
 		"Localisation" : 
 		{
 			"/" : 
 			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
 				"redirect" : "Data/based.html"
+			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			},
 			"/Home" : 
 			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
 				"redirect" : "Data/based.html"
+			},
+			"/ztest" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Listing" : 0,
+				"Method" : ["GET"],
+				"Upload" : 0
 			},
 			"default" : 
 			{
-				"Method" : ["GET", "POST", "DELETE"]
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			}
 		},
-		"Method" : ["GET", "POST", "DELETE"],
-		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
-		"PageNotFound" : "Data/errors_html/404.html",
-		"Redirect" : "whatever/huh",
-		"Upload" : 1
+		"PageNotFound" : "Data/errors_html/404.html"
 	},
 	"default" : 
 	{
-		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
 		"Home" : "Data/based.html",
-		"Listing" : 1,
 		"Localisation" : 
 		{
 			"/" : 
@@ -102,22 +181,33 @@
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1
+			},
 			"/Home" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
+			"/ztest" : 
+			{
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Method" : ["GET"]
+			},
 			"default" : 
 			{
-				"Method" : ["GET", "POST", "DELETE"]
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0
 			}
 		},
-		"Method" : ["GET", "POST", "DELETE"],
-		"Page" : "Data/Pages",
 		"PageIsDirectory" : "Data/errors_html/400.html",
-		"PageNotFound" : "Data/errors_html/404.html",
-		"Redirect" : "whatever/huh",
-		"Upload" : 1
+		"PageNotFound" : "Data/errors_html/404.html"
 	},
 	"port" : ["54000", "55000", "56000"]
 }

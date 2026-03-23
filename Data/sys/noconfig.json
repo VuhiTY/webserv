@@ -11,11 +11,28 @@
 		"Listing": true,
 		"Upload": true,
 		"ClientMaxBodySize": 2048,
-		"Method": ["GET", "POST", "DELETE"]
+		"Method": ["GET", "POST", "DELETE"],
+		"Localisation":
+		{
+			"default":
+			{
+				"Method": ["GET", "POST", "DELETE"]
+			},
+			"/":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
+			},
+			"/Home":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
+			}
+		}
   	},
 	"55000" :
 	{
-		"Home" : "Data/index.html"
+		"Home" : "Data/login.html"
   	},
 	"56000" :
 	{
