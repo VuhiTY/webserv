@@ -2,40 +2,29 @@
 	"port" : ["54000", "55000", "56000"],
 	"default" :
 	{
-		"PageIsDirectory": "Data/errors_html/400.html",
-		"PageNotFound": "Data/errors_html/404.html",
-		"Redirect": "whatever/huh",
-		"Database": "Data/database",
-		"Home": "Data/based.html",
-		"Page": "Data/Pages",
-		"Listing": true,
-		"Upload": true,
-		"ClientMaxBodySize": 2048,
-		"Method": ["GET", "POST", "DELETE"],
-		"Localisation":
-		{
-			"default":
-			{
-				"Method": ["GET", "POST", "DELETE"]
-			},
-			"/":
-			{
-				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "Data/based.html"
-			},
-			"/Home":
-			{
-				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "Data/based.html"
-			}
-		}
+		"client_max_body" : 4084,
+		"id": 0,
+		"url": "https://example.com/chapter/12",
+		"dm": "example.com",
+		"src": "https://example.com",
+		"title": "Example Series",
+		"ch": 12,
+		"max": 24,
+		"st": 1,
+		"note": "Paused halfway, good quality",
+		"tag": ["reading", "series", "tech"]
   	},
-	"55000" :
+	"54000" :
 	{
-		"Home" : "Data/login.html"
-  	},
-	"56000" :
-	{
-		"Home" : "Data/Title.html"
-	}
+		"id": 1,
+		"url": "https://example.com/chapter/12",
+		"dm": "example.com",
+		"src": "https://example.com",
+		"title": "Example Series",
+		"ch": 12,
+		"max": 24,
+		"st": 1,
+		"note": "Paused halfway, good quality",
+		"tag": ["reading", "series", "tech"]
+  	}
 }

@@ -18,7 +18,6 @@ class webserv
 		vector<string>			pl; //port list
 		vector<int>				sl; //listener socket(s) list
 		vector<pollfd>			m; //list of sockets - master
-		// vector<int>				mi; //list of sockets - master -> points to index of their sl and pl
 		addrinfo				hints; //config
 		map<string, addrinfo *>	res; //port - address
 		ConfigC					codes; //code - message
@@ -45,38 +44,27 @@ class webserv
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive();
-		// int		onSend(string, int);
+		int		onSend(string, int);
 		int		onSendErr(string c, int);
-		int 	onSend(string file, string c, int, Request);
+		int 	onSend(string file, string c, int);
 		// Request Handling
-		int		handlePATH(Request);
-		int		handleMETHOD(string, string);// Throws exception on fail
-		int		handleMETHOD(string, ConfigC);// Throws exception on fail
-		int		handleGET(string);
-		int		handlePOST(Request, bool);
-		int		handleDELETE(string);
+		int		handleGET(Request);
+		int		handlePOST(Request);
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
-		int		handleLOGOUT(Request);
 		int		handleSIGNUP(string filename, string path, string b);
-		int		handleSIGNOUT(Request req);
-		// int		handleSIGNOUT(string filename);
+		int		handleSIGNOUT(string filename);
+		int		handleDELETE(Request);
 
 		vector<Request> getRequest();
 
-		string		getSp();
-		Session*	session_exist();
-		User*		session_user_exist();
-		string		headerMaker(string, string, string, size_t);
-		// string		headerMaker(string code, size_t l);
-		void		html_template(string &content, Request);
-		void		check_default(ConfigC&);
-		void		check_default_local(ConfigC&);
-		void		config_override(ConfigC&, ConfigC&);
+		User*	session_user_exist();
+		string	headerMaker(string c, string x, size_t l);
+		string	headerMaker(string file, string c, string x, size_t l);
+		string	headerMaker(string code, size_t l);
+		void	html_template(string &content);
+		void	check_default();
 
-		/*string	desencodeming(string s);
-		string	encodeming(string s);
-		int		chckName(string s);*/
 		vector<fileInfos>	fileInfosFinder(string);
 
 		class ExInvalidConfig : public std::exception { public :

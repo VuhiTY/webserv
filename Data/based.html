@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<title>Home</title>
-	<link rel="stylesheet" type="text/css" href="/Data/style/Home.css">
+	<link rel="stylesheet" type="text/css" href="Data/style/Home.css">
 </head>
 <body>
 <div class="theme">
@@ -11,45 +11,36 @@
     <div class="switch-knob"></div>
 	</button>
 </div>
-<a href="/Login" class="miniprofile">miniprofile</a>
+<a href="Data/login.html" class="miniprofile">miniprofile</a>
 <div class="public">
 	<table class="methods"><tr>
-		<td><form method="POST" enctype="multipart/form-data">
-			<label for="file1" class="post">POST</label>
-			<input type="file" id="file1" name="file" hidden>
-			<button type="submit">Send</button>
-		</form></td>
+		<td><div class="post">POST</div></td>
 		<td><div class="get">GET</div></td>
 		<td><div class="delete">DELETE</div></td>
 	</tr></table>
 </div>
 {{USER}}
+<button id="signout">Sign out</button>
+
+<script>
+document.getElementById("signout").onclick = function() {
+    fetch("/signout", { method: "DELETE" })
+        .then(() => window.location = "/");
+};
+</script>
 <div class="private">
 	<table class="methods"><tr>
-		<td><form method="POST" enctype="multipart/form-data">
-			<label for="file2" class="post">POST</label>
-			<input type="file" id="file2" name="file" hidden>
-			<button type="submit">Send</button>
-		</form></td>
+		<td><div class="post">POST</div></td>
 		<td><div class="get">GET</div></td>
 		<td><div class="delete">DELETE</div></td>
 	</tr></table>
 </div>
 {{END_USER}}
 {{DEFAULT}}
-<div class="locked">
-	<div class="private">
-	<table class="methods"><tr>
-		<td><div class="post">POST</div></td>
-		<td><div class="get">GET</div></td>
-		<td><div class="delete">DELETE</div></td>
-	</tr></table>
-	locked
-</div>
-</div>
+<div class="locked">locked</div>
 {{END_DEFAULT}}
-<a href="/Title" class="link">Title</a>
-<form method="POST">
+<a href="Data/Title.html" class="link">Title</a>
+<form action="/upload" method="POST">
 	<input type="text" name="name">
 	<input type="submit">
 </form>

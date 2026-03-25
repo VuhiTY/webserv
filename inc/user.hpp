@@ -8,18 +8,17 @@ class User
 	private :
 
 	// All info needs to be read from user file
-	/*string	id;// Based64 name really
+	string	id;// Based64 name really
 	string	name;
 	string	psw;
 	bool	remember;
-	bool	theme;*/
-	ConfigC	info;// Info
+	bool	theme;
 //
 	public :
 
 	User(string);
-	User(ConfigC);
 	User(const User&);
+	User(ConfigC&);
 	User& operator=(const User&);
 	~User();
 
@@ -34,12 +33,12 @@ class User
 	bool	getTheme();
 
 	// Over
-	// void operator*=(const User&);
+	void operator*=(const User&);
 	bool operator==(const User&);
 	bool operator!=(const User&);
 
 	// Utility
 	void	parse(string);
-	int		save(string);
+	int 	save();
 //
 };

@@ -22,13 +22,19 @@ void Request::execPy(int socket, string path)
 	}
 }
 
-int webserv::handleGET(string path)
+int webserv::handleGET(Request req)
 {
+	string path = req.getPath();
 	string ext = getExtension(path);
 
+	if (path == "./" || path == "./home")
+	{
+		redirect = c["default"]["Home"].getStr();
+		return (200);
+	}
 	struct stat st;
 
-	if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
+	if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
 	{
 		int code = 200;
 		if ((access(path.c_str(), R_OK) != 0 || access(path.c_str(), X_OK) != 0) /
@@ -55,20 +61,83 @@ int webserv::handleGET(string path)
 	return (200);
 }
 
-int	webserv::handlePOST(Request req, bool red)
+static int	chckName(string s)
 {
-	// cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
-
-	/*req.printRequest();
-	string type = "unknown";
-	map<string, string>	gotHeads = req.getHeaders();
-	if (!gotHeads.empty())
+	string	v("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789-_");
+	for (size_t l = 0; l < s.size(); l++)
 	{
-		map<string, string>::iterator it = gotHeads.find("Content-Type");
-		if (it != gotHeads.end())
-			type = it->second;
+		if (v.find(s[l]) == string::npos)
+			return (1);
 	}
-	cout << "type found is: '" << type << "'" << endl;*/
+	return (0);
+}
+
+int	webserv::handleSIGNUP(string filename, string path, string b)
+{
+	User name(b);
+	if (chckName(name.getName()) == 1)
+	{
+		redirect = "Data/sys/inv_char.json";
+ 		return (200); // replace by error if username contain incorrect chae
+	}
+	if (path.find("..") != std::string::npos)
+ 		return (403);
+	filename += encodeming(name.getName());
+	filename += ".json";
+	if (access(filename.c_str(), F_OK) == 0)
+	{
+		redirect = "Data/sys/usr_taken.json";
+		return (200);
+	}
+	std::ofstream new_file(filename.c_str());
+	if (!new_file.is_open())
+		return (500);
+	new_file << "{" << endl;
+
+	new_file << "\t\"uname\": \"" << name.getName() << "\"," << endl;
+	new_file << "\t\"psw\": \"" << name.getPsw() << "\"," << endl;
+	if (name.getRemember() == 1)
+		new_file << "\t\"remember\": true," << endl; 
+	else
+		new_file << "\t\"remember\": false," << endl;
+	new_file << "\t\"theme\": false" << endl; // proobably change smt at some point
+
+	new_file << "}" << endl;
+	new_file.close();
+	redirect = "Data/sys/scss.json";
+	return (201);
+}
+
+int	webserv::handleSIGNOUT(string filename)
+{
+	User*	usr = session_user_exist();
+	filename += encodeming(usr->getName());
+	filename += ".json";
+	string mama = filename.substr(0, filename.find_last_of("/"));
+	if (access(filename.c_str(), F_OK) != 0)
+		return (404);
+	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+		return (403);
+	if (std::remove(filename.c_str()))
+		return (500);
+	return (200);
+}
+
+int	webserv::handlePOST(Request req)
+{
+	string	_path = req.getPath();
+
+	if (_path == "./signup")
+		return (handleSIGNUP("Data/users/", _path, req.getBody()));
+	else if (_path == "./login")
+		return (handleLOGIN(req.getBody()));
+	else if (_path == "./theme-toggle")
+		return (switch_theme(req.getCookies()));
+	else if (_path == "./save")
+	{
+		if (_usr.size())
+			return(_usr.back().save());
+	}
 	string	filename = "Data/database/upload_";
 	string	path = filename;
 
@@ -95,113 +164,35 @@ int	webserv::handlePOST(Request req, bool red)
 	new_file << req.getBody() << endl;
 	new_file.close();
 
-	if (red)
-		return (303);
-	return (201);
+	map<string, string> hed = req.getHeaders();
+	map<string, string>::iterator ref = hed.find("Referer");
+	map<string, string>::iterator ori = hed.find("Origin");
+	if (ref == hed.end() || ori == hed.end())
+		return (201);
+	size_t size = ori->second.size();
+	redirect = "./" + ref->second.substr(size, -size + ref->second.find("\r", 0));
+	while (static_cast<int>(redirect.find("%20")) != -1)
+		redirect.replace(redirect.find("%20"), 3, " ");
+	if (redirect == "./" || redirect == "./home" || redirect == ".//")
+		redirect = c["default"]["Home"].getStr();
+	return (303);
 }
 
-int webserv::handleDELETE(string _path)
+int webserv::handleDELETE(Request req)
 {
-	// string	_path = req.getPath();
-	string filename = "Data/database/";
-	filename += _path.substr(1, _path.size() - 1);
-	filename += ".json";
-	string mama = filename.substr(0, filename.find_last_of("/"));
-	if (access(filename.c_str(), F_OK) != 0)
-		return (404);
-	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
-		return (403);
-	if (std::remove(filename.c_str()))
-		return (500);
+	string	_path = req.getPath();
+
+	if (_path == "./signout")
+		return (handleSIGNOUT("Data/users/"));
+	// string filename = "Data/database/";
+	// filename += _path.substr(1, _path.size() - 1);
+	// filename += ".json";
+	// string mama = filename.substr(0, filename.find_last_of("/"));
+	// if (access(filename.c_str(), F_OK) != 0)
+	// 	return (404);
+	// if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+	// 	return (403);
+	// if (std::remove(filename.c_str()))
+	// 	return (500);
 	return (200);
-}
-
-int		webserv::handleMETHOD(string method, string expected)
-{
-	if (method != expected)
-		throw ExInvalidConfig();
-	return (1);
-}
-
-int		webserv::handleMETHOD(string method, ConfigC expected)
-{
-	// ALL return 0 should be replaced by the fixed check_default()
-	if (expected.getType() != ConfigC::ARR)
-		return (0);
-	for (vector<ConfigC>::iterator it = expected.getArr().begin(); it != expected.getArr().end(); it++)
-	{
-		if (it->getType() != ConfigC::STR)
-			return (0);
-		if (it->getStr() == method)
-			return (1);
-	}
-	throw ExInvalidConfig();
-	return (0);
-}
-
-int		webserv::handlePATH(Request req)
-{
-	int	code;
-
-	string _path = req.getPath();
-	// cout << "action = " << _path << endl;
-	string method = req.getMethod();// Easy method
-
-	// strict paths/extensions
-	// config paths/extensions
-	// built  paths (from directory)
-	// simple paths (from files)
-
-	if (_path == "./signup" && handleMETHOD(method, "POST"))
-		return (handleSIGNUP("Data/users/", _path, req.getBody()));
-	else if (_path == "./login" && handleMETHOD(method, "POST"))
-		return (handleLOGIN(req.getBody()));
-	else if (_path == "./logout" && handleMETHOD(method, "POST"))
-		return (handleLOGOUT(req));
-	else if (_path == "./theme-toggle" && handleMETHOD(method, "POST"))
-		return (switch_theme(req.getCookies()));
-	else if (_path == "./signout" && handleMETHOD(method, "DELETE"))
-		return (handleSIGNOUT(req));
-
-	// assign default method_list, check for extension and assign, check for full path and assign
-	// If localisation isn't found, default isn't found, Method isn't found, everything goes boom rn
-	// All those problems should be fixed by check_default()
-	map<string, ConfigC> localisation = c[getSp()]["Localisation"].getMap();
-	string	key = "default";
-	map<string, ConfigC>::iterator it = localisation.find(getExtension(_path));
-	if (it != localisation.end())
-		key = it->first;
-	it = localisation.find(_path.substr(1, _path.size()));
-	if (it != localisation.end())
-		key = it->first;
-	ConfigC	method_list = localisation[key]["Method"];
-
-	// cout << "location : " << key << endl;
-
-	if (!handleMETHOD(method, method_list))
-		return (500);
-
-	// cout << "method approved" << endl;
-
-	redirect = _path;// if path is more than one entry this is bad, fix it
-	if (getExtension(_path) == "noext")
-		redirect = "Data" + _path.substr(1, _path.size()) + ".html";
-	it = localisation[key].getMap().find("redirect");
-	bool red = false;
-	if (it != localisation[key].getMap().end())
-	{
-		redirect = localisation[key]["redirect"].getStr();
-		red = true;
-	}
-
-	// cout << "Will get from '" << redirect << "'" << endl;
-	if (method == "GET" || method == "HEAD")
-		code = handleGET(redirect);// onSend() << code << file(path);
-	else if (method == "POST")
-		code = handlePOST(req, red);// file(path) << req.body(); onSend() << code << file(redirect);
-	else if (method == "DELETE")
-		code = handleDELETE(redirect);// rm path.file; onSend() << code;
-	else
-		code = 405;
-	return (code);
 }

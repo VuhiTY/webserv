@@ -28,7 +28,7 @@ class Request
 
 		// member functions
 		int printRequest();
-		int isvalid() const;
+		int isvalid(vector<ConfigC> methods) const;
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);
