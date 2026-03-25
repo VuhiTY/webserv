@@ -44,6 +44,50 @@ int Request::isvalid() const
 	return 0;
 }
 
+void Request::complete()
+{
+	_isComplete = true;
+}
+
+string Request::_HTTParse(const char *& buf)
+{
+	// first call returns method
+	_method = _HTTParseElement(buf);
+
+	// second call returns path
+	_path = percentDecoder(_HTTParseElement(buf));
+	_path = "." + _path;
+
+	// third call returns HTTP version
+	_HTTPVersion = _HTTParseElement(buf);
+
+	// subsequent calls until newline return headers
+	if (!*buf)
+		return;
+	_addHeader(_HTTParseElement(buf));
+
+	while (*buf)
+	{
+		if (!buf[1] || !buf[2] || std::isspace(buf[2]))
+			break;
+		_addHeader(_HTTParseElement(buf));
+	}
+
+	// rest of the buffer is thrown into _body
+	if (*buf && _method == "POST")
+	{
+		if (std::strlen(buf) >= 4)
+		{
+			buf += 4;
+			_body = buf;
+		}
+		else
+			_body = '\0';
+	}
+
+	_cookieParse();
+}
+
 string Request::_HTTParseElement(const char*& buf)
 {
 	string element;
@@ -170,45 +214,19 @@ const string& Request::getBody()
 	return _body;
 }
 
+pollfd& Request::getSock()
+{
+	return _sock;
+}
+
+string Request::getBuff()
+{
+	return _buff;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
-Request::Request() {}
+// Request::Request() {}
 
-Request::Request(const char* buf)
-{
-	// first call returns method
-	_method = _HTTParseElement(buf);
-
-	// second call returns path
-	_path = percentDecoder(_HTTParseElement(buf));
-	_path = "." + _path;
-
-	// third call returns HTTP version
-	_HTTPVersion = _HTTParseElement(buf);
-
-	// subsequent calls until newline return headers
-	if (!*buf)
-		return;
-	_addHeader(_HTTParseElement(buf));
-
-	while (*buf)
-	{
-		if (!buf[1] || !buf[2] || std::isspace(buf[2]))
-			break;
-		_addHeader(_HTTParseElement(buf));
-	}
-
-	// rest of the buffer is thrown into _body
-	if (*buf && _method == "POST")
-	{
-		if (std::strlen(buf) >= 4)
-		{
-			buf += 4;
-			_body = buf;
-		}
-		else
-			_body = '\0';
-	}
-
-	_cookieParse();
-}
+Request::Request(pollfd& sock)
+	: _sock(sock), _isComplete(false), _sentSize(0) {}

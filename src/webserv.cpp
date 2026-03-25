@@ -201,7 +201,7 @@ static int	ConLen(string buff)
 	return (d);
 }
 
-int webserv::onReceive() //read message => Disconnect or other
+/* int webserv::onReceive() //read message => Disconnect or other
 {
 	char buffer[4096];
 	string buff;
@@ -232,6 +232,34 @@ int webserv::onReceive() //read message => Disconnect or other
 	else
 		_req.push_back(Request(buff.c_str()));
 	return (0);
+} */
+
+int webserv::onReceive(Request& req) // read message and put it into request
+{
+	char buffer[4096];
+
+	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
+	if (len < 0)
+		return (cerr << "recv() error" << endl, 1);
+	if (len == 0)
+		onDisconnect();
+	req.getBuff().append(buffer, len);
+
+	size_t headerEnd = req.getBuff().find("\r\n\r\n");
+	if (headerEnd != string::npos)
+	{
+		int cl = ConLen(req.getBuff());
+
+		if (cl <= 0)
+			return (0);
+
+		size_t bodyStart = headerEnd + 4;
+
+		if (req.getBuff().size() >= bodyStart + static_cast<size_t>(cl))
+			return (req.complete(), 0);
+		else
+			return (1);
+	}
 }
 
 string webserv::getSp()
@@ -311,6 +339,42 @@ int webserv::run_error_handling(short ev)
 	return (0);
 }
 
+int webserv::run_execution()
+{
+	if (m[isock].revents == 0)
+		return 0;
+
+	int co = false; //new connection?
+	for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
+	{
+		if (m[isock].fd == *it) //new connection
+		{
+			co = true;
+			onConnect(*it);
+		}
+	}
+	if (co == false) //receive msg
+	{
+		unsigned int i;
+		for (i = 0; i < _req.size(); i++)
+		{
+			if (_req[i].getSock().fd == m[isock].fd)
+				break;
+		}
+		if (i == _req.size())
+			_req.push_back(Request(m[isock]));
+
+		if (!_req[i].isComplete())
+			onReceive(_req[i]);
+		else if (handleRequests(_req[i]) == 0)
+		{
+			_req.erase(_req.begin());
+			i--;
+		}
+	}
+	return 0;
+}
+
 int webserv::run()
 {
 	errno = 0;
@@ -322,33 +386,14 @@ int webserv::run()
 			return (cerr << "Poll failed" << endl, 1);
 		if (cw == 0)
 			return (cout << "server timeout (programmed)" << endl, 0);
-		for (isock = 0; isock < (int)m.size(); isock++) //check connection belongs to who
+		for (isock = 0; isock < (int)m.size(); isock++) //check errors in pollfds
 		{
 			// short ev = m[isock].revents;
 			if (!_cgi.empty())
 				cgiCheck();
 			if (run_error_handling(m[isock].revents) != 0)
 				return (1);
-
-			int co = false; //new connection?
-			for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
-			{
-				if (m[isock].fd == *it) //new connection
-				{
-					co = true;
-					onConnect(*it);
-				}
-			}
-			if (co == false) //receive msg
-				onReceive();
-			for (unsigned int i = 0; i < _req.size(); i++)
-			{
-				if (handleRequests(_req[i]) == 0)
-				{
-					_req.erase(_req.begin());
-					i--;
-				}
-			}
+			run_execution();
 		}
 	}
 	return (0);

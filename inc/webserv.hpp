@@ -43,10 +43,11 @@ class webserv
 		// Base
 		int		init(string); //port
 		int		run_error_handling(short ev);
+		int		run_execution();
 		int		run();
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
-		int		onReceive();
+		int		onReceive(Request&);
 		// int		onSend(string, int);
 		int		onSendErr(string c, int);
 		int 	onSend(string file, string c, int, Request);
