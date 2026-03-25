@@ -59,6 +59,16 @@ int	webserv::handlePOST(Request req, bool red)
 {
 	// cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
 
+	/*req.printRequest();
+	string type = "unknown";
+	map<string, string>	gotHeads = req.getHeaders();
+	if (!gotHeads.empty())
+	{
+		map<string, string>::iterator it = gotHeads.find("Content-Type");
+		if (it != gotHeads.end())
+			type = it->second;
+	}
+	cout << "type found is: '" << type << "'" << endl;*/
 	string	filename = "Data/database/upload_";
 	string	path = filename;
 

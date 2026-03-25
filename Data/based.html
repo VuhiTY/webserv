@@ -14,7 +14,11 @@
 <a href="/Login" class="miniprofile">miniprofile</a>
 <div class="public">
 	<table class="methods"><tr>
-		<td><div class="post">POST</div></td>
+		<td><form method="POST" enctype="multipart/form-data">
+			<label for="file1" class="post">POST</label>
+			<input type="file" id="file1" name="file" hidden>
+			<button type="submit">Send</button>
+		</form></td>
 		<td><div class="get">GET</div></td>
 		<td><div class="delete">DELETE</div></td>
 	</tr></table>
@@ -22,7 +26,11 @@
 {{USER}}
 <div class="private">
 	<table class="methods"><tr>
-		<td><div class="post">POST</div></td>
+		<td><form method="POST" enctype="multipart/form-data">
+			<label for="file2" class="post">POST</label>
+			<input type="file" id="file2" name="file" hidden>
+			<button type="submit">Send</button>
+		</form></td>
 		<td><div class="get">GET</div></td>
 		<td><div class="delete">DELETE</div></td>
 	</tr></table>
