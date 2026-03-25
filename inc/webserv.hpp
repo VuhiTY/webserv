@@ -72,6 +72,7 @@ class webserv
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		void		check_default(ConfigC&);
+		void		check_default_local(ConfigC&);
 		void		config_override(ConfigC&, ConfigC&);
 
 		/*string	desencodeming(string s);

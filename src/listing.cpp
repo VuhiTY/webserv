@@ -43,6 +43,7 @@ vector<fileInfos>	webserv::fileInfosFinder(string path) // change void by the co
 static string pathing(string path, string name, bool dih)
 {
 	string ret;
+	(void)dih;
 
 	if (path[path.size() - 1] == '/')
 		ret = path + name;

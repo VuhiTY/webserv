@@ -76,7 +76,10 @@ document.getElementById("signout").onclick = function() {
 </table>
 {{END_USER}}
 <script>
-document.getElementById("loginForm").addEventListener("submit", function(e) {
+const loginForm = document.getElementById("loginForm");
+if (loginForm)
+{
+	loginForm.addEventListener("submit", function(e) {
 	e.preventDefault(); // bloque le reload
 
 	const params = new URLSearchParams();
@@ -98,7 +101,10 @@ document.getElementById("loginForm").addEventListener("submit", function(e) {
 		document.getElementById("loginMessage").innerText = "Server error";
 	});
 });
-document.getElementById("signupForm").addEventListener("submit", function(e) {
+}
+const signupForm = document.getElementById("signupForm");
+if (signupForm) {
+	signupForm.addEventListener("submit", function(e) {
     e.preventDefault();
 
     const params = new URLSearchParams();
@@ -129,8 +135,11 @@ document.getElementById("signupForm").addEventListener("submit", function(e) {
         document.getElementById("signupMessage").innerText = "Server error";
     });
 });
-document.querySelector(".cancelbtn").onclick = function () {
-    window.location.href = "/"; };
+}
+const cancelBtn = document.querySelector(".cancelbtn");
+if (cancelBtn) {
+	cancelBtn.onclick = function () {
+    window.location.href = "/"; }; }
 </script>
 </body>
 </html>

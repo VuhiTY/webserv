@@ -4,19 +4,18 @@
 	{
 		"PageIsDirectory": "Data/errors_html/400.html",
 		"PageNotFound": "Data/errors_html/404.html",
-		"Redirect": "whatever/huh",
 		"Database": "Data/database",
 		"Home": "Data/based.html",
-		"Page": "Data/Pages",
-		"Listing": true,
-		"Upload": true,
-		"ClientMaxBodySize": 2048,
-		"Method": ["GET", "POST", "DELETE"],
 		"Localisation":
 		{
 			"default":
 			{
-				"Method": ["GET", "POST", "DELETE"]
+				"Method": ["GET", "POST", "DELETE"],
+				"Cgi": false,
+				"Cgi-Path": "whatever",
+				"ClientMaxBodySize": 2048,
+				"Listing": false,
+				"Upload": false
 			},
 			"/":
 			{
@@ -27,6 +26,16 @@
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
+			},
+			"/Cgi":
+			{
+				"Cgi": true
+			},
+			"/ztest":
+			{
+				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize": 70000,
+				"Method": ["GET"]
 			}
 		}
   	},
