@@ -37,8 +37,10 @@ using std::map;
 using std::exception;
 using std::ostringstream;
 using std::time_t;
+using std::stringstream;
 
 string	encodeming(string s);
 string	desencodeming(string s);
-string getExtension(string file);
-string percentDecoder(string);
+string	percentDecoder(string);
+string	getExtension(string file);
+string	creaType(string x);

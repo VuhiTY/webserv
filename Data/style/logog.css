@@ -1,0 +1,111 @@
+:root {
+    --post-color: #4CAF50;
+    --get-color: #2196F3;
+    --delete-color: #E53935;
+
+    --text-color: black;
+	--bg-color:  rgb(255, 221, 161);
+	--bgbg-color:  rgb(255, 241, 181);
+}
+
+body.dark {
+    --post-color: #27672a;
+    --get-color: #0f5099;
+    --delete-color: #981818;
+
+    --text-color: #f5f5f5;
+	--bg-color:  rgb(47, 0, 81);
+	--bgbg-color:  rgb(67, 20, 101);
+}
+
+body{
+	display: flex;
+    flex-direction: column;
+    justify-content: center; /* vertical center */
+    align-items: center;     /* horizontal center */
+    min-height: 100vh;
+	background: var(--bg-color);
+	transition: background 0.3s, color 0.3s;
+}
+
+.box{
+    align-items: center;
+    justify-content: center;
+	text-align: center;
+    border-radius: 12px;
+	background-color: var(--bgbg-color);
+	font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	color: var(--text-color)
+}
+
+.container{
+	text-align: center;
+	text-decoration: double;
+	background: var(--bg-color);
+	color: var(--text-color);
+}
+
+.theme {
+	display: flex;
+	flex-direction: column;
+	font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+	align-items: center;
+	gap: 20px;
+}
+
+.theme2{
+	display: flex;
+	display: inline-block;
+	margin: 10px;
+	flex-direction: column;
+	font-family: 'Trebuchet MS', sans-serif;
+	align-items: center;
+	text-decoration: double;
+	gap: 20px;
+}
+
+.txt{
+	background: var(--bgbg-color);
+	padding: 25px;
+	border-radius: 12px;
+	box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+	width: 280px;
+	margin-bottom: 25px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.btn{
+	width: 60px;
+    height: 30px;
+    display: block;
+    justify-content: center;
+    align-items: center;
+	box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+	background-color:var(--bgbg-color);
+
+    font-size: 12px;
+    color: var(--text-color);
+
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn2{
+	width: 180px;
+    height: 90px;
+    display: block;
+    justify-content: center;
+    align-items: center;
+	box-shadow: 0 24px 60px rgba(0,0,0,0.1);
+	background-color:var(--bgbg-color);
+
+    font-size: 36px;
+    color: var(--text-color);
+
+    border-radius: 36px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}

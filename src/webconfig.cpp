@@ -3,7 +3,7 @@
 ConfigC::ConfigC() : type(MAP), v(0) {}
 ConfigC::ConfigC(TYPE t) : type(t), v(0) {}
 ConfigC::ConfigC(const ConfigC& o) : type(o.type), m(o.m), a(o.a), s(o.s), v(o.v) {}
-ConfigC& ConfigC::operator==(const ConfigC& o)
+ConfigC& ConfigC::operator=(const ConfigC& o)
 {
 	if (this != &o)
 	{
@@ -19,6 +19,94 @@ ConfigC::~ConfigC() {}
 
 ConfigC&	ConfigC::operator[](string key)	{ return (m[key]); } //quick use can segfault
 ConfigC&	ConfigC::operator[](int key)	{ return (a[key]); }
+/*const ConfigC	ConfigC::operator[](string key) const	{ return (m[key]); }
+ConfigC	ConfigC::operator[](int key) const	{ return (a[key]); }*/
+bool		ConfigC::operator==(const ConfigC& o) const
+{
+	if (type != o.type)
+		return (0);
+	switch (type)
+	{
+		case MAP:
+		if (m == o.m)
+			return (1);
+		return (0);
+		case ARR:
+		if (a == o.a)
+			return (1);
+		return (0);
+		case STR:
+		if (s == o.s)
+			return (1);
+		return (0);
+		case VAL:
+		if (v == o.v)
+			return (1);
+		return (0);
+	}
+	return (0);
+}
+
+void	config_print(ConfigC add, std::ofstream& ss, string deg)
+{
+	map<string, ConfigC>	add_map;
+	vector<ConfigC>			add_vec;
+	switch (add.getType())
+	{
+		case ConfigC::MAP:
+		{
+			add_map = add.getMap();
+			if (!deg.empty())
+				ss << "\n" << deg;
+			ss << "{";
+			map<string, ConfigC>::iterator back = add_map.end();
+			if (!add_map.empty())
+				back--;
+			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
+			{
+				ss << "\n" << deg << "\t\"" << it->first << "\" : ";
+				config_print(add_map[it->first], ss, deg + "\t");
+				if (it != back)
+					ss << ",";
+			}
+			ss << "\n" << deg << "}";
+			return ;
+		}
+		case ConfigC::ARR:
+		{
+			add_vec = add.getArr();
+			ss << "[";
+			for (size_t i = 0; i < add_vec.size(); i++)
+			{
+				config_print(add_vec[i], ss, deg);
+				if (i + 1 < add_vec.size())
+					ss << ", ";
+			}
+			ss << "]";
+			return ;
+		}
+		case ConfigC::STR:
+		{
+			ss << "\"" << add.getStr() << "\"";
+			return ;
+		}
+		case ConfigC::VAL:
+		{
+			ss << add.getNum();
+			return ;
+		}
+	}
+}
+
+int	ConfigC::toJson(string file)
+{
+	std::ofstream f(file.c_str());
+	if (!f.is_open())
+		return (1);
+	config_print(*this, f, "");
+	f.close();
+	return (0);
+}
 
 void					ConfigC::setType(TYPE t)	{ type = t;		}
 ConfigC::TYPE			ConfigC::getType()			{ return (type);}
@@ -26,6 +114,10 @@ map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	} //NON CONST!!!
 vector<ConfigC>&		ConfigC::getArr()			{ return (a);	}
 string&					ConfigC::getStr()			{ return (s);	}
 double&					ConfigC::getNum()			{ return (v);	}
+map<string, ConfigC>	ConfigC::getcMap()	const		{ return (m);	}
+vector<ConfigC>			ConfigC::getcArr()	const		{ return (a);	}
+string					ConfigC::getcStr()	const		{ return (s);	}
+double					ConfigC::getcNum()	const		{ return (v);	}
 
 template<>
 double& ConfigC::get<double>()
@@ -37,7 +129,7 @@ double& ConfigC::get<double>()
 template<>
 string& ConfigC::get<string>()
 {
-	if (this->getType() != ConfigC::STR)
+	if (this->getType() != ConfigC::STR || this->getStr().empty())
 		throw ExWrongVal();
 	return this->getStr();
 }
@@ -59,13 +151,13 @@ map<string, ConfigC>& ConfigC::get<map<string, ConfigC> >()
 //include default path pls
 webconfig::webconfig()
 {
-	std::ostringstream tmp;
+	ostringstream tmp;
 	tmp << "Data/sys/config.json";
 	def_path = tmp.str();
 }
 webconfig::webconfig(char * p)
 {
-	std::ostringstream tmp;
+	ostringstream tmp;
 	tmp << p;
 	def_path = tmp.str();
 }
@@ -73,7 +165,7 @@ webconfig::~webconfig() {}
 
 void	webconfig::up_path(const char * p)
 {
-	std::ostringstream tmp;
+	ostringstream tmp;
 	tmp << p;
 	def_path = tmp.str();
 }
@@ -90,10 +182,10 @@ static int accept(string::iterator& it, string::iterator& end, char c)
 	return (0);
 }
 
-static bool string_to_double(const std::string& s, double& value)
+static bool string_to_double(const string& s, double& value)
 {
 	errno = 0;
-    std::stringstream ss(s);
+    stringstream ss(s);
     ss >> value;
     if (errno == ERANGE || std::isinf(value))
         return (0);
@@ -223,7 +315,7 @@ ConfigC	webconfig::is_arr(string::iterator& it, string::iterator& end)
 ConfigC	webconfig::parse(int* ret)
 {
 	ConfigC	data(ConfigC::MAP);
-	std::string content;
+	string content;
 	string::iterator	it = content.begin();
 	string::iterator	end = content.end();
 	//verify acces, open file, read all, store in map, sufficient info?
@@ -235,10 +327,10 @@ ConfigC	webconfig::parse(int* ret)
 		if (0 > fd)
 			throw ExAccess();
 		std::ifstream f(def_path.c_str()); 
-		//std::string content;
+		//string content;
 		if (f)
 		{
-			std::ostringstream ss;
+			ostringstream ss;
 			ss<<f.rdbuf();
 			content = ss.str();
 		}
