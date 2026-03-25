@@ -14,30 +14,26 @@ static int	roulette(void)
 User::User(string body)
 {
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+	string	id;
 	for (int k = 0; k < 10; k++)
 		id.push_back(characters[roulette() % characters.size()]);// Base64 name pls
-	theme = 0;
+	info["id"].setType(ConfigC::STR);
+	info["id"].getStr() = id;
+	ConfigC	theme(ConfigC::VAL);
+	theme.getNum() = 0;
+	info["theme"] = theme;
 	parse(body);
-	// cout << (int)remember << " " << name << " : " << psw << endl;
+	// cout << (int)info["remember"].getNum() << " " << info["name"].getStr() << " : " << info["psw"].getStr() << endl;
 }
+User::User(ConfigC ninfo) : info(ninfo) {}
 // copy constructor
-User::User(const User& o) : id(o.id), name(o.name), psw(o.psw), remember(o.remember), theme(o.theme) {}
+User::User(const User& o) : info(o.info) {}
 User& User::operator=(const User& o)
 {
 	if (this != &o)
-	{
-		id = o.id;
-		name = o.name;
-		psw = o.psw;
-		remember = o.remember;
-		theme = o.theme;
-	}
-	//cout << name << endl;
+		info = o.info;
 	return (*this);
 }
-
-// ConfigC constructor
-User::User(ConfigC& c) : name(c["uname"].get<string>()), psw(c["psw"].get<string>()), remember(c["remember"].get<double>()), theme(c["theme"].get<double>()) {}
 
 // destructor
 User::~User() {}
@@ -45,52 +41,56 @@ User::~User() {}
 // Setter
 void	User::setRemember(bool r)
 {
-	remember = r;
+	info["remember"].getNum() = r;
 }
 
 bool	User::toggleTheme()
 {
-	theme = !theme;
-	return (theme);
+	info["theme"].getNum() = !info["theme"].getNum();
+	return (info["theme"].getNum());
 }
 
 // Getter
 string	User::getId()
 {
-	return (id);
+	return (info["id"].getStr());
 }
 
 string	User::getName()
 {
-	return (name);
+	return (info["name"].getStr());
 }
 
 string	User::getPsw()
 {
-	return (psw);
+	return (info["psw"].getStr());
 }
 
 bool	User::getRemember()
 {
-	return (remember);
+	return (info["remember"].getNum());
 }
 
 bool	User::getTheme()
 {
-	return (theme);
+	return (info["theme"].getNum());
 }
 
 
 bool User::operator==(const User& o)
 {
-	if (name == o.name)
+	map<string, ConfigC> ma = o.info.getcMap();
+	string oname = ma["name"].getStr();
+	if (info["name"].getStr() == oname)
 		return (true);
 	return (false);
 }
 
 bool User::operator!=(const User& o)
 {
-	if (name != o.name)
+	map<string, ConfigC> ma = o.info.getcMap();
+	string oname = ma["name"].getStr();
+	if (info["name"].getStr() != oname)
 		return (true);
 	return (false);
 }
@@ -100,6 +100,7 @@ void	User::parse(string body)
 	size_t i = 0;
 
 	// Username
+	string name;
 	i = body.find("uname=");
 	if (i == body.npos) // shouldnt ever happen
 		name = "default";
@@ -112,8 +113,11 @@ void	User::parse(string body)
 			i++;
 		}
 	}
+	info["name"].setType(ConfigC::STR);
+	info["name"].getStr() = name;
 
 	// Password
+	string psw;
 	i = body.find("psw=");
 	if (i == body.npos) // shouldnt ever happen
 		psw = "default";
@@ -126,34 +130,23 @@ void	User::parse(string body)
 			i++;
 		}
 	}
+	info["psw"].setType(ConfigC::STR);
+	info["psw"].getStr() = psw;
+
 	// setting remember mode
+	ConfigC remember(ConfigC::VAL);
 	i = body.find("remember=");
-	if (i == body.npos)
-		remember = false;
+	if (body[i + 9] == 'n')
+		remember.getNum() = false;
 	else
-		remember = true;
+		remember.getNum() = true;
+	info["remember"] = remember;
 }
 
-int User::save()
+int	User::save(string dir)
 {
-	string file("Data/users/" + encodeming(name) + ".json");
-	std::ofstream new_file(file.c_str());
-	if (!new_file.is_open())
-		return (500);
-	new_file << "{" << endl;
-
-	new_file << "\t\"uname\": \"" << name << "\"," << endl;
-	new_file << "\t\"psw\": \"" << psw << "\"," << endl;
-	if (remember == 1)
-		new_file << "\t\"remember\": true," << endl; 
-	else
-		new_file << "\t\"remember\": false," << endl;
-	if (theme == 1)
-		new_file << "\t\"theme\": true" << endl; 
-	else
-		new_file << "\t\"theme\": false" << endl; // proobably change smt at some point
-
-	new_file << "}" << endl;
-	new_file.close();
-	return (200);
+	string file = encodeming(info["name"].getStr()) + ".json";
+	if (dir[dir.size() - 1] != '/')
+		dir.push_back('/');
+	return (info.toJson(dir + file));
 }

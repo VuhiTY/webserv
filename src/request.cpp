@@ -15,10 +15,10 @@ int Request::printRequest()
 	return 0;
 }
 
-int Request::isvalid(vector<ConfigC> methods) const
+int Request::isvalid() const
 {
 	// checking method
-	if (_method.empty())
+	/*if (_method.empty())
 		return 400;
 
 	if (methods.empty())
@@ -31,7 +31,7 @@ int Request::isvalid(vector<ConfigC> methods) const
 		i++;
 	}
 	if (_method != methods[i].getStr())
-		return 405;
+		return 405;*/
 
 	//checking path
 	if (_path.empty())
