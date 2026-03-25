@@ -59,7 +59,7 @@ int	webserv::handlePOST(Request req, bool red)
 {
 	// cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
 
-	/*req.printRequest();
+	//req.printRequest();
 	string type = "unknown";
 	map<string, string>	gotHeads = req.getHeaders();
 	if (!gotHeads.empty())
@@ -68,14 +68,46 @@ int	webserv::handlePOST(Request req, bool red)
 		if (it != gotHeads.end())
 			type = it->second;
 	}
-	cout << "type found is: '" << type << "'" << endl;*/
+
+	string boundary = "";
+	string key = "boundary=";
+	size_t boundary_start = type.find(key);
+	if (boundary_start != string::npos)
+	{
+		boundary_start += key.size();
+		size_t boundary_end = type.find(";", boundary_start);
+		if (boundary_end == string::npos)
+			boundary_end = type.size();
+		boundary = "--" + type.substr(boundary_start, boundary_end - boundary_start);
+	}
+
+	std::string body = req.getBody();
+	std::string file_data = body;
+
+	string ext = ".txt";// need a real detector
+	if (!boundary.empty())
+	{
+		ext = ".png";
+		// find body.body
+		size_t header_end = body.find("\r\n\r\n");
+		if (header_end == std::string::npos)
+			return std::cout << "unexpected header end\n", 400;
+		size_t data_start = header_end + 4;
+		size_t data_end = body.find(boundary, data_start);
+		if (data_end == std::string::npos)
+			return std::cout << "unexpected data end\n", 400;
+		if (data_end >= 2 && body.substr(data_end - 2, 2) == "\r\n")
+			data_end -= 2;
+		// extract body.body
+		file_data = body.substr(data_start, data_end - data_start);
+	}
+
 	string	filename = "Data/database/upload_";
 	string	path = filename;
 
 	ostringstream timestamp;
 	timestamp << static_cast<unsigned>(time(0));
 	path += timestamp.str();
-	string ext = ".txt";
 	path += ext;
 	int i = 1;
 	while (!access(path.c_str(), F_OK))
@@ -86,13 +118,13 @@ int	webserv::handlePOST(Request req, bool red)
 		path = filename + timestamp.str() + num.str() + ext;
 	}
 
-	if (req.getBody() == "\r\n") // huh
-		return (405);
-
-	std::ofstream new_file(path.c_str());
+	if (ext == ".txt")
+		std::ofstream new_file(path.c_str());
+	else
+		std::ofstream new_file(path.c_str(), std::ios::binary);
 	if (!new_file.is_open())
-		return (500);
-	new_file << req.getBody() << endl;
+		return 500;
+	new_file.write(file_data.data(), file_data.size());
 	new_file.close();
 
 	if (red)

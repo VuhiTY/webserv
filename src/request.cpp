@@ -174,8 +174,9 @@ const string& Request::getBody()
 
 Request::Request() {}
 
-Request::Request(const char* buf)
+Request::Request(const char* ptr, size_t buf_size)
 {
+	const char* buf = ptr;
 	// first call returns method
 	_method = _HTTParseElement(buf);
 
@@ -203,16 +204,13 @@ Request::Request(const char* buf)
 		_addHeader(_HTTParseElement(buf));
 	}
 
-	// rest of the buffer is thrown into _body
-	if (*buf && _method == "POST")
+	if (buf - ptr > 4)
 	{
-		if (std::strlen(buf) >= 4)
-		{
-			buf += 4;
-			_body = buf;
-		}
-		else
-			_body = '\0';
+		buf += 4;// skips "\r\n\r\n"
+		size_t i = buf - ptr;
+		// rest of the buffer is thrown into _body
+		string nb(buf, buf_size - i);
+		_body.assign(nb);
 	}
 
 	_cookieParse();

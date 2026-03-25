@@ -230,7 +230,7 @@ int webserv::onReceive() //read message => Disconnect or other
 	if (buff.empty())
 		onDisconnect();
 	else
-		_req.push_back(Request(buff.c_str()));
+		_req.push_back(Request(buff.c_str(), buff.size()));
 	return (0);
 }
 

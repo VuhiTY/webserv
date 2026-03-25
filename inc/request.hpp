@@ -40,5 +40,5 @@ class Request
 
 		// constructors
 		Request();
-		Request(const char* buf);
+		Request(const char* buf, size_t buf_size);
 };
