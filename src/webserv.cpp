@@ -308,25 +308,6 @@ int webserv::run_error_handling(short ev)
 		onDisconnect();
 		return (0);
 	}
-	int co = false; //new connection?
-	for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
-	{
-		if (m[isock].fd == *it) //new connection
-		{
-			co = true;
-			onConnect(*it);
-		}
-	}
-	if (co == false) //receive msg
-		onReceive();
-	for (unsigned int i = 0; i < _req.size(); i++)
-	{
-		if (handleRequests(_req[i]) == 0)
-		{
-			_req.erase(_req.begin());
-			i--;
-		}
-	}
 	return (0);
 }
 
@@ -348,6 +329,26 @@ int webserv::run()
 				cgiCheck();
 			if (run_error_handling(m[isock].revents) != 0)
 				return (1);
+
+			int co = false; //new connection?
+			for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
+			{
+				if (m[isock].fd == *it) //new connection
+				{
+					co = true;
+					onConnect(*it);
+				}
+			}
+			if (co == false) //receive msg
+				onReceive();
+			for (unsigned int i = 0; i < _req.size(); i++)
+			{
+				if (handleRequests(_req[i]) == 0)
+				{
+					_req.erase(_req.begin());
+					i--;
+				}
+			}
 		}
 	}
 	return (0);

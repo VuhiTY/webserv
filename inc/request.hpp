@@ -9,9 +9,16 @@ class Request
 		string _method;
 		string _path;
 		string _HTTPVersion;
+
 		map<string, string> _headers;
 		map<string, string> _cookies;
 		string _body;
+
+		bool _isComplete;
+		string _toSend;
+		int _sentSize;
+
+		pollfd& sock;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
