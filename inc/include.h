@@ -43,3 +43,4 @@ string	desencodeming(string s);
 string	percentDecoder(string);
 string	getExtension(string file);
 string	creaType(string x);
+string	creaExt(string type);

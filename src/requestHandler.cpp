@@ -67,7 +67,7 @@ int	webserv::handlePOST(Request req, bool red)
 		map<string, string>::iterator it = gotHeads.find("Content-Type");
 		if (it != gotHeads.end())
 			type = it->second;
-	}
+	}// idk what to do with this yet
 
 	string boundary = "";
 	string key = "boundary=";
@@ -79,19 +79,64 @@ int	webserv::handlePOST(Request req, bool red)
 		if (boundary_end == string::npos)
 			boundary_end = type.size();
 		boundary = "--" + type.substr(boundary_start, boundary_end - boundary_start);
-	}
+	}// finds the boundary for a multipart form data
 
 	std::string body = req.getBody();
+	//cout << body << endl;
 	std::string file_data = body;
 
-	string ext = ".txt";// need a real detector
+	// "noext";
+	string filename;
+	string ext = ".bin";// need a real detector
 	if (!boundary.empty())
 	{
-		ext = ".png";
 		// find body.body
+		// internal header extraction
 		size_t header_end = body.find("\r\n\r\n");
 		if (header_end == std::string::npos)
 			return std::cout << "unexpected header end\n", 400;
+
+		// internal header check for content-type, then filename
+		string subheaders = body.substr(0, header_end);
+		if (!subheaders.empty())
+		{
+			string target = "Content-Type:";// searching for Content-Type->filename->filename_extension
+			size_t found_start = subheaders.find(target);
+			if (found_start != string::npos)
+			{
+				size_t found_end = subheaders.find("\r\n", found_start);
+				string found = subheaders.substr(found_start + 1 + target.size(), found_end - (found_start + 1 + target.size()));//may find dumb spaces without +1
+				ext = creaExt(found);
+				cout << "Content-Type " << found << " with extension -> " << ext << endl;
+			}
+			target = "Content-Disposition:";
+			found_start = subheaders.find(target);
+			if (found_start != string::npos)
+			{
+				size_t found_end = subheaders.find("\r\n", found_start);
+				string found = subheaders.substr(found_start, found_end - found_start);
+				target = "filename=\"";
+				found_start = found.find(target);
+				if (found_start != string::npos)
+				{
+					found_end = found.find("\"", found_start + target.size());
+					if (found_end != string::npos)
+					{
+						filename = found.substr(found_start + target.size(), found_end - (found_start + target.size()));
+						string found_ext = getExtension(filename);
+						if (found_ext != "noext")
+						{
+							filename = filename.substr(0, filename.find(found_ext));
+							ext = found_ext;
+						}
+						filename = "Data/database/" + filename;
+						cout << "Content-Disposition filename -> " << filename << endl;
+					}
+				}
+			}
+		}
+
+		// internal body extraction
 		size_t data_start = header_end + 4;
 		size_t data_end = body.find(boundary, data_start);
 		if (data_end == std::string::npos)
@@ -100,34 +145,31 @@ int	webserv::handlePOST(Request req, bool red)
 			data_end -= 2;
 		// extract body.body
 		file_data = body.substr(data_start, data_end - data_start);
+	}// extract internal header 1 vs internal body 1
+
+	if (filename.empty())
+	{
+		ostringstream timestamp;
+		timestamp << static_cast<unsigned>(time(0));
+		filename = "Data/database/upload_" + timestamp.str();// generates a unique name for unnamed stuff
 	}
-
-	string	filename = "Data/database/upload_";
-	string	path = filename;
-
-	ostringstream timestamp;
-	timestamp << static_cast<unsigned>(time(0));
-	path += timestamp.str();
-	path += ext;
+	string path = filename + ext;
 	int i = 1;
 	while (!access(path.c_str(), F_OK))
 	{
 		path.clear();
 		ostringstream num;
 		num << "(" << i++ << ")";
-		path = filename + timestamp.str() + num.str() + ext;
-	}
+		path = filename + num.str() + ext;
+	}// if upload name already exist, adds a (copie++) and tries again
 
-	if (ext == ".txt")
-		std::ofstream new_file(path.c_str());
-	else
-		std::ofstream new_file(path.c_str(), std::ios::binary);
+	std::ofstream new_file(path.c_str(), std::ios::binary);// always open in binary for safety
 	if (!new_file.is_open())
 		return 500;
 	new_file.write(file_data.data(), file_data.size());
 	new_file.close();
 
-	if (red)
+	if (red)// redirect or nah
 		return (303);
 	return (201);
 }

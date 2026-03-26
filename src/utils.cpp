@@ -100,6 +100,54 @@ string percentDecoder(string str)
 	return str;
 }
 
+string creaExt(string type)
+{
+	string retdefault = ".bin";
+	if (type.empty())
+		return (retdefault);
+	map<string, string>	typetoext;
+	// text
+	typetoext["text/plain"] = ".txt";
+	typetoext["text/html"] = ".html";
+	typetoext["text/css"] = ".css";
+	typetoext["text/csv"] = ".csv";
+	typetoext["text/xml"] = ".xml";
+	// application
+	typetoext["application/json"] = ".json";
+	typetoext["application/javascript"] = ".js";
+	typetoext["application/xml"] = ".xml";
+	typetoext["application/pdf"] = ".pdf";
+	typetoext["application/zip"] = ".zip";
+	typetoext["application/x-tar"] = ".tar";
+	typetoext["application/gzip"] = ".gz";
+	typetoext["application/octet-stream"] = ".bin";
+	// images
+	typetoext["image/jpeg"] = ".jpeg";
+	typetoext["image/png"] = ".png";
+	typetoext["image/gif"] = ".gif";
+	typetoext["image/webp"] = ".webp";
+	typetoext["image/bmp"] = ".bmp";
+	typetoext["image/tiff"] = ".tiff";
+	typetoext["image/svg+xml"] = ".svg";
+	typetoext["image/vnd.microsoft.icon"] = ".ico";
+	// audio
+	typetoext["audio/mpeg"] = ".mp3";
+	typetoext["audio/wav"] = ".wav";
+	typetoext["audio/ogg"] = ".ogg";
+	// video
+	typetoext["video/mp4"] = ".mp4";
+	typetoext["video/webm"] = ".webm";
+	typetoext["video/x-msvideo"] = ".avi";
+	typetoext["video/quicktime"] = ".mov";
+	// fonts or idk bro
+	typetoext["font/woff"] = ".woff";
+	typetoext["font/woff2"] = ".woff2";
+	map<string, string>::iterator it = typetoext.find(type);
+	if (it != typetoext.end())
+		return it->second;
+	return (retdefault);
+}
+
 string	creaType(string x) // most boring function known to man
 {
 	string	ret;
