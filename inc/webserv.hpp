@@ -28,6 +28,8 @@ class webserv
 		vector<string>			_cookie;
 		string					redirect;
 		string					sessionId;
+		string					_location; // Pathrick my beloved...
+		string					indexFile;
 
 		int isock;
 
