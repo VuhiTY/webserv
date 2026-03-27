@@ -36,7 +36,13 @@ class Request
 		const string& getBody();
 		pollfd& getSock();
 		string getBuff();
+		string getToSend();
+		int getSentSize();
 
+		// setters
+		void setToSend(string);
+		void sizeSent(int);
+	
 		// member functions
 		int printRequest();
 		int isvalid() const;

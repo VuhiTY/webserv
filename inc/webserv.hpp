@@ -34,6 +34,7 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request);
+		string 	contentGen(string, string, int, Request);
 
 	public:
 
@@ -50,7 +51,7 @@ class webserv
 		int		onReceive(Request&);
 		// int		onSend(string, int);
 		int		onSendErr(string c, int);
-		int 	onSend(string file, string c, int, Request);
+		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
 		int		handlePATH(Request);
 		int		handleMETHOD(string, string);// Throws exception on fail

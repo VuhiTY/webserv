@@ -174,7 +174,7 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	return (0);
 }
 
-int	webserv::onSend(string file, string c, int h, Request req)
+string webserv::contentGen(string file, string c, int h, Request req)
 {
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
@@ -199,12 +199,22 @@ int	webserv::onSend(string file, string c, int h, Request req)
 			oss << content;
 	}
 
-	string html = oss.str();
+	return (oss.str());
+}
 
-	int wr = send(m[isock].fd, html.data(), html.size(), 0);
-	if (wr < static_cast<int>(html.size()))
+int	webserv::onSend(string file, string c, int h, Request& req)
+{
+	if (!(req.getSock().events & POLLOUT))
+		req.setToSend(contentGen(file, c, h, req));
+
+	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
+	if (wr < 0)
 		cerr << "write error" << endl;
-	// cout << html << endl; // lets keep this for tests then we'll remove it later
-	onDisconnect();
+	if (wr < static_cast<int>(req.getToSend().size()))
+	{
+		req.sizeSent(wr);
+		if (!(req.getSock().events & POLLOUT))
+			req.getSock().events |= POLLOUT;
+	}
 	return (0);
 }

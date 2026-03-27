@@ -355,20 +355,20 @@ int webserv::run_execution()
 	}
 	if (co == false) //receive msg
 	{
-		unsigned int i;
-		for (i = 0; i < _req.size(); i++)
+		vector<Request>::iterator i;
+		for (i = _req.begin(); i != _req.end(); i++)
 		{
-			if (_req[i].getSock().fd == m[isock].fd)
+			if (i->getSock().fd == m[isock].fd)
 				break;
 		}
-		if (i == _req.size())
+		if (i == _req.end())
 			_req.push_back(Request(m[isock]));
 
-		if (!_req[i].isComplete())
-			onReceive(_req[i]);
-		else if (handleRequests(_req[i]) == 0)
+		if (!i->isComplete())
+			onReceive(*i);
+		else if (handleRequests(*i) == 0)
 		{
-			_req.erase(_req.begin());
+			_req.erase(i);
 			i--;
 		}
 	}

@@ -224,6 +224,26 @@ string Request::getBuff()
 	return _buff;
 }
 
+string Request::getToSend()
+{
+	return _toSend;
+}
+
+bool Request::isComplete()
+{
+	return _isComplete;
+}
+
+void Request::setToSend(string str)
+{
+	_toSend = str;
+}
+
+void Request::sizeSent(int size)
+{
+	_sentSize += size;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 // Request::Request() {}
