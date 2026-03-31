@@ -192,3 +192,23 @@ string	creaType(string x) // most boring function known to man
 	// cout << "LALALALALA = " << ret << endl << endl;
 	return (ret);
 }
+
+string	map_find(map<string, string> m, string tofind, string todef)
+{
+	if (m.empty())
+		return (todef);
+	map<string, string>::iterator it = m.find(tofind);
+	if (it == m.end())
+		return (todef);
+	return (it->second);
+}
+
+/*ConfigC	map_find(map<string, ConfigC> m, string tofind, ConfigC todef)
+{
+	if (m.empty())
+		return (todef);
+	map<string, ConfigC>::iterator it = m.find(tofind);
+	if (it == m.end())
+		return (todef);
+	return (it->second);
+}*/

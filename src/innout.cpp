@@ -62,6 +62,7 @@ int		webserv::switch_theme(map<string, string> gotCookies)
 	if (found_user)
 	{
 		found_user->toggleTheme();
+		found_user->save("Data/users/");
 		// cout << found_user->getTheme() << endl;
 	}
 	return (200);
