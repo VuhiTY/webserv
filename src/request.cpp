@@ -44,6 +44,69 @@ int Request::isvalid() const
 	return 0;
 }
 
+void Request::complete()
+{
+	_isComplete = true;
+}
+
+void Request::HTTParse()
+{
+	const char* buf = _buff.c_str();
+	const char* ptr = _buff.c_str();
+	size_t buf_size = _buff.size();
+	// first call returns method
+	_method = _HTTParseElement(buf);
+
+	// second call returns path
+	_path = percentDecoder(_HTTParseElement(buf));
+	_path = "." + _path;
+
+	// third call returns HTTP version
+	_HTTPVersion = _HTTParseElement(buf);
+
+	// subsequent calls until newline return headers
+	if (!*buf)
+		return ;
+	_addHeader(_HTTParseElement(buf));
+
+	while (*buf)
+	{
+		if (!buf[1] || !buf[2] || std::isspace(buf[2]))
+			break;
+		_addHeader(_HTTParseElement(buf));
+	}
+
+	// rest of the buffer is thrown into _body
+	/*if (*buf && _method == "POST")
+	{
+		if (std::strlen(buf) >= 4)
+		{
+			buf += 4;
+			_body = buf;
+		}
+		else
+			_body = '\0';
+	}*/
+	/*if (ptr - buf > 4)
+	{
+		ptr += 4;// skips "\r\n\r\n"
+		size_t i = ptr - buf;
+		// rest of the buffer is thrown into _body
+		string nb(ptr, buf_size - i);
+		_body.assign(nb);
+	}*/
+	if (buf - ptr > 4)
+	{
+		buf += 4;// skips "\r\n\r\n"
+		size_t i = buf - ptr;
+		// rest of the buffer is thrown into _body
+		string nb(buf, buf_size - i);
+		_body.assign(nb);
+	}
+
+	_cookieParse();
+}
+
 string Request::_HTTParseElement(const char*& buf)
 {
 	string element;
@@ -194,48 +257,44 @@ const string& Request::getBody()
 	return _body;
 }
 
+pollfd& Request::getSock()
+{
+	return _sock;
+}
+
+string& Request::getBuff()
+{
+	return _buff;
+}
+
+string& Request::getToSend()
+{
+	return _toSend;
+}
+
+size_t Request::getSentSize()
+{
+	return _sentSize;
+}
+
+bool Request::isComplete()
+{
+	return _isComplete;
+}
+
+void Request::setToSend(string str)
+{
+	_toSend = str;
+}
+
+void Request::sizeSent(int size)
+{
+	_sentSize += size;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
-Request::Request() {}
+// Request::Request() {}
 
-Request::Request(const char* ptr, size_t buf_size)
-{
-	const char* buf = ptr;
-	// first call returns method
-	_method = _HTTParseElement(buf);
-
-	// second call returns path
-	_path = percentDecoder(_HTTParseElement(buf));
-
-	// adjusting path
-	string path = _path;
-	while (static_cast<int>(path.find("%20")) != -1)
-		path.replace(path.find("%20"), 3, " ");
-	_path = "." + path;
-
-	// third call returns HTTP version
-	_HTTPVersion = _HTTParseElement(buf);
-
-	// subsequent calls until newline return headers
-	if (!*buf)
-		return;
-	_addHeader(_HTTParseElement(buf));
-
-	while (*buf)
-	{
-		if (!buf[1] || !buf[2] || std::isspace(buf[2]))
-			break;
-		_addHeader(_HTTParseElement(buf));
-	}
-
-	if (buf - ptr > 4)
-	{
-		buf += 4;// skips "\r\n\r\n"
-		size_t i = buf - ptr;
-		// rest of the buffer is thrown into _body
-		string nb(buf, buf_size - i);
-		_body.assign(nb);
-	}
-
-	_cookieParse();
-}
+Request::Request(pollfd sock)
+	: _isComplete(false), _sentSize(0), _sock(sock) {}

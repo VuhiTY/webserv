@@ -2,7 +2,7 @@
 #include "webserv.hpp"
 #include "request.hpp"
 
-void Request::execPy(int socket, string path)
+pid_t Request::execPy(int socket, string path)
 {
 	pid_t pid = fork();
 
@@ -20,6 +20,8 @@ void Request::execPy(int socket, string path)
 		strerror(errno);
 		exit(1);
 	}
+
+	return pid;
 }
 
 int webserv::handleGET(string path, string dir)
@@ -321,14 +323,6 @@ int		webserv::handlePATH(Request req)
 	// If location isn't found, default isn't found, Method isn't found, everything goes boom rn
 	// All those problems should be fixed by check_default()
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
-	/*string	key = "default";
-	map<string, ConfigC>::iterator it = localisation.find(getExtension(_path));
-	if (it != localisation.end())
-		key = it->first;
-	it = location.find(_path.substr(1, _path.size()));
-	if (it != location.end())
-		key = it->first;
-	ConfigC	method_list = localisation[key]["Method"];*/
 
 	string key = map_find_first(location, getExtension(_path), "default");
 	key = map_find_first(location, _path.substr(1, _path.size()), key);

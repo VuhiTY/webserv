@@ -1,28 +1,5 @@
 #include "webserv.hpp"
 
-/*string	webserv::headerMaker(string c, size_t l)
-{
-	(void)l;
-	ostringstream oss;
-	if (codes.getMap().find(c) == codes.getMap().end())
-		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
-	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
-	oss << "Cache-Control: no-cache, private\r\n";
-	oss << "Content-Type: text/html; charset=utf-8\r\n";
-	// oss << "Content-Length: " << l << "\r\n";
-	oss << "Connection: close\r\n";
-	for (size_t i = 0; i < _cookie.size(); i++)
-	{
-		if (i > 1)
-			oss << "; " << _cookie[i];
-		else
-			oss << _cookie[i];
-	}
-	if (!_cookie.empty())
-		oss << "\r\n";
-	oss << "\r\n";
-	return (oss.str());
-}*/
 
 void	webserv::html_template(string &content, Request req)
 {
@@ -84,37 +61,6 @@ void	webserv::html_template(string &content, Request req)
 	}
 }
 
-/*string	webserv::headerMaker(string c, string x, size_t l)
-{
-	(void)l;
-	ostringstream oss;
-	if (codes.getMap().find(c) == codes.getMap().end())
-		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
-	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
-	oss << "Cache-Control: no-cache, private\r\n";
-	if (c == "303")
-		oss << "Location: /\r\n";
-	if (x == ".css")
-		oss << "Content-Type: text/css\r\n";
-	else if (x == ".html")
-		oss << "Content-Type: text/html; charset=utf-8\r\n";
-	else if (x == ".ico")
-		oss << "Content-Type: image/x-icon\r\n";
-	else if (x == ".json")
-		oss << "Content-Type: application/json\r\n";
-	else if (c != "201")// NEED CHANGE
-		oss << "Content-Type: image/gif\r\n";
-	oss << "Content-Length: " << l << "\r\n";
-	oss << "Connection: close\r\n";
-	// NEED SETCOOKIE PER SETTING; UPDATE
-	for (size_t i = 0; i < _cookie.size(); i++)
-		oss << _cookie[i] << "\r\n";
-	if (!_cookie.empty())
-		oss << "\r\n";
-	oss << "\r\n";
-	return (oss.str());
-}*/
-
 string	webserv::headerMaker(string file, string c, string x, size_t l)
 {
 	(void)file;
@@ -136,7 +82,7 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 	if (l > 0)
 		oss << "Content-Type: " << creaType(x) << "\r\n";
 	oss << "Content-Length: " << l << "\r\n";
-	oss << "Connection: close\r\n";
+	oss << "Connection: keep-alive\r\n";
 	// NEED SETCOOKIE PER SETTING; UPDATE
 	for (size_t i = 0; i < _cookie.size(); i++)
 		oss << _cookie[i] << "\r\n";
@@ -170,12 +116,10 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
-	// cout << msg << endl; // lets keep this for tests then we'll remove it later
-	onDisconnect();
 	return (0);
 }
 
-int	webserv::onSend(string file, string c, int h, Request req)
+string webserv::contentGen(string file, string c, int h, Request req)
 {
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
@@ -200,14 +144,24 @@ int	webserv::onSend(string file, string c, int h, Request req)
 			oss << content;
 	}
 
-	string html = oss.str();
+	return (oss.str());
+}
 
-	// cout << html << endl << "-----------------------------------------" << endl;
+int	webserv::onSend(string file, string c, int h, Request& req)
+{
+	if (req.getSentSize() == 0)
+		req.setToSend(contentGen(file, c, h, req));
+	else
+		req.getToSend().erase(0, req.getSentSize());
 
-	int wr = send(m[isock].fd, html.data(), html.size(), 0);
-	if (wr < static_cast<int>(html.size()))
+	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
+	if (wr < 0)
 		cerr << "write error" << endl;
-	// cout << html << endl; // lets keep this for tests then we'll remove it later
-	onDisconnect();
+	if (wr < static_cast<int>(req.getToSend().size()))
+	{
+		req.sizeSent(wr);
+		return 1;
+	}
+	req.sizeSent(wr);
 	return (0);
 }
