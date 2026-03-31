@@ -17,6 +17,11 @@
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
+			"/Title" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/Title.html"
+			},
 			"default" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"]
@@ -46,6 +51,11 @@
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
+			},
+			"/Title" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/Title.html"
 			},
 			"default" : 
 			{
@@ -77,6 +87,11 @@
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
 			},
+			"/Title" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/Title.html"
+			},
 			"default" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"]
@@ -106,6 +121,11 @@
 			{
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "Data/based.html"
+			},
+			"/Title" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "Data/Title.html"
 			},
 			"default" : 
 			{

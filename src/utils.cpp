@@ -1,5 +1,13 @@
 #include "include.h"
 
+int	ft_strlen(char *s) // dw guys its useful i swear
+{
+	int l = 0;
+	while (s[l])
+		l++;
+	return (l);
+}
+
 string getExtension(string file)
 {
 	unsigned int i = file.size();
@@ -18,7 +26,7 @@ string getExtension(string file)
 		i++;
 	}
 
-	return extension;
+	return (extension);
 }
 
 string	desencodeming(string s)
@@ -97,7 +105,7 @@ string percentDecoder(string str)
 			count++;
 	}
 
-	return str;
+	return (str);
 }
 
 string	creaType(string x) // most boring function known to man

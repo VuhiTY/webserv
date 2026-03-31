@@ -26,6 +26,7 @@ class webserv
 		vector<Session>			_ses;
 		vector<User>			_usr;
 		vector<string>			_cookie;
+		string					_dir;
 		string					redirect;
 		string					sessionId;
 		string					_location; // Pathrick my beloved...
@@ -54,7 +55,7 @@ class webserv
 		int		handlePATH(Request);
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
-		int		handleGET(string);
+		int		handleGET(string, string);
 		int		handlePOST(Request, bool);
 		int		handleDELETE(string);
 		int		switch_theme(map<string, string>);
@@ -71,6 +72,7 @@ class webserv
 		User*		session_user_exist();
 		string		headerMaker(string, string, string, size_t);
 		// string		headerMaker(string code, size_t l);
+		string		pathing(string path, string name, bool dih);
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		void		check_default(ConfigC&);

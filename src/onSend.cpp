@@ -53,7 +53,8 @@ void	webserv::html_template(string &content, Request req)
 	toadd.push_back("");
 	templ.push_back("LISTING");
 	activity.push_back(true);
-	toadd.push_back(listing("./"));
+	toadd.push_back(listing(_dir));
+	// cout << "MDLKMDFLDSMFLKDSMFLDSM = " << _dir << endl;
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
