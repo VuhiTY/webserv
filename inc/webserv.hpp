@@ -33,7 +33,7 @@ class webserv
 
 		int isock;
 
-		int 	handleRequests(Request);
+		int 	handleRequests(Request&);
 		string 	contentGen(string, string, int, Request);
 
 	public:

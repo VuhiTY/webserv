@@ -16,12 +16,11 @@ class Request
 
 		bool _isComplete;
 		string _toSend;
-		int _sentSize;
+		size_t _sentSize;
 		string _buff;
 
-		pollfd& _sock;
+		pollfd _sock;
 
-		string _HTTParse(const char *& buf);
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
 		void 	_addHeader(string header);
@@ -34,10 +33,10 @@ class Request
 		const map<string, string>& getHeaders();
 		const map<string, string>& getCookies();
 		const string& getBody();
+		string& getToSend();
+		size_t getSentSize();
+		string& getBuff();
 		pollfd& getSock();
-		string getBuff();
-		string getToSend();
-		int getSentSize();
 
 		// setters
 		void setToSend(string);
@@ -48,6 +47,7 @@ class Request
 		int isvalid() const;
 		bool isComplete();
 		void complete();
+		void HTTParse();
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);
@@ -59,5 +59,5 @@ class Request
 
 		// constructors
 		Request();
-		Request(pollfd& sock);
+		Request(pollfd sock);
 };

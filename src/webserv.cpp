@@ -237,10 +237,17 @@ static int	ConLen(string buff)
 int webserv::onReceive(Request& req) // read message and put it into request
 {
 	char buffer[4096];
+	if (!req.getBuff().empty())
+		cout << "new read for old request" << endl;
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
 	if (len < 0)
-		return (cerr << "recv() error" << endl, 1);
+	{
+		if (errno != EAGAIN)
+			return (cout << "recv() error" << endl, 0);
+		else
+			return 1;
+	}
 	if (len == 0)
 		onDisconnect();
 	req.getBuff().append(buffer, len);
@@ -251,15 +258,14 @@ int webserv::onReceive(Request& req) // read message and put it into request
 		int cl = ConLen(req.getBuff());
 
 		if (cl <= 0)
-			return (0);
+			return (req.complete(), 0);
 
 		size_t bodyStart = headerEnd + 4;
 
 		if (req.getBuff().size() >= bodyStart + static_cast<size_t>(cl))
 			return (req.complete(), 0);
-		else
-			return (1);
 	}
+	return 1;
 }
 
 string webserv::getSp()
@@ -277,11 +283,9 @@ string webserv::getSp()
 	return (oss.str());
 }
 
-int webserv::handleRequests(Request req)
+int webserv::handleRequests(Request& req)
 {
 	int code = 0;// Return Values
-	if (_req.empty())// Check for bad requests
-		return (1);
 
 	_cookie.clear();// Reset cookies
 
@@ -298,6 +302,8 @@ int webserv::handleRequests(Request req)
 	try
 	{
 		code = req.isvalid();
+		if (code != 0)
+			cout << "invalid request?" << endl;
 		if (code == 0)
 			code = handlePATH(req);
 	}
@@ -341,8 +347,8 @@ int webserv::run_error_handling(short ev)
 
 int webserv::run_execution()
 {
-	if (m[isock].revents == 0)
-		return 0;
+	// if (m[isock].revents == 0)
+	// 	return 0;
 
 	int co = false; //new connection?
 	for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
@@ -355,21 +361,36 @@ int webserv::run_execution()
 	}
 	if (co == false) //receive msg
 	{
-		vector<Request>::iterator i;
-		for (i = _req.begin(); i != _req.end(); i++)
+		vector<Request>::iterator it;
+		for (it = _req.begin(); it != _req.end(); it++)
 		{
-			if (i->getSock().fd == m[isock].fd)
-				break;
+			// cout << it->getSock().fd << ": ";
+		// cout << it->getPath() << endl;
+			if (it->getSock().fd == m[isock].fd)
+			{
+					break;
+			}
 		}
-		if (i == _req.end())
-			_req.push_back(Request(m[isock]));
-
-		if (!i->isComplete())
-			onReceive(*i);
-		else if (handleRequests(*i) == 0)
+		if (it == _req.end())
 		{
-			_req.erase(i);
-			i--;
+			_req.push_back(Request(m[isock]));
+			it = _req.end();
+			it--;
+		}
+
+		if (it->getSentSize() == 0)
+		{
+			if (!it->isComplete())
+				onReceive(*it);
+			if (it->isComplete())
+			{
+				it->HTTParse();
+			}
+		}
+		if (it->isComplete() && handleRequests(*it) == 0)
+		{
+			_req.erase(it);
+			return 0;
 		}
 	}
 	return 0;
@@ -393,7 +414,8 @@ int webserv::run()
 				cgiCheck();
 			if (run_error_handling(m[isock].revents) != 0)
 				return (1);
-			run_execution();
+			if (run_execution() == 1)
+				continue;
 		}
 	}
 	return (0);

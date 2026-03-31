@@ -49,8 +49,9 @@ void Request::complete()
 	_isComplete = true;
 }
 
-string Request::_HTTParse(const char *& buf)
+void Request::HTTParse()
 {
+	const char* buf = _buff.c_str();
 	// first call returns method
 	_method = _HTTParseElement(buf);
 
@@ -63,7 +64,7 @@ string Request::_HTTParse(const char *& buf)
 
 	// subsequent calls until newline return headers
 	if (!*buf)
-		return;
+		return ;
 	_addHeader(_HTTParseElement(buf));
 
 	while (*buf)
@@ -219,14 +220,19 @@ pollfd& Request::getSock()
 	return _sock;
 }
 
-string Request::getBuff()
+string& Request::getBuff()
 {
 	return _buff;
 }
 
-string Request::getToSend()
+string& Request::getToSend()
 {
 	return _toSend;
+}
+
+size_t Request::getSentSize()
+{
+	return _sentSize;
 }
 
 bool Request::isComplete()
@@ -248,5 +254,5 @@ void Request::sizeSent(int size)
 
 // Request::Request() {}
 
-Request::Request(pollfd& sock)
-	: _sock(sock), _isComplete(false), _sentSize(0) {}
+Request::Request(pollfd sock)
+	: _isComplete(false), _sentSize(0), _sock(sock) {}

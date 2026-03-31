@@ -136,7 +136,7 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 	if (l > 0)
 		oss << "Content-Type: " << creaType(x) << "\r\n";
 	oss << "Content-Length: " << l << "\r\n";
-	oss << "Connection: close\r\n";
+	oss << "Connection: keep-alive\r\n";
 	// NEED SETCOOKIE PER SETTING; UPDATE
 	for (size_t i = 0; i < _cookie.size(); i++)
 		oss << _cookie[i] << "\r\n";
@@ -169,8 +169,6 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
-	// cout << msg << endl; // lets keep this for tests then we'll remove it later
-	onDisconnect();
 	return (0);
 }
 
@@ -204,17 +202,28 @@ string webserv::contentGen(string file, string c, int h, Request req)
 
 int	webserv::onSend(string file, string c, int h, Request& req)
 {
-	if (!(req.getSock().events & POLLOUT))
+	if (req.getSentSize() == 0)
 		req.setToSend(contentGen(file, c, h, req));
+	else
+	{
+		req.getToSend().erase(0, req.getSentSize());
+		// cout << "this should be the same: " << req.getToSend().size() << endl;
+	}
+	size_t y = req.getSentSize();
 
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;
 	if (wr < static_cast<int>(req.getToSend().size()))
 	{
+		cout << "needed to send: " << req.getToSend().size() - wr << endl; 
 		req.sizeSent(wr);
 		if (!(req.getSock().events & POLLOUT))
 			req.getSock().events |= POLLOUT;
+		return 1;
 	}
+	if (y > 0)
+		cout << "sent " << wr << endl;
+	req.sizeSent(wr);
 	return (0);
 }
