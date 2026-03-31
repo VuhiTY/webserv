@@ -7,6 +7,7 @@
 #include "session.hpp"
 #include "user.hpp"
 #include "webconfig.hpp"
+#include "cgi.hpp"
 
 class webserv
 {
@@ -27,6 +28,7 @@ class webserv
 		vector<User>			_usr;
 		vector<string>			_cookie;
 		string					_dir;
+		vector<cgi>				_cgi;
 		string					redirect;
 		string					sessionId;
 		string					_location; // Pathrick my beloved...
@@ -34,7 +36,8 @@ class webserv
 
 		int isock;
 
-		int 	handleRequests(Request);
+		int 	handleRequests(Request&);
+		string 	contentGen(string, string, int, Request);
 
 	public:
 
@@ -44,13 +47,14 @@ class webserv
 		// Base
 		int		init(string); //port
 		int		run_error_handling(short ev);
+		int		run_execution();
 		int		run();
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
-		int		onReceive();
+		int		onReceive(Request&);
 		// int		onSend(string, int);
 		int		onSendErr(string c, int);
-		int 	onSend(string file, string c, int, Request);
+		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
 		int		handlePATH(Request);
 		int		handleMETHOD(string, string);// Throws exception on fail
@@ -64,7 +68,7 @@ class webserv
 		int		handleSIGNUP(string filename, string path, string b);
 		int		handleSIGNOUT(Request req);
 		// int		handleSIGNOUT(string filename);
-
+		int		cgiCheck();
 		vector<Request> getRequest();
 
 		string		getSp();

@@ -208,7 +208,7 @@ static int	ConLen(string buff)
 	return (d);
 }
 
-int webserv::onReceive() //read message => Disconnect or other
+/* int webserv::onReceive() //read message => Disconnect or other
 {
 	char buffer[4096];
 	string buff;
@@ -239,6 +239,38 @@ int webserv::onReceive() //read message => Disconnect or other
 	else
 		_req.push_back(Request(buff.c_str(), buff.size()));
 	return (0);
+} */
+
+int webserv::onReceive(Request& req) // read message and put it into request
+{
+	char buffer[4096];
+
+	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
+	if (len < 0)
+	{
+		if (errno != EAGAIN)
+			return (cout << "recv() error" << endl, 0);
+		else
+			return 1;
+	}
+	if (len == 0)
+		onDisconnect();
+	req.getBuff().append(buffer, len);
+
+	size_t headerEnd = req.getBuff().find("\r\n\r\n");
+	if (headerEnd != string::npos)
+	{
+		int cl = ConLen(req.getBuff());
+
+		if (cl <= 0)
+			return (req.complete(), 0);
+
+		size_t bodyStart = headerEnd + 4;
+
+		if (req.getBuff().size() >= bodyStart + static_cast<size_t>(cl))
+			return (req.complete(), 0);
+	}
+	return 1;
 }
 
 string webserv::getSp()
@@ -256,11 +288,9 @@ string webserv::getSp()
 	return (oss.str());
 }
 
-int webserv::handleRequests(Request req)
+int webserv::handleRequests(Request& req)
 {
 	int code = 0;// Return Values
-	if (_req.empty())// Check for bad requests
-		return (1);
 
 	_cookie.clear();// Reset cookies
 
@@ -294,6 +324,8 @@ int webserv::handleRequests(Request req)
 	try
 	{
 		code = req.isvalid();
+		if (code != 0)
+			cout << "invalid request?" << endl;
 		if (code == 0)
 			code = handlePATH(req);
 	}
@@ -306,7 +338,7 @@ int webserv::handleRequests(Request req)
 	oss << code;
 	if (code == 1)
 	{
-		req.execPy(m[isock].fd, req.getPath());
+		_cgi.push_back(req.execPy(m[isock].fd, req.getPath()));
 		onDisconnect();
 		return (0);
 	}
@@ -320,18 +352,23 @@ int webserv::handleRequests(Request req)
 
 int webserv::run_error_handling(short ev)
 {
-	if (ev == 0) //not me
-		return (0);
-	if (ev & (POLLERR | POLLNVAL))
-	{
-		cerr << "revents failed in run" << endl;
-		return (1);
-	}
-	if (ev & POLLHUP)
-	{
-		onDisconnect();
-		return (0);
-	}
+    if (ev == 0) //not me
+        return (1);
+    if (ev & (POLLERR | POLLNVAL))
+    {
+        cerr << "revents failed in run" << endl;
+        return (2);
+    }
+    if (ev & POLLHUP)
+    {
+        onDisconnect();
+        return (1);
+    }
+    return (0);
+}
+
+int webserv::run_execution()
+{
 	int co = false; //new connection?
 	for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
 	{
@@ -342,16 +379,45 @@ int webserv::run_error_handling(short ev)
 		}
 	}
 	if (co == false) //receive msg
-		onReceive();
-	for (unsigned int i = 0; i < _req.size(); i++)
 	{
-		if (handleRequests(_req[i]) == 0)
+		bool newreq = false;
+		vector<Request>::iterator it;
+		for (it = _req.begin(); it != _req.end(); it++)
 		{
-			_req.erase(_req.begin());
-			i--;
+			if (it->getSock().fd == m[isock].fd)
+				break;
+		}
+		if (it == _req.end())
+		{
+			_req.push_back(Request(m[isock]));
+			it = _req.end();
+			it--;
+		}
+
+		if (it->getSentSize() == 0)
+		{
+			if (!it->isComplete())
+			{
+				newreq = true;
+				onReceive(*it);
+			}
+			if (it->isComplete())
+			{
+				m[isock].events |= POLLOUT;
+				it->HTTParse();
+			}
+		}
+		if (newreq == false && it->isComplete() && handleRequests(*it) == 0)
+		{
+			if (m[isock].events & POLLOUT)
+				m[isock].events -= POLLOUT;
+			if (it->getSock().events & POLLOUT)
+				it->getSock().events -= POLLOUT;
+			_req.erase(it);
+			return 0;
 		}
 	}
-	return (0);
+	return 0;
 }
 
 int webserv::run()
@@ -368,7 +434,7 @@ int webserv::run()
 			return (cerr << "Poll failed" << endl, 1);
 		if (cw == 0)
 			continue ;
-		for (isock = 0; isock < (int)m.size(); isock++) //check connection belongs to who
+		for (isock = 0; isock < (int)m.size(); isock++) //check errors in pollfds
 		{
 			if (m[isock].fd == 0 && (m[isock].revents & POLLIN))
 			{
@@ -385,8 +451,13 @@ int webserv::run()
 				continue ;
 			}
 			// short ev = m[isock].revents;
-			if (run_error_handling(m[isock].revents) != 0)
-				return (1);
+			if (!_cgi.empty())
+				cgiCheck();
+			int st = run_error_handling(m[isock].revents);
+            if (st == 2)
+                return (1);
+            if (st == 1 || run_execution() == 1)
+                continue;
 		}
 	}
 	return (0);
