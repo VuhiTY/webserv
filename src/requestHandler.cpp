@@ -204,7 +204,8 @@ int handlePOSTmultipart(string type, string body)
 				filename = filename.substr(0, filename.find(found_ext));
 				extension = found_ext;
 			}
-			filename = "Data/database/" + filename;
+			if (!filename.empty())
+				filename = "Data/database/" + filename;
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
@@ -213,6 +214,8 @@ int handlePOSTmultipart(string type, string body)
 		string	subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
 		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
 			subbody.erase(subbody.size() - 2, 2);
+		if (subbody.empty())
+			return (200);
 		handlePOSTwrite(filename, extension, subbody);
 
 		//repeat
@@ -299,8 +302,8 @@ int		webserv::handlePATH(Request req)
 	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
-	// req.printRequest();
-	// cout << endl << endl;
+	req.printRequest();
+	cout << endl << endl;
 	// strict paths/extensions
 	// config paths/extensions
 	// built  paths (from directory)
