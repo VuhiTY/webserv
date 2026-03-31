@@ -57,47 +57,197 @@ int webserv::handleGET(string path, string dir)
 	return (200);
 }
 
-int	webserv::handlePOST(Request req, bool red)
-{
-	// cout << "\n\n\n'" << req.getPath() << "'\n\n\n" << endl;
-
-	/*req.printRequest();
-	string type = "unknown";
-	map<string, string>	gotHeads = req.getHeaders();
-	if (!gotHeads.empty())
+string	find_attribute(string list, string tofind)
+{	
+	bool print = false;
+	if (print)
+		cout << "try to extract '" << tofind << "' from :'" << list << "'" << endl; 
+	if (list.empty())
+		return ("");
+	int	mode = 0;
+	string	key;
+	string	value;
+	for (size_t i = 0; i < list.size(); i++)
 	{
-		map<string, string>::iterator it = gotHeads.find("Content-Type");
-		if (it != gotHeads.end())
-			type = it->second;
+		if (std::isspace(list[i]))
+			continue ;
+		if (list[i] == ';')
+		{
+			if (tofind.empty() || key == tofind)
+				break ;
+			key.clear();
+			value.clear();
+			mode = 1;
+		}
+		else if (list[i] == '=')
+			mode = 2;
+		else
+		{
+			if (mode == 2)
+				value.push_back(list[i]);
+			else
+				key.push_back(list[i]);
+		}
 	}
-	cout << "type found is: '" << type << "'" << endl;*/
-	string	filename = "Data/database/upload_";
-	string	path = filename;
+	bool kill_string = true;
+	if (kill_string && !value.empty() && value.size() >= 2)
+	{
+		value.erase(value.size() - 1, 1);
+		value.erase(0, 1);
+	}
+	string ret = value;
+	if (tofind.empty())
+		ret = key;
+	if (print)
+		cout << "extracted '" << ret << "'" << endl;
+	return (ret);
+}
 
-	ostringstream timestamp;
-	timestamp << static_cast<unsigned>(time(0));
-	path += timestamp.str();
-	string ext = ".txt";
-	path += ext;
+int handlePOSTwrite(string filename, string ext, string file_data)
+{
+	if (filename.empty())
+	{
+		ostringstream timestamp;
+		timestamp << static_cast<unsigned>(time(0));
+		filename = "Data/database/upload_" + timestamp.str();// generates a unique name for unnamed stuff
+	}
+	string path = filename + ext;
 	int i = 1;
 	while (!access(path.c_str(), F_OK))
 	{
 		path.clear();
 		ostringstream num;
 		num << "(" << i++ << ")";
-		path = filename + timestamp.str() + num.str() + ext;
-	}
+		path = filename + num.str() + ext;
+	}// if upload name already exist, adds a (copie++) and tries again
 
-	if (req.getBody() == "\r\n") // huh
-		return (405);
-
-	std::ofstream new_file(path.c_str());
+	std::ofstream new_file(path.c_str(), std::ios::binary);// always open in binary for safety
 	if (!new_file.is_open())
-		return (500);
-	new_file << req.getBody() << endl;
+		return 500;
+	new_file.write(file_data.data(), file_data.size());
 	new_file.close();
+	return (0);
+}
 
-	if (red)
+int handlePOSTmultipart(string type, string body)
+{
+	bool print = false;
+	if (type.empty() || body.empty())
+		return (400);
+
+	// finds the boundary for a multipart form data
+	string key = "boundary=";
+	size_t boundary_start = type.find(key);
+	if (boundary_start == string::npos)
+		return (401);
+	boundary_start += key.size();
+	size_t boundary_end = type.find(";", boundary_start);
+	if (boundary_end == string::npos)
+		boundary_end = type.size();
+	if (boundary_end - boundary_start < 1)
+		return (400);
+	string boundary = "--" + type.substr(boundary_start, boundary_end - boundary_start);
+	if (print)
+		cout << "'" << boundary << "'" << endl;
+
+	// read through all subrequests
+	boundary_start = body.find(boundary);
+	size_t boundary_last = body.find(boundary + "--", boundary_start + 1);
+	if (boundary_start == string::npos || boundary_last == string::npos)
+		return (400);
+	boundary_end = body.find(boundary, boundary_start + 1);
+	while (boundary_end != string::npos)
+	{
+		// extract subrequest headers
+		if (print)
+			cout << "SUBREQUEST" << endl;
+		string	sub = body.substr(boundary_start + boundary.size(), boundary_end - (boundary_start + boundary.size()));
+		size_t	header_end = sub.find("\r\n\r\n");
+		if (header_end == string::npos)
+			continue ;
+		string	subheader = sub.substr(0, header_end);
+		if (subheader.size() >= 2 && subheader.substr(0, 2) == "\r\n")
+			subheader.erase(0, 2);
+		map<string, string> headers;
+		string	key;
+		int	mode = 0;
+		for (size_t i = 0; i < subheader.size(); i++)
+		{
+			if (i + 1 < subheader.size() && subheader[i] == '\r' && subheader[i + 1] == '\n')
+			{
+				if (print && !key.empty())
+					cout << "'" << key << "' : '" << headers[key] << "'" << endl;
+				mode = 0;
+				key.clear();
+				i++;
+			}
+			if (subheader[i] == ':')
+				mode = 1;
+			if (subheader[i] == ':' || std::isspace(subheader[i]))
+				continue ;
+			if (!mode)
+				key.push_back(subheader[i]);
+			else if (!key.empty())
+				headers[key].push_back(subheader[i]);
+		}
+
+		//parse subrequest headers -> filename + extension
+		string filename;
+		string extension = creaExt(headers["Content-Type"]);// default to .bin
+		string holder = headers["Content-Disposition"];
+		if (!holder.empty())
+		{
+			filename = find_attribute(holder, "filename");
+			string found_ext = getExtension(filename);
+			if (found_ext != "noext")
+			{
+				filename = filename.substr(0, filename.find(found_ext));
+				extension = found_ext;
+			}
+			filename = "Data/database/" + filename;
+		}
+		if (print)
+			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
+
+		//upload subrequest
+		string	subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
+		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
+			subbody.erase(subbody.size() - 2, 2);
+		handlePOSTwrite(filename, extension, subbody);
+
+		//repeat
+		boundary_start = boundary_end;
+		boundary_end = body.find(boundary, boundary_start + 1);
+	}
+	return (0);
+}
+
+int	webserv::handlePOST(Request req, bool red)
+{
+	bool print = false;
+	if (print)
+		req.printRequest();
+	string type, fulltype;
+	map<string, string>	gotHeads = req.getHeaders();
+	fulltype = map_find(gotHeads, "Content-Type", "");
+	if (fulltype.empty())
+		return (415);
+	type = find_attribute(fulltype, "");
+	// handle special types -> multipart/form-data -> application/x-www-form-urlencoded -> creaExt(type)
+
+	string ext = creaExt(type);// default to .bin
+	if (print)
+		cout << "type found -> '" << type << "' -> " << ext << endl;
+	int code = 415;// default to unsupported media type
+	if (type == "multipart/form-data")
+		code = handlePOSTmultipart(fulltype, req.getBody());
+	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
+		code = handlePOSTwrite("", ext, req.getBody());
+
+	if (code != 0)
+		return (code);// error
+
+	if (red)// redirect or nah
 		return (303);
 	return (201);
 }
@@ -171,13 +321,17 @@ int		webserv::handlePATH(Request req)
 	// If location isn't found, default isn't found, Method isn't found, everything goes boom rn
 	// All those problems should be fixed by check_default()
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
-	string	key = "default";
-	map<string, ConfigC>::iterator it = location.find(getExtension(_path));
-	if (it != location.end())
+	/*string	key = "default";
+	map<string, ConfigC>::iterator it = localisation.find(getExtension(_path));
+	if (it != localisation.end())
 		key = it->first;
 	it = location.find(_path.substr(1, _path.size()));
 	if (it != location.end())
 		key = it->first;
+	ConfigC	method_list = localisation[key]["Method"];*/
+
+	string key = map_find_first(location, getExtension(_path), "default");
+	key = map_find_first(location, _path.substr(1, _path.size()), key);
 	ConfigC	method_list = location[key]["Method"];
 
 	// cout << "location : " << key << endl;
@@ -189,9 +343,9 @@ int		webserv::handlePATH(Request req)
 
 	redirect = _path;// if path is more than one entry this is bad, fix it
 	_location = _path;
-	// if (getExtension(_path) == "noext")
-	// 	redirect = "Data" + _path.substr(1, _path.size()) + ".html";
-	it = location[key].getMap().find("redirect");
+	/*if (getExtension(_path) == "noext")
+		redirect = "Data" + _path.substr(1, _path.size()) + ".html";*/
+	map<string, ConfigC>::iterator it = location[key].getMap().find("redirect");
 	bool red = false;
 	if (it != location[key].getMap().end())
 	{

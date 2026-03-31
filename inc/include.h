@@ -44,3 +44,5 @@ string	desencodeming(string s);
 string	percentDecoder(string);
 string	getExtension(string file);
 string	creaType(string x);
+string	creaExt(string type);
+string	map_find(map<string, string>, string tofind, string todef);// quick find with default

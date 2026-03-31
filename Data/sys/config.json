@@ -33,6 +33,10 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
 			},
+			"/Title":
+			{
+				"Method": ["GET"]
+			},
 			"/Cgi":
 			{
 				"Cgi": true

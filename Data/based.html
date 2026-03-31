@@ -51,8 +51,16 @@
 </div>
 {{END_DEFAULT}}
 <a href="/Title" class="link">Title</a>
-<form method="POST">
-	<input type="text" name="name">
+<form method="POST" enctype="multipart/form-data">
+	<input type="file" name="multi">
+	<input type="submit">
+</form>
+<form method="POST" enctype="application/x-www-form-urlencoded">
+	<input type="file" name="appli">
+	<input type="submit">
+</form>
+<form method="POST" enctype="text/plain">
+	<input type="file" name="plain">
 	<input type="submit">
 </form>
 <script>

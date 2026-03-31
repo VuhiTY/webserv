@@ -108,6 +108,16 @@ int	ConfigC::toJson(string file)
 	return (0);
 }
 
+string	map_find_first(map<string, ConfigC> m, string tofind, string todef)
+{
+	if (m.empty())
+		return (todef);
+	map<string, ConfigC>::iterator it = m.find(tofind);
+	if (it == m.end())
+		return (todef);
+	return (it->first);
+}
+
 void					ConfigC::setType(TYPE t)	{ type = t;		}
 ConfigC::TYPE			ConfigC::getType()			{ return (type);}
 map<string, ConfigC>&	ConfigC::getMap()			{ return (m);	} //NON CONST!!!

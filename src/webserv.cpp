@@ -122,7 +122,7 @@ int	webserv::init(string p)//implement multiple ports pls
 
 	//res[p] gets created on the spot
 	res[p] = NULL;
-	if (0 > getaddrinfo(NULL, p.c_str(), &hints, &(res[p]))) //dont forget to freeaddr//NULL can be replaced by "localhost"
+	if (0 > getaddrinfo("127.0.0.1", p.c_str(), &hints, &(res[p]))) //dont forget to freeaddr//NULL can be replaced by "localhost"
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
 	if (0 > bind(s, res[p]->ai_addr, res[p]->ai_addrlen))
 		return (close(s), freeaddrinfo(res[p]), cerr << "bind() failed in init" << endl, 1);
@@ -237,7 +237,7 @@ int webserv::onReceive() //read message => Disconnect or other
 	if (buff.empty())
 		onDisconnect();
 	else
-		_req.push_back(Request(buff.c_str()));
+		_req.push_back(Request(buff.c_str(), buff.size()));
 	return (0);
 }
 
@@ -265,14 +265,31 @@ int webserv::handleRequests(Request req)
 	_cookie.clear();// Reset cookies
 
 	// req.printRequest(); cout << endl << endl;
-	sessionId = "";
+	/*sessionId = "";
 	map<string, string>	gotCookies = req.getCookies();
 	if (!gotCookies.empty())
 	{
 		map<string, string>::iterator it = gotCookies.find("sessionId");
 		if (it != gotCookies.end())
 			sessionId = it->second;
-	}// Catches current session
+	}*/// Catches current session
+	sessionId = map_find(req.getCookies(), "sessionId", "");
+	if (!session_user_exist())
+	{
+		map<string, string>	cook = req.getCookies();
+		_cookie.clear();
+		for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
+		{
+			if (it->first == "theme")
+				continue ;
+			string	content = "Set-Cookie: ";
+			content += it->first;
+			content += "=";
+			content += it->second;
+			content += "; Max-Age=0; Path=/";
+			_cookie.push_back(content);
+		}
+	}// clears non-theme cookies upon respawn
 
 	try
 	{
