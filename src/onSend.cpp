@@ -219,7 +219,10 @@ int	webserv::onSend(string file, string c, int h, Request& req)
 		cout << "needed to send: " << req.getToSend().size() - wr << endl; 
 		req.sizeSent(wr);
 		if (!(req.getSock().events & POLLOUT))
+		{
 			req.getSock().events |= POLLOUT;
+			m[isock].events |= POLLOUT;
+		}
 		return 1;
 	}
 	if (y > 0)

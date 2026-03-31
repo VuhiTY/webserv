@@ -330,26 +330,23 @@ int webserv::handleRequests(Request& req)
 
 int webserv::run_error_handling(short ev)
 {
-	if (ev == 0) //not me
-		return (0);
-	if (ev & (POLLERR | POLLNVAL))
-	{
-		cerr << "revents failed in run" << endl;
-		return (1);
-	}
-	if (ev & POLLHUP)
-	{
-		onDisconnect();
-		return (0);
-	}
-	return (0);
+    if (ev == 0) //not me
+        return (1);
+    if (ev & (POLLERR | POLLNVAL))
+    {
+        cerr << "revents failed in run" << endl;
+        return (2);
+    }
+    if (ev & POLLHUP)
+    {
+        onDisconnect();
+        return (1);
+    }
+    return (0);
 }
 
 int webserv::run_execution()
 {
-	// if (m[isock].revents == 0)
-	// 	return 0;
-
 	int co = false; //new connection?
 	for (vector<int>::iterator it = sl.begin(); it != sl.end(); it++)
 	{
@@ -361,15 +358,12 @@ int webserv::run_execution()
 	}
 	if (co == false) //receive msg
 	{
+		bool newreq = false;
 		vector<Request>::iterator it;
 		for (it = _req.begin(); it != _req.end(); it++)
 		{
-			// cout << it->getSock().fd << ": ";
-		// cout << it->getPath() << endl;
 			if (it->getSock().fd == m[isock].fd)
-			{
-					break;
-			}
+				break;
 		}
 		if (it == _req.end())
 		{
@@ -381,14 +375,22 @@ int webserv::run_execution()
 		if (it->getSentSize() == 0)
 		{
 			if (!it->isComplete())
+			{
+				newreq = true;
 				onReceive(*it);
+			}
 			if (it->isComplete())
 			{
+				m[isock].events |= POLLOUT;
 				it->HTTParse();
 			}
 		}
-		if (it->isComplete() && handleRequests(*it) == 0)
+		if (newreq == false && it->isComplete() && handleRequests(*it) == 0)
 		{
+			if (m[isock].events & POLLOUT)
+				m[isock].events -= POLLOUT;
+			if (it->getSock().events & POLLOUT)
+				it->getSock().events -= POLLOUT;
 			_req.erase(it);
 			return 0;
 		}
@@ -412,10 +414,11 @@ int webserv::run()
 			// short ev = m[isock].revents;
 			if (!_cgi.empty())
 				cgiCheck();
-			if (run_error_handling(m[isock].revents) != 0)
-				return (1);
-			if (run_execution() == 1)
-				continue;
+			int st = run_error_handling(m[isock].revents);
+            if (st == 2)
+                return (1);
+            if (st == 1 || run_execution() == 1)
+                continue;
 		}
 	}
 	return (0);
