@@ -76,8 +76,9 @@ int webserv::handleLOGOUT(Request req)
 	if (!found)
 		return (204);
 	found->save("Data/users/");
-	redirect = "Data/sys/scss.json";// wrong lol
-	redirect = c[getSp()]["Localisation"]["/"]["redirect"].getStr();
+	// redirect = "Data/sys/scss.json";// wrong lol //............................ (from salami)
+	redirect = c[getSp()]["Location"]["/"]["redirect"].getStr();
+	_location = "/";
 	vector<Session>	new_ses;
 	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
 	{
@@ -144,6 +145,7 @@ int webserv::handleLOGIN(string _body)
 
 	// redirect = "Data/Title.html";
 	redirect = "Data/sys/scss.json";
+	_location = "Data/sys/scss.json";
 	// Create session and add to list
 	for (size_t i = 0; i < _usr.size(); i++)
 	{
@@ -210,6 +212,7 @@ int	webserv::handleSIGNUP(string filename, string path, string b)
 	new_file << "}" << endl;
 	new_file.close();*/
 	redirect = "Data/sys/scss.json";
+	_location = "/sys/scss.json";
 	return (201);
 }
 

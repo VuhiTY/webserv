@@ -14,7 +14,7 @@ void Request::execPy(int socket, string path)
 		const_cast<char*>("/usr/bin/python3"), // argv[0]
 		const_cast<char*>(path.c_str()),      // argv[1]
 		NULL	};
-
+ 
 		dup2(socket, STDOUT_FILENO);
 		execve("/usr/bin/python3", argv, NULL);
 		strerror(errno);
@@ -22,32 +22,34 @@ void Request::execPy(int socket, string path)
 	}
 }
 
-int webserv::handleGET(string path)
+int webserv::handleGET(string path, string dir)
 {
 	string ext = getExtension(path);
-
 	struct stat st;
 
-	if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
+	if (stat(dir.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
 	{
 		int code = 200;
-		if ((access(path.c_str(), R_OK) != 0 || access(path.c_str(), X_OK) != 0) /
-			path.find("../") != std::string::npos)
+		if ((access(dir.c_str(), R_OK) != 0 || access(dir.c_str(), X_OK) != 0) || dir.find("../") != std::string::npos)
 			return (403);
-		if (path[path.size() - 1] != '/')
+		if (dir[dir.size() - 1] != '/')
 		{
 			code = 301;
-			path += "/";
+			dir += "/";
+			_location = "/";
 		}
-		path += "index.html";
-		if (access(path.c_str(), F_OK) != 0)
-			return (403);
-		redirect = path;
+		// path += "index.html";
+		// if (access(path.c_str(), F_OK) != 0)
+		// 	return (403);
+		// cout << redirect << endl;
+		// redirect = path;
+		redirect = c[getSp()]["Home"].getStr();;
+		_dir = dir;
 		return (code);
 	}
 	// checking if file exists or if file has no extension
 	std::ifstream file(path.c_str());
-	if (!file || ext == "noext")// if not, send 404
+	if (!file /*|| ext == "noext"*/)// if not, send 404
 		return (404);
 
 	if (ext == ".py")
@@ -147,6 +149,8 @@ int		webserv::handlePATH(Request req)
 	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
+	// req.printRequest();
+	// cout << endl << endl;
 	// strict paths/extensions
 	// config paths/extensions
 	// built  paths (from directory)
@@ -164,17 +168,17 @@ int		webserv::handlePATH(Request req)
 		return (handleSIGNOUT(req));
 
 	// assign default method_list, check for extension and assign, check for full path and assign
-	// If localisation isn't found, default isn't found, Method isn't found, everything goes boom rn
+	// If location isn't found, default isn't found, Method isn't found, everything goes boom rn
 	// All those problems should be fixed by check_default()
-	map<string, ConfigC> localisation = c[getSp()]["Localisation"].getMap();
+	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string	key = "default";
-	map<string, ConfigC>::iterator it = localisation.find(getExtension(_path));
-	if (it != localisation.end())
+	map<string, ConfigC>::iterator it = location.find(getExtension(_path));
+	if (it != location.end())
 		key = it->first;
-	it = localisation.find(_path.substr(1, _path.size()));
-	if (it != localisation.end())
+	it = location.find(_path.substr(1, _path.size()));
+	if (it != location.end())
 		key = it->first;
-	ConfigC	method_list = localisation[key]["Method"];
+	ConfigC	method_list = location[key]["Method"];
 
 	// cout << "location : " << key << endl;
 
@@ -184,24 +188,27 @@ int		webserv::handlePATH(Request req)
 	// cout << "method approved" << endl;
 
 	redirect = _path;// if path is more than one entry this is bad, fix it
-	if (getExtension(_path) == "noext")
-		redirect = "Data" + _path.substr(1, _path.size()) + ".html";
-	it = localisation[key].getMap().find("redirect");
+	_location = _path;
+	// if (getExtension(_path) == "noext")
+	// 	redirect = "Data" + _path.substr(1, _path.size()) + ".html";
+	it = location[key].getMap().find("redirect");
 	bool red = false;
-	if (it != localisation[key].getMap().end())
+	if (it != location[key].getMap().end())
 	{
-		redirect = localisation[key]["redirect"].getStr();
+		redirect = location[key]["redirect"].getStr();
 		red = true;
 	}
 
+	// cout << "location '" << _location << "'" << endl;
 	// cout << "Will get from '" << redirect << "'" << endl;
 	if (method == "GET" || method == "HEAD")
-		code = handleGET(redirect);// onSend() << code << file(path);
+		code = handleGET(redirect, _path);// onSend() << code << file(path);
 	else if (method == "POST")
 		code = handlePOST(req, red);// file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
 		code = handleDELETE(redirect);// rm path.file; onSend() << code;
 	else
 		code = 405;
+	// cout << redirect << endl;
 	return (code);
 }

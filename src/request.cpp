@@ -113,7 +113,7 @@ void Request::_cookieParse()
 	string key;
 	string val;
 
-	for (int i = 0; cookies[i]; i++)
+	for (size_t i = 0; i < cookies.size(); i++)
 	{
 		while (std::isspace(cookies[i]))
 			i++;
@@ -123,7 +123,7 @@ void Request::_cookieParse()
 			key += cookies[i];
 			i++;
 		}
-		if (cookies[i] && cookies[i] == '=' && cookies[i + 1])
+		if (cookies[i] && cookies[i] == '=' && i < (cookies.size() - 1))
 		{
 			i++;
 			while (cookies[i] && cookies[i] != ';' && cookies[i] != '\r' && cookies[i + 1] != ' ')
@@ -137,6 +137,30 @@ void Request::_cookieParse()
 		key.clear();
 		val.clear();
 	}
+	// for (int i = 0; cookies[i]; i++)
+	// {
+	// 	while (std::isspace(cookies[i]))
+	// 		i++;
+
+	// 	while (cookies[i] && cookies[i] != '=')
+	// 	{
+	// 		key += cookies[i];
+	// 		i++;
+	// 	}
+	// 	if (cookies[i] && cookies[i] == '=' && cookies[i + 1])
+	// 	{
+	// 		i++;
+	// 		while (cookies[i] && cookies[i] != ';' && cookies[i] != '\r' && cookies[i + 1] != ' ')
+	// 		{
+	// 			val += cookies[i];
+	// 			i++;
+	// 		}
+	// 	}
+	// 	if (!key.empty() && !val.empty())
+	// 		_cookies[key] = val;
+	// 	key.clear();
+	// 	val.clear();
+	// } // i keep this just in case but hum bye bye
 }
 
 /// GETTERS

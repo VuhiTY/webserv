@@ -44,7 +44,7 @@ void	webserv::check_default(ConfigC& dc)
 		d.at("PageNotFound").get<string>();
 		d.at("Database").get<string>();
 		d.at("Home").get<string>();
-		map<string, ConfigC> l = d.at("Localisation").get<map<string, ConfigC> >();
+		map<string, ConfigC> l = d.at("Location").get<map<string, ConfigC> >();
 			l.at("default").get<map<string, ConfigC> >();
 			check_default_local(l["default"]);
 			for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
@@ -56,16 +56,23 @@ void	webserv::check_default(ConfigC& dc)
 				check_default_local(newc);
 				l[it->first] = newc;
 			}
-		d["Localisation"].getMap() = l;
+		d["Location"].getMap() = l;
 }
 
 //"0.0.0.0", 54000 => default values to put in config
 //Ipa is useless, port is used and should be reusable, need to save every res and all their binded s
 webserv::webserv(ConfigC config) : c(config)
 {
+	pollfd stdin_fd;
+	stdin_fd.fd = 0; // STDIN_FILENO
+	stdin_fd.events = POLLIN;
+	stdin_fd.revents = 0;
+	m.push_back(stdin_fd);
+
 	webconfig html;
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
+	_dir = "./";
 	codes = html.parse(&e);
 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
 	check_default(ugly.at("default"));
@@ -332,17 +339,34 @@ int webserv::run_error_handling(short ev)
 
 int webserv::run()
 {
+	char buffer[10];
+	ssize_t n = 0;
 	errno = 0;
 	int cw = 0; //clients waiting
 	while (1) //beautiful server
 	{
+		// _dir = "./";
 		cw = poll(m.data(), m.size(), (1 * 60 * 1000)); //time is 1min but default should be in config
 		if (cw < 0)
 			return (cerr << "Poll failed" << endl, 1);
 		if (cw == 0)
-			return (cout << "server timeout (programmed)" << endl, 0);
+			continue ;
 		for (isock = 0; isock < (int)m.size(); isock++) //check connection belongs to who
 		{
+			if (m[isock].fd == 0 && (m[isock].revents & POLLIN))
+			{
+				n = read(0, buffer, sizeof(buffer) - 1);
+				if (n > 0)
+				{
+					buffer[n] = '\0';
+					if (n == 2 && buffer[0] == 'a' && buffer[1] == '\n')
+					{
+						cout << "Stopping server..." << endl;
+						return (0);
+					}
+				}
+				continue ;
+			}
 			// short ev = m[isock].revents;
 			if (run_error_handling(m[isock].revents) != 0)
 				return (1);

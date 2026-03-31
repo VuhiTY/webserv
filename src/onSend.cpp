@@ -53,7 +53,8 @@ void	webserv::html_template(string &content, Request req)
 	toadd.push_back("");
 	templ.push_back("LISTING");
 	activity.push_back(true);
-	toadd.push_back(listing("./"));
+	toadd.push_back(listing(_dir));
+	// cout << "MDLKMDFLDSMFLKDSMFLDSM = " << _dir << endl;
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
@@ -128,7 +129,7 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 	oss << "Cache-Control: no-cache, private\r\n";
 	if (code >= 300 && code < 400)// FIX THIS DUMBASS BC LOGOUT TO LOGIN DIES
 	//	oss << "Location: /\r\n";
-	 	oss << "Location: " << file << "\r\n"; // gotta update this to put URI instead (and its not exactly the file itself but the change in the request (i.e. '/directory' -> '/directory/')) // long ass comment
+	 	oss << "Location: " << _location << "\r\n"; // gotta update this to put URI instead (and its not exactly the file itself but the change in the request (i.e. '/directory' -> '/directory/')) // long ass comment
 	// if (c == "303")
 	// 	oss << "Location: /\r\n";
 	// if (c == "301")
@@ -166,6 +167,7 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	if (h == 0)
 		oss << content;
 	string msg = oss.str();
+	// cout << msg << endl << "-----------------------------------------" << endl;
 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
@@ -200,6 +202,8 @@ int	webserv::onSend(string file, string c, int h, Request req)
 	}
 
 	string html = oss.str();
+
+	// cout << html << endl << "-----------------------------------------" << endl;
 
 	int wr = send(m[isock].fd, html.data(), html.size(), 0);
 	if (wr < static_cast<int>(html.size()))
