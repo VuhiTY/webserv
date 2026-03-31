@@ -9,9 +9,17 @@ class Request
 		string _method;
 		string _path;
 		string _HTTPVersion;
+
 		map<string, string> _headers;
 		map<string, string> _cookies;
 		string _body;
+
+		bool _isComplete;
+		string _toSend;
+		size_t _sentSize;
+		string _buff;
+
+		pollfd _sock;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
@@ -25,10 +33,21 @@ class Request
 		const map<string, string>& getHeaders();
 		const map<string, string>& getCookies();
 		const string& getBody();
+		string& getToSend();
+		size_t getSentSize();
+		string& getBuff();
+		pollfd& getSock();
 
+		// setters
+		void setToSend(string);
+		void sizeSent(int);
+	
 		// member functions
 		int printRequest();
 		int isvalid() const;
+		bool isComplete();
+		void complete();
+		void HTTParse();
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);
@@ -36,9 +55,9 @@ class Request
 		// int handleDELETE();
 		// int handleLOGIN();
 		// int	handlePOSTsignup();
-		void execPy(int socket, string path);
+		pid_t execPy(int socket, string path);
 
 		// constructors
 		Request();
-		Request(const char* buf, size_t buf_size);
+		Request(pollfd sock);
 };
