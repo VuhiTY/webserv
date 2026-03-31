@@ -6,8 +6,14 @@
 		"PageNotFound": "Data/errors_html/404.html",
 		"Database": "Data/database",
 		"Home": "Data/based.html",
-		"Localisation":
+		"Page": "Data/Pages",
+		"Listing": true,
+		"Upload": true,
+		"ClientMaxBodySize": 2048,
+		"Method": ["GET", "POST", "DELETE"],
+		"Location":
 		{
+
 			"default":
 			{
 				"Method": ["GET", "POST", "DELETE"],
@@ -40,6 +46,14 @@
 				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
 				"ClientMaxBodySize": 70000,
 				"Method": ["GET"]
+			},
+			"/Title":
+			{
+				"redirect": "Data/Title.html"
+			},
+			"/Login":
+			{
+				"redirect": "Data/Login.html"
 			}
 		}
   	},

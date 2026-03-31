@@ -12,7 +12,7 @@
 		"Upload": true,
 		"ClientMaxBodySize": 2048,
 		"Method": ["GET", "POST", "DELETE"],
-		"Localisation":
+		"Location":
 		{
 			"default":
 			{

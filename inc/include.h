@@ -38,6 +38,7 @@ using std::exception;
 using std::ostringstream;
 using std::stringstream;
 
+int		ft_strlen(char *s);
 string	encodeming(string s);
 string	desencodeming(string s);
 string	percentDecoder(string);
