@@ -195,15 +195,20 @@ int	webserv::onDisconnect() //remove socket from master[]
 static int	ConLen(string buff)
 {
 	stringstream ss;
-	string	cl = "Content-Length: ";
+	string	cl = "Content-Length:";
 	int		d = -1;
 	size_t	pos = buff.find(cl);
 	if (pos != string::npos)
 	{
 		pos += cl.length();
-		for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
-			ss << buff[l];
-		ss >> d;
+		if (buff[pos] == ' ' || (buff[pos] <= '9' && buff[pos] >= '0'))
+		{
+			if (buff[pos] == ' ')
+				pos++;
+			for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
+				ss << buff[l];
+			ss >> d;
+		}
 	}
 	return (d);
 }

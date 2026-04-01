@@ -45,7 +45,7 @@ int webserv::handleGET(string path, string dir)
 		// 	return (403);
 		// cout << redirect << endl;
 		// redirect = path;
-		redirect = c[getSp()]["Home"].getStr();;
+		redirect = c[getSp()]["Home"].getStr();
 		_dir = dir;
 		return (code);
 	}
@@ -232,8 +232,17 @@ int	webserv::handlePOST(Request req, bool red)
 	bool print = false;
 	if (print)
 		req.printRequest();
-	string type, fulltype;
+	string type, fulltype, contentlength, bd(req.getBody());
 	map<string, string>	gotHeads = req.getHeaders();
+	stringstream ss;
+	size_t	cl;
+	contentlength = map_find(gotHeads, "Content-Length", "");
+	ss << contentlength;
+	ss >> cl;
+	if (cl < bd.size())
+		bd = bd.substr(0, cl);
+	if (cl == 0)
+		return (200);
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
 		return (415);
@@ -245,9 +254,9 @@ int	webserv::handlePOST(Request req, bool red)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
 	int code = 415;// default to unsupported media type
 	if (type == "multipart/form-data")
-		code = handlePOSTmultipart(fulltype, req.getBody());
+		code = handlePOSTmultipart(fulltype, bd);
 	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
-		code = handlePOSTwrite("", ext, req.getBody());
+		code = handlePOSTwrite("", ext, bd);
 
 	if (code != 0)
 		return (code);// error
@@ -304,8 +313,8 @@ int		webserv::handlePATH(Request req)
 	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
-	req.printRequest();
-	cout << endl << endl;
+	// req.printRequest();
+	// cout << endl << endl;
 	// strict paths/extensions
 	// config paths/extensions
 	// built  paths (from directory)

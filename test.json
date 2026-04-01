@@ -52,7 +52,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
+				"Method" : ["GET"],
 				"Upload" : 0,
 				"redirect" : "Data/Title.html"
 			},
@@ -134,7 +134,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
+				"Method" : ["GET"],
 				"Upload" : 0,
 				"redirect" : "Data/Title.html"
 			},
@@ -216,7 +216,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
+				"Method" : ["GET"],
 				"Upload" : 0,
 				"redirect" : "Data/Title.html"
 			},
@@ -273,6 +273,7 @@
 			},
 			"/Title" : 
 			{
+				"Method" : ["GET"],
 				"redirect" : "Data/Title.html"
 			},
 			"/ztest" : 
