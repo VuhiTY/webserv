@@ -125,10 +125,10 @@ int handlePOSTwrite(string filename, string ext, string file_data)
 
 	std::ofstream new_file(path.c_str(), std::ios::binary);// always open in binary for safety
 	if (!new_file.is_open())
-		return 500;
+		return 0;
 	new_file.write(file_data.data(), file_data.size());
 	new_file.close();
-	return (0);
+	return (1);
 }
 
 int handlePOSTmultipart(string type, string body)
@@ -158,6 +158,7 @@ int handlePOSTmultipart(string type, string body)
 	if (boundary_start == string::npos || boundary_last == string::npos)
 		return (400);
 	boundary_end = body.find(boundary, boundary_start + 1);
+	int wrote = 0;
 	while (boundary_end != string::npos)
 	{
 		// extract subrequest headers
@@ -206,7 +207,8 @@ int handlePOSTmultipart(string type, string body)
 				filename = filename.substr(0, filename.find(found_ext));
 				extension = found_ext;
 			}
-			filename = "Data/database/" + filename;
+			if (!filename.empty())
+				filename = "Data/database/" + filename;
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
@@ -215,13 +217,14 @@ int handlePOSTmultipart(string type, string body)
 		string	subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
 		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
 			subbody.erase(subbody.size() - 2, 2);
-		handlePOSTwrite(filename, extension, subbody);
+		if (!subbody.empty() && handlePOSTwrite(filename, extension, subbody))
+			wrote = 1;
 
 		//repeat
 		boundary_start = boundary_end;
 		boundary_end = body.find(boundary, boundary_start + 1);
 	}
-	return (0);
+	return (200 + wrote);
 }
 
 int	webserv::handlePOST(Request req, bool red)
@@ -246,21 +249,27 @@ int	webserv::handlePOST(Request req, bool red)
 	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
 		code = handlePOSTwrite("", ext, req.getBody());
 
-	if (code != 0)
+	if (code >= 400)
 		return (code);// error
 
+	redirect = "Data/based.html";//harcoded to not conflict with listing
+	//_location = "./";
+	return (code);
+	red = true;
 	if (red)// redirect or nah
 		return (303);
-	return (201);
+	return (code);
 }
 
 int webserv::handleDELETE(string _path)
 {
+	cout << "Attempt DELETE '" << _path << "'" << endl;
 	// string	_path = req.getPath();
-	string filename = "Data/database/";
-	filename += _path.substr(1, _path.size() - 1);
-	filename += ".json";
+	string safety = "Data/database";
+	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
+	if (mama.find(safety) == string::npos || filename.find_last_of("/") == filename.size() - 1)
+		return (401);// Block non database deletions and directory deletions
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
 	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)

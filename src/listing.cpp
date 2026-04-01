@@ -104,7 +104,7 @@ string	webserv::listing(string path)
 {
 	stringstream				ss;
 	vector<fileInfos>			fi = fileInfosFinder(path);
-	ss << "<table>\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
+	ss << "<table class=\"listingTEMPLATE\">\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
 	for (size_t k = 0; k < fi.size(); k++)
 		ss << "<tr><td><a href=\"" << pathing(path, fi[k].getPath(), fi[k].getDih()) << "\">" << fi[k].getPath() << (fi[k].getDih() ? "/ " : " ") << "</a></td><td>" << fi[k].getSize() * 0.00125 << "kb</td></tr>\n";
 	ss << "</table>\n";
