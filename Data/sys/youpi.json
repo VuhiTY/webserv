@@ -1,0 +1,68 @@
+{
+	"port" : ["54000", "55000", "56000"],
+	"default" :
+	{
+		"PageIsDirectory": "Data/errors_html/400.html",
+		"PageNotFound": "Data/errors_html/404.html",
+		"Database": "Data/database",
+		"Home": "Data/based.html",
+		"Page": "Data/Pages",
+		"Listing": true,
+		"Upload": true,
+		"ClientMaxBodySize": 2048,
+		"Method": ["GET", "POST", "DELETE"],
+		"Location":
+		{
+
+			"default":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"Cgi": false,
+				"Cgi-Path": "whatever",
+				"ClientMaxBodySize": 2048,
+				"Listing": false,
+				"Upload": false
+			},
+			"/":
+			{
+				"Method": ["GET"],
+				"redirect": "Data/based.html"
+			},
+			"*.bla":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
+			},
+			"/post_body":
+			{
+				"Method": ["GET"],
+				"redirect": "Data/Title.html",
+				"ClientMaxBodySize" : 100
+			},
+			"/directory":
+			{
+				"Method": ["GET"],
+				"root" : "YoupiBanane",
+				"redirect" : "YoupiBanane/youpi.bad_extension"
+			},
+			"/ztest":
+			{
+				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize": 70000,
+				"Method": ["GET"]
+			},
+			"/Login":
+			{
+				"redirect": "Data/Login.html"
+			}
+		}
+  	},
+	"55000" :
+	{
+		"Home" : "Data/login.html"
+  	},
+	"56000" :
+	{
+		"Home" : "Data/Title.html"
+	}
+}
