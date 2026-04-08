@@ -24,30 +24,34 @@ pid_t Request::execPy(int socket, string path)
 	return pid;
 }
 
-int webserv::handleGET(string path, string dir)
+int webserv::handleGET(string path, string dir, string index)
 {
 	string ext = getExtension(path);
 	struct stat st;
 
-	if (stat(dir.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
+	bool listing = true;
+	if (listing && stat(dir.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
 	{
+		cout << "GET found a dir" << endl;
 		int code = 200;
 		if ((access(dir.c_str(), R_OK) != 0 || access(dir.c_str(), X_OK) != 0) || dir.find("../") != std::string::npos)
 			return (403);
-		if (dir[dir.size() - 1] != '/')
+		/*if (dir[dir.size() - 1] != '/')
 		{
 			code = 301;
 			dir += "/";
 			_location = "/";
-		}
+		}*/
 		// path += "index.html";
 		// if (access(path.c_str(), F_OK) != 0)
 		// 	return (403);
 		// cout << redirect << endl;
 		// redirect = path;
-		redirect = c[getSp()]["Home"].getStr();;
+		redirect += index;
+		path += index;
+		cout << "NEW PATH " << path << endl;
 		_dir = dir;
-		return (code);
+		// return (code);
 	}
 	// checking if file exists or if file has no extension
 	std::ifstream file(path.c_str());
@@ -302,11 +306,13 @@ int		webserv::handleMETHOD(string method, ConfigC expected)
 	return (0);
 }
 
-int		webserv::handlePATH(Request req)
+int		webserv::handlePATH(Request req, int& retbody)
 {
 	int	code;
 
 	string _path = req.getPath();
+	if (_path.size() > 2 && _path[_path.size() - 1] == '/')
+		_path.erase(_path.size() - 1, 1);
 	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
@@ -316,6 +322,8 @@ int		webserv::handlePATH(Request req)
 	// config paths/extensions
 	// built  paths (from directory)
 	// simple paths (from files)
+	if (method == "HEAD")
+		retbody = false;
 
 	if (_path == "./signup" && handleMETHOD(method, "POST"))
 		return (handleSIGNUP("Data/users/", _path, req.getBody()));
@@ -328,38 +336,74 @@ int		webserv::handlePATH(Request req)
 	else if (_path == "./signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
 
-	// assign default method_list, check for extension and assign, check for full path and assign
-	// If location isn't found, default isn't found, Method isn't found, everything goes boom rn
-	// All those problems should be fixed by check_default()
+	// Should affine parameters with each path section
+	// _location == fake url (untouched)
+	// redirect == true path with all sections replaced
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
-
-	string key = map_find_first(location, getExtension(_path), "default");
-	key = map_find_first(location, _path.substr(1, _path.size()), key);
+	string truepath = ".";
+	string key = "default";
+	size_t start = 1;
+	size_t end = _path.find('/', start + 1);
+	cout << C::rgb(255, 0, 102);
+	while (end != string::npos)
+	{
+		string subpath = _path.substr(start, end - start);
+		key = map_find_first(location, subpath, key);
+		map<string, ConfigC>::iterator froot = location[key].getMap().find("root");
+		if (key == subpath && froot != location[key].getMap().end())
+			subpath = location[key]["root"].getStr().substr(location[key]["root"].getStr().substr()[0] == '.' ,location[key]["root"].getStr().size());
+		cout << "'" << subpath;
+		truepath += subpath;
+		start = end;
+		end = _path.find('/', start + 1);
+	}
+	string subpath = _path.substr(start, _path.size());
+	cout << "'" << subpath << "'" << C::e << endl;
+	key = map_find_first(location, getExtension(subpath), key);
+	key = map_find_first(location, subpath, key);
+	map<string, ConfigC>::iterator froot = location[key].getMap().find("root");
+	if (key == subpath && froot != location[key].getMap().end())
+		subpath = location[key]["root"].getStr().substr(location[key]["root"].getStr().substr()[0] == '.' ,location[key]["root"].getStr().size());
+	truepath += subpath;
+	map<string, ConfigC>::iterator findex = location[key].getMap().find("index");
+	//if last entry is a directory only
+	if (findex != location[key].getMap().end())
+		subpath = location[key]["index"].getStr().substr(location[key]["index"].getStr().substr()[0] == '.' ,location[key]["index"].getStr().size());
+	else
+		subpath.clear();
 	ConfigC	method_list = location[key]["Method"];
 
-	// cout << "location : " << key << endl;
+	cout << "FOUND IN CONFIG : " << key << endl;
 
 	if (!handleMETHOD(method, method_list))
 		return (500);
 
 	// cout << "method approved" << endl;
 
-	redirect = _path;// if path is more than one entry this is bad, fix it
+	//redirect = _path;// if path is more than one entry this is bad, fix it
+	redirect = truepath;
 	_location = _path;
-	/*if (getExtension(_path) == "noext")
-		redirect = "Data" + _path.substr(1, _path.size()) + ".html";*/
-	map<string, ConfigC>::iterator it = location[key].getMap().find("redirect");
+	// Directory handling
+	/*map<string, ConfigC>::iterator froot = location[key].getMap().find("root");
+	map<string, ConfigC>::iterator findex = location[key].getMap().find("index");
+	if (froot != location[key].getMap().end() && findex != location[key].getMap().end())
+	{
+		_location = location[key]["root"].getStr();
+		redirect = location[key]["index"].getStr();
+	}*/
+	// Normal handling, I can't tell when to handle which
+	map<string, ConfigC>::iterator fred = location[key].getMap().find("redirect");
 	bool red = false;
-	if (it != location[key].getMap().end())
+	if (fred != location[key].getMap().end())
 	{
 		redirect = location[key]["redirect"].getStr();
 		red = true;
 	}
 
-	// cout << "location '" << _location << "'" << endl;
-	// cout << "Will get from '" << redirect << "'" << endl;
+	 cout << C::y << "location '" << _location << "'" << endl;
+	 cout << "Will get from '" << redirect << "'" << C::e << endl;
 	if (method == "GET" || method == "HEAD")
-		code = handleGET(redirect, _path);// onSend() << code << file(path);
+		code = handleGET(redirect, redirect, subpath);// onSend() << code << file(path);
 	else if (method == "POST")
 		code = handlePOST(req, red);// file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
@@ -367,5 +411,7 @@ int		webserv::handlePATH(Request req)
 	else
 		code = 405;
 	// cout << redirect << endl;
+	/*if (method == "HEAD" && code == 200)
+		code = 204;*/
 	return (code);
 }

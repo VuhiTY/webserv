@@ -321,19 +321,24 @@ int webserv::handleRequests(Request& req)
 		}
 	}// clears non-theme cookies upon respawn
 
+	int retbody = true;
 	try
 	{
 		code = req.isvalid();
+		if (code == 1)
+			return (cout << "Detected empty input, trigger end of request (hardcoded)" << endl, 0);
 		if (code != 0)
 			cout << "invalid request?" << endl;
 		if (code == 0)
-			code = handlePATH(req);
+			code = handlePATH(req, retbody);
 	}
 	catch (...)
 	{
 		code = 405;
 	}
 
+
+	cout << C::y << "Execution of method returned : " << code << C::e << endl;
 	ostringstream oss;
 	oss << code;
 	if (code == 1)
@@ -343,11 +348,11 @@ int webserv::handleRequests(Request& req)
 		return (0);
 	}
 	else if (code >= 400)
-		return (onSendErr(oss.str(), 0));
+		return (onSendErr(oss.str(), retbody));
 	else if (code >= 200)
-		return (onSend(redirect, oss.str(), 0, req));
+		return (onSend(redirect, oss.str(), retbody, req));
 	else
-		return (onSendErr("500", 0));
+		return (onSendErr("500", retbody));
 }
 
 int webserv::run_error_handling(short ev)

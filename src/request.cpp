@@ -17,7 +17,15 @@ int Request::printRequest()
 
 int Request::isvalid() const
 {
+	cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
+	// hard code
+	if (_method == "0" && _path == "." && _HTTPVersion.empty())
+		return 1;
+
+
 	// checking method
+	if (_method.empty())
+		return (cout << "METHOD ERROR", 400);
 	/*if (_method.empty())
 		return 400;
 
@@ -35,11 +43,11 @@ int Request::isvalid() const
 
 	//checking path
 	if (_path.empty())
-		return 400;
+		return cout << "PATH ERROR", 400;
 
 	// checking version
 	if (_HTTPVersion != "HTTP/1.1")
-		return 400;
+		return cout << "VERSION ERROR", 400;
 
 	return 0;
 }
@@ -65,8 +73,12 @@ void Request::HTTParse()
 	_HTTPVersion = _HTTParseElement(buf);
 
 	// subsequent calls until newline return headers
+	cout << "request buffer:\n" << C::r0 << "'" << _buff.data() << "'" << C::e<< "\nstatus = ";
 	if (!*buf)
-		return ;
+	{
+		cout << C::x << "header" << endl; return ;
+	}
+	cout << C::v << "header" << endl;
 	_addHeader(_HTTParseElement(buf));
 
 	while (*buf)
@@ -95,7 +107,7 @@ void Request::HTTParse()
 		string nb(ptr, buf_size - i);
 		_body.assign(nb);
 	}*/
-	if (buf - ptr > 4)
+	if (*buf && buf - ptr > 4)
 	{
 		buf += 4;// skips "\r\n\r\n"
 		size_t i = buf - ptr;
@@ -105,6 +117,9 @@ void Request::HTTParse()
 	}
 
 	_cookieParse();
+	cout << "PARSED request:\n" << C::g0 << "'";
+	printRequest();
+	cout << "'" << C::e << endl;
 }
 
 string Request::_HTTParseElement(const char*& buf)

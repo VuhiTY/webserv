@@ -56,10 +56,10 @@ class webserv
 		int		onSendErr(string c, int);
 		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
-		int		handlePATH(Request);
+		int		handlePATH(Request, int&);
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
-		int		handleGET(string, string);
+		int		handleGET(string, string, string);
 		int		handlePOST(Request, bool);
 		int		handleDELETE(string);
 		int		switch_theme(map<string, string>);

@@ -63,6 +63,7 @@ void	webserv::html_template(string &content, Request req)
 
 string	webserv::headerMaker(string file, string c, string x, size_t l)
 {
+	cout << "Gonna make " << file << " status " << c << endl;
 	(void)file;
 	int				code = 0;
 	stringstream	ss(c);
@@ -92,8 +93,9 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 	return (oss.str());
 }
 
-int	webserv::onSendErr(string c, int h) // cuz nilde is crying
+int	webserv::onSendErr(string c, int retbody) // cuz nilde is crying
 {
+	cout << "SENDING ERROR" << endl;
 	ostringstream oss;
 	string filename = "Data/errors_html/" + c + ".html";
 	std::ifstream f(filename.c_str());
@@ -104,23 +106,27 @@ int	webserv::onSendErr(string c, int h) // cuz nilde is crying
 	{
 		ostringstream ss;
 		ss << f.rdbuf();
+		ss << "\nFROM : " << m[isock].fd << endl;
 		content = ss.str();
 	}
 	oss << headerMaker(filename, c, ".html", content.size());
 	if (oss.str().empty())
 		return (1);
-	if (h == 0)
+	if (retbody == true)
 		oss << content;
 	string msg = oss.str();
 	// cout << msg << endl << "-----------------------------------------" << endl;
+	cout << "TO : " << m[isock].fd << endl;
+	// cout << "TO : " << m[isock].fd << "\n'" << msg.data() << "' -" << msg.size() << endl;
 	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
 	if (bs < (int)msg.size())
 		cout << "Issue with send" << endl;
 	return (0);
 }
 
-string webserv::contentGen(string file, string c, int h, Request req)
+string webserv::contentGen(string file, string c, int retbody, Request req)
 {
+	cout << "Gonna send " << file << " status " << c << " + " << retbody << endl;
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
 	string content;
@@ -128,6 +134,7 @@ string webserv::contentGen(string file, string c, int h, Request req)
 	{
 		ostringstream ss;
 		ss << f.rdbuf();
+		ss << "\nFROM : " << m[isock].fd << endl;
 		content = ss.str();
 		if (ext == ".html")
 			html_template(content, req);
@@ -136,32 +143,38 @@ string webserv::contentGen(string file, string c, int h, Request req)
 	ostringstream oss;
     oss << headerMaker(file, c, ext, content.size());
 
-	if (h == 0)
+	if (retbody == true)
 	{
-		if (content.empty())
+		/*if (content.empty())
 			oss << "<h1>wtf\?\?</h1>";
-		else
+		else*/
+		if (!content.empty())
 			oss << content;
 	}
 
 	return (oss.str());
 }
 
-int	webserv::onSend(string file, string c, int h, Request& req)
+int	webserv::onSend(string file, string c, int retbody, Request& req)
 {
+	cout << "SENDING RESPONSE" << endl;
 	if (req.getSentSize() == 0)
-		req.setToSend(contentGen(file, c, h, req));
+		req.setToSend(contentGen(file, c, retbody, req));
 	else
 		req.getToSend().erase(0, req.getSentSize());
 
+	cout << "TO : " << m[isock].fd << endl;
+	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;
 	if (wr < static_cast<int>(req.getToSend().size()))
 	{
+		cout << C::m << "Will send again" << C::e << endl;
 		req.sizeSent(wr);
 		return 1;
 	}
 	req.sizeSent(wr);
+	cout << C::m << "Send all done" << C::e << endl;
 	return (0);
 }
