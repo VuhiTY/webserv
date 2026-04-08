@@ -192,11 +192,23 @@ int	webserv::onDisconnect() //remove socket from master[]
 	return (0);
 }
 
+void webserv::timeout()
+{
+	map<int, time_t>::iterator it = _timeout.begin();
+	while (it != _timeout.end())
+	{
+		time_t time = std::time(NULL);
+		if (time - it->second > FD_TIMEOUT * 1000)
+		{
+			onSendErr("408", 0);
+		}
+	}
+}
+
 static int	ConLen(string buff)
 {
 	stringstream ss;
 	string	cl = "Content-Length: ";
-	int		d = -1;
 	size_t	pos = buff.find(cl);
 	if (pos != string::npos)
 	{
@@ -410,9 +422,10 @@ int webserv::run_execution()
 		if (newreq == false && it->isComplete() && handleRequests(*it) == 0)
 		{
 			if (m[isock].events & POLLOUT)
-				m[isock].events -= POLLOUT;
+				m[isock].events -= POLLOUT; // removing POLLOUT so poll doesnt loop on this socket anymore
 			if (it->getSock().events & POLLOUT)
 				it->getSock().events -= POLLOUT;
+			_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
 			_req.erase(it);
 			return 0;
 		}

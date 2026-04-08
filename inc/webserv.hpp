@@ -9,6 +9,8 @@
 #include "webconfig.hpp"
 #include "cgi.hpp"
 
+#define FD_TIMEOUT 1
+
 class webserv
 {
 	private:
@@ -33,11 +35,13 @@ class webserv
 		string					sessionId;
 		string					_location; // Pathrick my beloved...
 		string					indexFile;
+		map<int, time_t>		_timeout;
 
 		int isock;
 
 		int 	handleRequests(Request&);
 		string 	contentGen(string, string, int, Request);
+		void	timeout();
 
 	public:
 
