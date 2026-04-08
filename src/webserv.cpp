@@ -344,7 +344,7 @@ int webserv::handleRequests(Request& req)
 	oss << code;
 	if (code == 1)
 	{
-		_cgi.push_back(req.execPy(m[isock].fd, req.getPath()));
+		_cgi.push_back(req.execPy(m[isock].fd, redirect));
 		onDisconnect();
 		return (0);
 	}

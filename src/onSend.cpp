@@ -89,7 +89,6 @@ string	webserv::headerMaker(string file, string c, string x, size_t l, Request r
 
 string webserv::contentGenErr(string filename, string c, int h, Request req)
 {
-
 	ostringstream oss;
 	string content;
 	std::ifstream f(filename.c_str());

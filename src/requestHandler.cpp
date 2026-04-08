@@ -4,21 +4,70 @@
 
 pid_t Request::execPy(int socket, string path)
 {
+	int in_pipe[2];
+	int out_pipe[2];
+
+	cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
+	pipe(in_pipe);
+	pipe(out_pipe);
+
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
-		string script = "/usr/bin/python3 " + path;
+		// CHILD
 
-		char *const argv[] = {
-		const_cast<char*>("/usr/bin/python3"), // argv[0]
-		const_cast<char*>(path.c_str()),      // argv[1]
-		NULL	};
- 
-		dup2(socket, STDOUT_FILENO);
-		execve("/usr/bin/python3", argv, NULL);
-		strerror(errno);
+		dup2(in_pipe[0], STDIN_FILENO);
+		dup2(out_pipe[1], STDOUT_FILENO);
+
+		close(in_pipe[1]);
+		close(out_pipe[0]);
+
+		char *argv[] = {
+			(char*)"/usr/bin/python3",
+			(char*)path.c_str(),
+			NULL
+		};
+
+		stringstream ss;
+		ss << _body.size();
+		string cl = "CONTENT_LENGTH=" + ss.str();
+		string pi = "PATH_INFO=" + path;
+
+		char *envp[] = {
+			(char*)"REQUEST_METHOD=POST",
+			(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
+			(char*)"SERVER_PROTOCOL=HTTP/1.1",
+			(char*)pi.c_str(),
+			(char*)cl.c_str(),
+			NULL
+		};
+
+		execve(path.c_str(), argv, envp);
 		exit(1);
+	}
+	else
+	{
+		// PARENT
+
+		close(in_pipe[0]);
+		close(out_pipe[1]);
+
+		// 🔥 envoyer body
+		write(in_pipe[1], _body.c_str(), _body.size());
+		close(in_pipe[1]);
+
+		// 🔥 lire réponse
+		char buffer[4096];
+		int n = read(out_pipe[0], buffer, sizeof(buffer));
+
+		string output(buffer, n);
+
+		cout << "n = " << buffer << endl;
+		send(socket, output.c_str(), output.size(), 0);
+
+		close(out_pipe[0]);
+		waitpid(pid, NULL, 0);
 	}
 
 	return pid;
