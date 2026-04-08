@@ -258,6 +258,7 @@ int webserv::onReceive(Request& req) // read message and put it into request
 		else
 			return 1;
 	}
+	// cout << buffer << endl;
 	if (len == 0)
 		onDisconnect();
 	req.getBuff().append(buffer, len);
@@ -348,11 +349,11 @@ int webserv::handleRequests(Request& req)
 		return (0);
 	}
 	else if (code >= 400)
-		return (onSendErr(oss.str(), 0));
+		return (onSendErr(oss.str(), 0, req));
 	else if (code >= 200)
 		return (onSend(redirect, oss.str(), 0, req));
 	else
-		return (onSendErr("500", 0));
+		return (onSendErr("500", 0, req));
 }
 
 int webserv::run_error_handling(short ev)

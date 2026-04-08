@@ -28,14 +28,14 @@
 				"Method": ["GET"],
 				"redirect": "Data/based.html"
 			},
-			"*.bla":
+			".bla":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
 			},
 			"/post_body":
 			{
-				"Method": ["GET"],
+				"Method": ["POST"],
 				"redirect": "Data/Title.html",
 				"ClientMaxBodySize" : 100
 			},

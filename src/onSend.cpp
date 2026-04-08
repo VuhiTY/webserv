@@ -61,7 +61,7 @@ void	webserv::html_template(string &content, Request req)
 	}
 }
 
-string	webserv::headerMaker(string file, string c, string x, size_t l)
+string	webserv::headerMaker(string file, string c, string x, size_t l, Request req)
 {
 	(void)file;
 	int				code = 0;
@@ -69,7 +69,7 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 	ostringstream	oss;
 	ss >> code;
 	if (codes.getMap().find(c) == codes.getMap().end())
-		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0), oss.str());
+		return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0, req), oss.str());
 	oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
 	oss << "Cache-Control: no-cache, private\r\n";
 	if (code >= 300 && code < 400)
@@ -87,30 +87,44 @@ string	webserv::headerMaker(string file, string c, string x, size_t l)
 	return (oss.str());
 }
 
-int	webserv::onSendErr(string c, int h) // cuz nilde is crying
+string webserv::contentGenErr(string filename, string c, int h, Request req)
 {
+
 	ostringstream oss;
-	string filename = "Data/errors_html/" + c + ".html";
-	std::ifstream f(filename.c_str());
-	if (f.fail())
-		return (cerr << "no error.html found !!!" << endl, 1);
 	string content;
+	std::ifstream f(filename.c_str());
 	if (f)
 	{
 		ostringstream ss;
 		ss << f.rdbuf();
 		content = ss.str();
 	}
-	oss << headerMaker(filename, c, ".html", content.size());
-	if (oss.str().empty())
-		return (1);
+	oss << headerMaker(filename, c, ".html", content.size(), req);
 	if (h == 0)
 		oss << content;
-	string msg = oss.str();
-	// cout << msg << endl << "-----------------------------------------" << endl;
-	int bs = send(m[isock].fd, msg.c_str(), msg.size(), 0);
-	if (bs < (int)msg.size())
-		cout << "Issue with send" << endl;
+	// cout << oss.str() << endl;
+	return (oss.str());
+}
+
+int	webserv::onSendErr(string c, int h, Request& req) // cuz nilde is crying
+{
+	string filename = "Data/errors_html/" + c + ".html";
+	std::ifstream f(filename.c_str());
+	if (f.fail())
+		return (cerr << "no error.html found !!!" << endl, onSendErr("500", h, req));
+	if (req.getSentSize() == 0)
+		req.setToSend(contentGenErr(filename, c, h, req));
+	else
+		req.getToSend().erase(0, req.getSentSize());
+	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
+	if (wr < 0)
+		cerr << "write error" << endl;
+	if (wr < static_cast<int>(req.getToSend().size()))
+	{
+		req.sizeSent(wr);
+		return 1;
+	}
+	req.sizeSent(wr);
 	return (0);
 }
 
@@ -136,7 +150,7 @@ string webserv::contentGen(string file, string c, int h, Request req)
 	}
 
 	ostringstream oss;
-    oss << headerMaker(file, c, ext, content.size());
+    oss << headerMaker(file, c, ext, content.size(), req);
 
 	if (h == 0)
 			oss << content;

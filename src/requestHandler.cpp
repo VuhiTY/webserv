@@ -230,6 +230,8 @@ int handlePOSTmultipart(string type, string body)
 int	webserv::handlePOST(Request req, bool red)
 {
 	bool print = false;
+	// if (req.code == 1)
+	// 	return (200);
 	if (print)
 		req.printRequest();
 	string type, fulltype, contentlength, bd(req.getBody());

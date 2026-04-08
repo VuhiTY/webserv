@@ -6,20 +6,20 @@
 class Request
 {
 	private:
-		string _method;
-		string _path;
-		string _HTTPVersion;
+		string	_method;
+		string	_path;
+		string	_HTTPVersion;
 
-		map<string, string> _headers;
-		map<string, string> _cookies;
-		string _body;
+		map<string, string>	_headers;
+		map<string, string>	_cookies;
+		string	_body;
 
-		bool _isComplete;
-		string _toSend;
-		size_t _sentSize;
-		string _buff;
+		bool	_isComplete;
+		string	_toSend;
+		size_t	_sentSize;
+		string	_buff;
 
-		pollfd _sock;
+		pollfd	_sock;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
