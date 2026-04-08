@@ -178,7 +178,8 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 
 int	webserv::onDisconnect() //remove socket from master[]
 {
-	// cout << "Disconnect" << endl; //ERROR NOT TRIGGERED
+	// cout << "Disconnected " << m[isock].fd << endl; //ERROR NOT TRIGGERED
+	_timeout.erase(_timeout.find(m[isock].fd));
 	close(m[isock].fd);
 	vector<pollfd>	n;
 	vector<int>		ni;
@@ -198,10 +199,33 @@ void webserv::timeout()
 	while (it != _timeout.end())
 	{
 		time_t time = std::time(NULL);
-		if (time - it->second > FD_TIMEOUT * 1000)
+		if (time - it->second > FD_TIMEOUT)
 		{
-			onSendErr("408", 0);
+			for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); it2++)
+			{
+				if (it2->fd == it->first)
+				{
+					vector<Request>::iterator reqit = _req.begin();
+					while (reqit != _req.end())
+					{
+						if (reqit->getSock().fd == it2->fd)
+							break;
+						reqit++;
+					}
+					if (reqit != _req.end())
+						break;
+
+					Request req(*it2);
+					req.setCode(408);
+					req.getSock().events |= POLLOUT;
+					_req.push_back(req);
+
+					it2->events |= POLLOUT;
+					break;
+				}
+			}
 		}
+		it++;
 	}
 }
 
@@ -209,6 +233,7 @@ static int	ConLen(string buff)
 {
 	stringstream ss;
 	string	cl = "Content-Length: ";
+	int d = -1;
 	size_t	pos = buff.find(cl);
 	if (pos != string::npos)
 	{
@@ -302,64 +327,56 @@ string webserv::getSp()
 
 int webserv::handleRequests(Request& req)
 {
-	int code = 0;// Return Values
-
 	_cookie.clear();// Reset cookies
+	sessionId.clear();
 
-	// req.printRequest(); cout << endl << endl;
-	/*sessionId = "";
-	map<string, string>	gotCookies = req.getCookies();
-	if (!gotCookies.empty())
+	if (req.getCode() == 0)
 	{
-		map<string, string>::iterator it = gotCookies.find("sessionId");
-		if (it != gotCookies.end())
-			sessionId = it->second;
-	}*/// Catches current session
-	sessionId = map_find(req.getCookies(), "sessionId", "");
-	if (!session_user_exist())
-	{
-		map<string, string>	cook = req.getCookies();
-		_cookie.clear();
-		for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
+		sessionId = map_find(req.getCookies(), "sessionId", "");
+		if (!session_user_exist())
 		{
-			if (it->first == "theme")
-				continue ;
-			string	content = "Set-Cookie: ";
-			content += it->first;
-			content += "=";
-			content += it->second;
-			content += "; Max-Age=0; Path=/";
-			_cookie.push_back(content);
-		}
-	}// clears non-theme cookies upon respawn
+			map<string, string>	cook = req.getCookies();
+			for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
+			{
+				if (it->first == "theme")
+					continue ;
+				string	content = "Set-Cookie: ";
+				content += it->first;
+				content += "=";
+				content += it->second;
+				content += "; Max-Age=0; Path=/";
+				_cookie.push_back(content);
+			}
+		}// clears non-theme cookies upon respawn
 
-	try
-	{
-		code = req.isvalid();
-		if (code != 0)
-			cout << "invalid request?" << endl;
-		if (code == 0)
-			code = handlePATH(req);
-	}
-	catch (...)
-	{
-		code = 405;
+		try
+		{
+			req.setCode(req.isvalid());
+			if (req.getCode() != 0)
+				cout << "invalid request?" << endl;
+			if (req.getCode() == 0)
+				req.setCode(handlePATH(req));
+		}
+		catch (...)
+		{
+			req.setCode(405);
+		}
 	}
 
 	ostringstream oss;
-	oss << code;
-	if (code == 1)
+	oss << req.getCode();
+	if (req.getCode() == 1)
 	{
 		_cgi.push_back(req.execPy(m[isock].fd, req.getPath()));
 		onDisconnect();
 		return (0);
 	}
-	else if (code >= 400)
-		return (onSendErr(oss.str(), 0));
-	else if (code >= 200)
+	else if (req.getCode() >= 400)
+		return (onSendErr(oss.str(), 0, req));
+	else if (req.getCode() >= 200)
 		return (onSend(redirect, oss.str(), 0, req));
 	else
-		return (onSendErr("500", 0));
+		return (onSendErr("500", 0, req));
 }
 
 int webserv::run_error_handling(short ev)
@@ -406,7 +423,7 @@ int webserv::run_execution()
 			it--;
 		}
 
-		if (it->getSentSize() == 0)
+		if (!(it->getSock().events & POLLOUT))
 		{
 			if (!it->isComplete())
 			{
@@ -416,16 +433,20 @@ int webserv::run_execution()
 			if (it->isComplete())
 			{
 				m[isock].events |= POLLOUT;
+				it->getSock().events |= POLLOUT;
 				it->HTTParse();
 			}
 		}
-		if (newreq == false && it->isComplete() && handleRequests(*it) == 0)
+		if (newreq == false && (it->getSock().events & POLLOUT) && handleRequests(*it) == 0)
 		{
 			if (m[isock].events & POLLOUT)
 				m[isock].events -= POLLOUT; // removing POLLOUT so poll doesnt loop on this socket anymore
 			if (it->getSock().events & POLLOUT)
 				it->getSock().events -= POLLOUT;
-			_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
+			if (it->getCode() == 408)
+				onDisconnect();
+			else
+				_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
 			_req.erase(it);
 			return 0;
 		}
@@ -442,11 +463,14 @@ int webserv::run()
 	while (1) //beautiful server
 	{
 		// _dir = "./";
-		cw = poll(m.data(), m.size(), (1 * 60 * 1000)); //time is 1min but default should be in config
+		cw = poll(m.data(), m.size(), (FD_TIMEOUT * 1000)); //time is 1min but default should be in config
 		if (cw < 0)
 			return (cerr << "Poll failed" << endl, 1);
 		if (cw == 0)
+		{
+			timeout();
 			continue ;
+		}
 		for (isock = 0; isock < (int)m.size(); isock++) //check errors in pollfds
 		{
 			if (m[isock].fd == 0 && (m[isock].revents & POLLIN))
@@ -471,6 +495,7 @@ int webserv::run()
                 return (1);
             if (st == 1 || run_execution() == 1)
                 continue;
+			timeout();
 		}
 	}
 	return (0);

@@ -18,6 +18,7 @@ class Request
 		string _toSend;
 		size_t _sentSize;
 		string _buff;
+		int _code;
 
 		pollfd _sock;
 
@@ -37,10 +38,12 @@ class Request
 		size_t getSentSize();
 		string& getBuff();
 		pollfd& getSock();
+		int getCode();
 
 		// setters
 		void setToSend(string);
 		void sizeSent(int);
+		void setCode(int);
 	
 		// member functions
 		int printRequest();

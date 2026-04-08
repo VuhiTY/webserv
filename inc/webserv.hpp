@@ -9,7 +9,7 @@
 #include "webconfig.hpp"
 #include "cgi.hpp"
 
-#define FD_TIMEOUT 1
+#define FD_TIMEOUT 5 // in seconds
 
 class webserv
 {
@@ -40,6 +40,7 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request&);
+		string	contentGenErr(string filename, string c, int h, Request req);
 		string 	contentGen(string, string, int, Request);
 		void	timeout();
 
@@ -57,7 +58,7 @@ class webserv
 		int		onDisconnect(); //int is client index
 		int		onReceive(Request&);
 		// int		onSend(string, int);
-		int		onSendErr(string c, int);
+		int		onSendErr(string c, int, Request&);
 		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
 		int		handlePATH(Request);
@@ -78,7 +79,7 @@ class webserv
 		string		getSp();
 		Session*	session_exist();
 		User*		session_user_exist();
-		string		headerMaker(string, string, string, size_t);
+		string		headerMaker(string, string, string, size_t, Request);
 		// string		headerMaker(string code, size_t l);
 		string		pathing(string path, string name, bool dih);
 		string		listing(string path);

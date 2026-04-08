@@ -282,6 +282,11 @@ bool Request::isComplete()
 	return _isComplete;
 }
 
+int Request::getCode()
+{
+	return _code;
+}
+
 void Request::setToSend(string str)
 {
 	_toSend = str;
@@ -292,9 +297,14 @@ void Request::sizeSent(int size)
 	_sentSize += size;
 }
 
+void Request::setCode(int code)
+{
+	_code = code;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 // Request::Request() {}
 
 Request::Request(pollfd sock)
-	: _isComplete(false), _sentSize(0), _sock(sock) {}
+	: _isComplete(false), _sentSize(0), _code(0), _sock(sock) {}
