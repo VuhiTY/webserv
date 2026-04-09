@@ -142,6 +142,8 @@ int	webserv::init(string p)//implement multiple ports pls
 
 webserv::~webserv()
 {
+	for (size_t l = 0; l < _usr.size(); l++)
+		_usr[l].save("Data/users/");
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)

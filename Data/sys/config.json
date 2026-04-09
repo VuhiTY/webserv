@@ -28,6 +28,11 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
 			},
+			"/Pfp":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
+			},
 			"/Home":
 			{
 				"Method": ["GET", "POST", "DELETE"],

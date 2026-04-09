@@ -150,3 +150,28 @@ int	User::save(string dir)
 		dir.push_back('/');
 	return (info.toJson(dir + file));
 }
+
+string	User::ppMaker()
+{
+	string					ret = "<img id=\"pfp\" class=\"pfp\" src=\"";
+	map<string, ConfigC>	mama = info.getMap();
+
+	if (mama.find("pfp") == mama.end())
+		ret += "favicon.ico";
+	else
+	{
+		std::ifstream	file(info["pfp"].getStr().c_str());
+		if (!file)
+			ret += "favicon.ico";
+		else
+			ret += info["pfp"].getStr();
+	}
+	ret += "\">";
+	return (ret);
+}
+
+void	User::addToInfo(string s1, string s2) //i knoW im supposed to put a configc instead of s2 but UUUUUUUUUUGHHHHHHHHHHH
+{
+	info[s1].setType(ConfigC::STR);
+	info[s1].getStr() = s2;
+}

@@ -89,6 +89,7 @@ int webserv::handleGET(string path, string dir)
 			dir += "/";
 			_location = "/";
 		}
+		
 		// path += "index.html";
 		// if (access(path.c_str(), F_OK) != 0)
 		// 	return (403);
@@ -180,7 +181,7 @@ int handlePOSTwrite(string filename, string ext, string file_data)
 	return (0);
 }
 
-int handlePOSTmultipart(string type, string body)
+int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 {
 	bool print = false;
 	if (type.empty() || body.empty())
@@ -257,6 +258,8 @@ int handlePOSTmultipart(string type, string body)
 			}
 			if (!filename.empty())
 				filename = "Data/database/" + filename;
+			if (req.getPath() == "./Pfp")
+				my_user->addToInfo("pfp", filename + extension);
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
@@ -279,6 +282,7 @@ int handlePOSTmultipart(string type, string body)
 int	webserv::handlePOST(Request req, bool red)
 {
 	bool print = false;
+	User* my_user = session_user_exist();
 	// if (req.code == 1)
 	// 	return (200);
 	if (print)
@@ -305,9 +309,15 @@ int	webserv::handlePOST(Request req, bool red)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
 	int code = 415;// default to unsupported media type
 	if (type == "multipart/form-data")
-		code = handlePOSTmultipart(fulltype, bd);
+		code = handlePOSTmultipart(fulltype, bd, req, my_user);
 	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
 		code = handlePOSTwrite("", ext, bd);
+
+	// if (req.getPath() == "./Pfp")
+	// {
+	// 	_location = "./";
+	// 	return (303);
+	// }
 
 	if (code != 0)
 		return (code);// error
@@ -364,8 +374,8 @@ int		webserv::handlePATH(Request req)
 	// cout << "action = " << _path << endl;
 	string method = req.getMethod();// Easy method
 
-	// req.printRequest();
-	// cout << endl << endl;
+	req.printRequest();
+	cout << endl << endl;
 	// strict paths/extensions
 	// config paths/extensions
 	// built  paths (from directory)

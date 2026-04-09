@@ -11,6 +11,17 @@
     <div class="switch-knob"></div>
 	</button>
 </div>
+{{PFP}}
+<div class="locked">
+	<div class="private">
+		<td><form method="POST" action="/Pfp" enctype="multipart/form-data">
+			<label for="file2" class="post">POST</label>
+			<input type="file" id="file2" name="file" hidden accept="image/*">
+			<button type="submit">Send</button>
+		</form></td>
+	</div>
+</div>
+{{END_PFP}}
 <a href="/Login" class="miniprofile">miniprofile</a>
 <div class="public">
 	<table class="methods"><tr>

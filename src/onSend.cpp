@@ -32,7 +32,13 @@ void	webserv::html_template(string &content, Request req)
 	templ.push_back("LISTING");
 	activity.push_back(true);
 	toadd.push_back(listing(_dir));
-	// cout << "MDLKMDFLDSMFLKDSMFLDSM = " << _dir << endl;
+	// cout << "MDLKMDFLDSMFLKDSMFLDSM = " << endl;
+	templ.push_back("PFP");
+	activity.push_back(my_user != NULL);
+	if (my_user != NULL)
+		toadd.push_back(my_user->ppMaker());
+	else
+		toadd.push_back("");
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
