@@ -8,6 +8,13 @@ int	ft_strlen(char *s) // dw guys its useful i swear
 	return (l);
 }
 
+bool isHex(char c)
+{
+	if (isdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))
+		return true;
+	return false;
+}
+
 string getExtension(string file)
 {
 	unsigned int i = file.size();

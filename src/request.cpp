@@ -97,11 +97,38 @@ void Request::HTTParse()
 	}*/
 	if (buf - ptr > 4)
 	{
+		cout << buf << endl;
 		buf += 4;// skips "\r\n\r\n"
-		size_t i = buf - ptr;
-		// rest of the buffer is thrown into _body
-		string nb(buf, buf_size - i);
-		_body.assign(nb);
+		if (isChunk())
+		{
+			std::stringstream ss;
+			while (*buf)
+			{
+				int chunk;
+				while (isHex(*buf))
+				{
+					ss << *buf;
+					buf++;
+				}
+				ss >> std::hex >> chunk;
+				if (chunk == 0)
+					break;
+				buf += 2;
+				for (int i = 0; i < chunk && buf[i] != '\r' && buf[i + 1] != '\n'; i++)
+				{
+					_buff += *buf;
+					buf++;
+				}
+				buf += 2;
+			}
+		}
+		else
+		{
+			size_t i = buf - ptr;
+			// rest of the buffer is thrown into _body
+			string nb(buf, buf_size - i);
+			_body.assign(nb);
+		}
 	}
 
 	_cookieParse();
@@ -282,6 +309,11 @@ bool Request::isComplete()
 	return _isComplete;
 }
 
+bool Request::isChunk()
+{
+	return _chunked;
+}
+
 int Request::getCode()
 {
 	return _code;
@@ -300,6 +332,11 @@ void Request::sizeSent(int size)
 void Request::setCode(int code)
 {
 	_code = code;
+}
+
+void Request::foundChunk()
+{
+	_chunked = true;
 }
 
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------

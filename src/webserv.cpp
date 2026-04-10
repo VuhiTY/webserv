@@ -284,12 +284,7 @@ int webserv::onReceive(Request& req) // read message and put it into request
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
 	if (len < 0)
-	{
-		if (errno != EAGAIN)
-			return (cout << "recv() error" << endl, 0);
-		else
 			return 1;
-	}
 	if (len == 0)
 		onDisconnect();
 	req.getBuff().append(buffer, len);
@@ -297,6 +292,18 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	size_t headerEnd = req.getBuff().find("\r\n\r\n");
 	if (headerEnd != string::npos)
 	{
+		if (req.getBuff().find("Transfer-Encoding: chunked\r\n"))
+			req.foundChunk();
+
+		if (req.isChunk())
+		{
+			size_t chunkEnd = req.getBuff().find("0\r\n\r\n");
+			if (chunkEnd == string::npos)
+				return 1;
+			else
+				return (req.complete(), 0);
+		}
+
 		int cl = ConLen(req.getBuff());
 
 		if (cl <= 0)

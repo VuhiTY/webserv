@@ -15,6 +15,7 @@ class Request
 		string _body;
 
 		bool _isComplete;
+		bool _chunked;
 		string _toSend;
 		size_t _sentSize;
 		string _buff;
@@ -39,11 +40,13 @@ class Request
 		string& getBuff();
 		pollfd& getSock();
 		int getCode();
+		bool isChunk();
 
 		// setters
 		void setToSend(string);
 		void sizeSent(int);
 		void setCode(int);
+		void foundChunk();
 	
 		// member functions
 		int printRequest();
