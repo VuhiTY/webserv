@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Home</title>
+	<link rel="stylesheet" type="text/css" href="/Data/style/Home.css">
+</head>
+<body>
+<div class="theme">
+	<button class="theme-switch" onclick="toggleTheme()">
+    <div class="switch-knob"></div>
+	</button>
+</div>
+<a href="/Login" class="miniprofile">miniprofile</a>
+<div class="public">
+	<a href="./aroot/">aroot</a>
+	<a href="./rroot/">rroot</a>
+	<a href="./nroot/">nroot</a>
+	<a href="./aind/">aind</a>
+	<a href="./rind/">rind</a>
+	<a href="./nind/">nind</a>
+	<a href="./ared/">ared</a>
+	<a href="./rred/">rred</a>
+	<a href="./nred/">nred</a>
+	<table class="methods"><tr>
+		<td><form method="POST" enctype="multipart/form-data" class="post-form">
+			<label for="file1" class="post">POST</label>
+			<input type="file" id="file1" name="file" hidden>
+			<button type="submit" class="post-submit">Send</button>
+		</form></td>
+		<td><div class="get">
+			<input type="radio" id="listing_method_get" name="listing_method" value="GET" checked />
+			<label for="listing_method_get">GET</label>
+		</div></td>
+		<td><div class="delete">
+			<input type="radio" id="listing_method_del" name="listing_method" value="DEL" />
+			<label for="listing_method_del">DELETE</label>
+		</div></td>
+	</tr></table>
+</div>
+{{USER}}
+{{END_USER}}
+{{LISTING}}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const table = document.querySelector(".listingTEMPLATE");
+  if (!table) return;
+  table.addEventListener("click", function (e) {
+    const link = e.target.closest("a");
+    if (!link) return;
+    const method_value = document.querySelector('input[name="listing_method"]:checked').value;
+    if (method_value !== "DEL") return; // normal GET
+    e.preventDefault();
+    const url = link.getAttribute("href");
+    if (url === "../" || url === "./") {
+      alert("Cannot delete this entry");
+      return;
+    }
+    if (!confirm(`Delete ${url}?`)) return;
+    fetch(url, { method: "DELETE" })
+      .then(res => {
+        if (!res.ok) throw new Error(`Error ${res.status}`);
+        alert(`Deleted ${url}`);
+        location.reload();
+      })
+      .catch(err => alert(err.message));
+  });
+});
+</script>
+{{END_LISTING}}
+{{DEFAULT}}
+{{END_DEFAULT}}
+<a href="./Title/" class="link">Title</a>
+<form method="POST" enctype="multipart/form-data">
+	<input type="file" name="multi">
+	<input type="submit">
+</form>
+<form method="POST" enctype="application/x-www-form-urlencoded">
+	<input type="file" name="appli">
+	<input type="submit">
+</form>
+<form method="POST" enctype="text/plain">
+	<input type="file" name="plain">
+	<input type="submit">
+</form>
+<script>
+document.addEventListener("change", (e) => {
+  const input = e.target;
+
+  // ✅ Only react to file inputs
+  if (!input.matches('input[type="file"]')) return;
+
+  // ✅ Find associated .post label safely
+  const form = input.closest("form");
+  if (!form) return;
+
+  const postLabel = form.querySelector(".post");
+  if (!postLabel) return;
+
+  postLabel.classList.toggle("has-file", input.files && input.files.length > 0);
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  const input = form.querySelector('input[type="file"]');
+  const postLabel = form.querySelector(".post");
+
+  if (!input || !postLabel) return;
+
+  setTimeout(() => {
+    input.value = "";
+    postLabel.classList.remove("has-file");
+  }, 0);
+});
+	document.querySelector(".theme-switch").onclick = function () {
+    	document.body.classList.toggle("dark");
+		fetch("/theme-toggle", { method: "POST" }); };
+</script>
+</body>
+</html>

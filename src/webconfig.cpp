@@ -117,6 +117,13 @@ string	map_find_first(map<string, ConfigC> m, string tofind, string todef)
 		return (todef);
 	return (it->first);
 }
+bool	ConfigC::find(string key)
+{
+	map<string, ConfigC>::iterator found = m.find(key);
+	if (found != m.end())
+		return (1);
+	return (0);
+}
 
 void					ConfigC::setType(TYPE t)	{ type = t;		}
 ConfigC::TYPE			ConfigC::getType()			{ return (type);}

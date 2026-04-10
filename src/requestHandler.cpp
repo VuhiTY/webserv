@@ -24,45 +24,6 @@ pid_t Request::execPy(int socket, string path)
 	return pid;
 }
 
-int webserv::handleGET(string path, string dir, string index)
-{
-	string ext = getExtension(path);
-	struct stat st;
-
-	bool listing = true;
-	if (listing && stat(dir.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
-	{
-		cout << "GET found a dir" << endl;
-		int code = 200;
-		if ((access(dir.c_str(), R_OK) != 0 || access(dir.c_str(), X_OK) != 0) || dir.find("../") != std::string::npos)
-			return (403);
-		/*if (dir[dir.size() - 1] != '/')
-		{
-			code = 301;
-			dir += "/";
-			_location = "/";
-		}*/
-		// path += "index.html";
-		// if (access(path.c_str(), F_OK) != 0)
-		// 	return (403);
-		// cout << redirect << endl;
-		// redirect = path;
-		redirect += index;
-		path += index;
-		cout << "NEW PATH " << path << endl;
-		_dir = dir;
-		// return (code);
-	}
-	// checking if file exists or if file has no extension
-	std::ifstream file(path.c_str());
-	if (!file /*|| ext == "noext"*/)// if not, send 404
-		return (404);
-
-	if (ext == ".py")
-		return (1);
-	return (200);
-}
-
 string	find_attribute(string list, string tofind)
 {	
 	bool print = false;
@@ -265,6 +226,104 @@ int	webserv::handlePOST(Request req, bool red)
 	return (code);
 }
 
+static string	abs_rel(string ogpath, string newpath)
+{
+	bool print = true;
+	if (newpath.empty())
+		return (ogpath);
+	if (ogpath.empty())
+		return (newpath);
+	size_t starting_point = newpath.find('/');
+	if (starting_point == string::npos)
+	{
+		if (print) { cout << "unexpected entry '" << newpath << "' -> '" << ogpath << "'" << endl; }
+		return (ogpath);
+	}
+	if (starting_point == 0)// ABSOLUTE
+	{
+		if (print) { cout << "ABSOLUTE '" << ogpath << "' -> '" << newpath << "'" << endl; }
+		return (newpath);
+	}
+	else
+	{
+		string entry = newpath.substr(0, starting_point);
+		if (entry == ".")// RELATIVE
+		{
+			size_t ending_point = ogpath.find_last_of('/');
+			if (ending_point != string::npos && ending_point == ogpath.size() - 1)// normal addition
+			{
+				newpath.erase(0, 2);
+				newpath = ogpath + newpath;
+				if (print) { cout << "RELATIVE '" << ogpath << "' -> '" << newpath << "'" << endl; }
+				return (newpath);
+			}
+			else // additon on file or unexpected string?
+			{
+				newpath.erase(0, 1);
+				if (ending_point != string::npos)
+					newpath = ogpath.substr(0, ending_point) + newpath;
+				// newpath = ogpath + newpath;
+				if (print) { cout << "RELATIVE '" << ogpath << "' -> '" << newpath << "'" << endl; }
+				return (newpath);
+			}
+		}
+		else
+		{
+			if (print) { cout << "unexpected entry '" << newpath << "' -> '" << ogpath << "'" << endl; }
+			return (ogpath);
+		}
+	}
+}
+
+int webserv::handleGET(string path, string dir, string index, int red)
+{
+	string ext = getExtension(path);
+	struct stat st;
+
+	bool listing = true;
+	if (listing && stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
+	{
+		cout << "GET found a dir" << endl;
+		// int code = 200;
+		if ((access(path.c_str(), R_OK) != 0 || access(path.c_str(), X_OK) != 0) || path.find("../") != std::string::npos)
+			return (403);
+		/*if (dir[dir.size() - 1] != '/')
+		{
+			code = 301;
+			dir += "/";
+			_location = "/";
+		}*/
+		// path += "index.html";
+		// if (access(path.c_str(), F_OK) != 0)
+		// 	return (403);
+		// cout << redirect << endl;
+		// redirect = path;
+		_dir = path;
+		path = abs_rel(dir, index);
+		size_t finder = path.find('/');
+		if (finder == string::npos || finder > 1 || (finder == 1 && path[0] != '.'))
+			path = "./" + path;
+		else if (finder == 0)
+			path = "." + path;
+		// redirect = dir + index;
+		redirect = path;
+		cout << "Dir will open '" << _dir << "'\nredirect will open '" << path << "'" << endl;
+		// _dir = dir;
+	}
+	// checking if file exists or if file has no extension
+	if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
+		return (403);
+	std::ifstream file(path.c_str());
+	if (!file /*|| ext == "noext"*/)// if not, send 404
+		return (404);
+
+	if (ext == ".py")
+		return (1);
+	if (red)
+		return (301);
+	return (200);
+}
+
 int webserv::handleDELETE(string _path)
 {
 	cout << "Attempt DELETE '" << _path << "'" << endl;
@@ -306,25 +365,70 @@ int		webserv::handleMETHOD(string method, ConfigC expected)
 	return (0);
 }
 
+int		webserv::handlePATH_cutting(map<string, ConfigC> location, string _path, string& key)
+{
+	string uri = _path;
+	string retpath = _path;
+	string truepath = ".";
+	// string key = "default";
+	size_t start = _path[0] == '.';
+	size_t end = _path.find('/', start + 1);
+	cout << C::rgb(0, 64, 255);
+	cout << "Will start with\nlocation = '" << uri <<"'\nadress = '" << retpath << "'" << endl;
+	while (end != string::npos && end != _path.size() - 1)
+	{
+		string subpath = _path.substr(start, ++end - start);
+		key = map_find_first(location, subpath, key);
+		if (key == subpath && location[key].find("root"))
+			subpath = location[key]["root"].getStr();
+		else
+			subpath = "." + subpath;
+		cout << "'" << subpath;
+		truepath = abs_rel(truepath, subpath);
+		start = end - 1;
+		end = _path.find('/', start + 1);
+	}
+	string subpath = _path.substr(start, _path.size());
+	cout << "'" << subpath << "'" << C::e << endl;
+	key = map_find_first(location, getExtension(subpath), key);
+	key = map_find_first(location, subpath, key);
+	bool red = location[key].find("redirect");
+	if (key == subpath && red)
+	{
+		truepath = abs_rel(truepath, location[key]["redirect"].getStr());
+		handlePATH_cutting(location, truepath, key);
+		return (1);
+	}
+	if (key == subpath && location[key].find("root"))
+		subpath = location[key]["root"].getStr();
+	else
+		subpath = "." + subpath;
+	truepath = abs_rel(truepath, subpath);
+	size_t finder = truepath.find('/');
+	if (finder == string::npos || finder > 1 || (finder == 1 && truepath[0] != '.'))
+		truepath = "./" + truepath;
+	else if (finder == 0)
+		truepath = "." + truepath;
+	retpath = truepath;
+	cout << C::rgb(0, 64, 255);
+	cout << "Ended with\nlocation = '" << uri <<"'\nadress = '" << retpath << "'" << endl;
+	cout << C::e;
+	_location = uri;
+	redirect = retpath;
+	return (0);
+}
+
 int		webserv::handlePATH(Request req, int& retbody)
 {
-	int	code;
-
+	int	code = 0;
 	string _path = req.getPath();
-	if (_path.size() > 2 && _path[_path.size() - 1] == '/')
-		_path.erase(_path.size() - 1, 1);
-	// cout << "action = " << _path << endl;
+	/*if (_path.size() > 2 && _path[_path.size() - 1] == '/')// /dir/ -> /dir
+		_path.erase(_path.size() - 1, 1);*/
 	string method = req.getMethod();// Easy method
-
-	// req.printRequest();
-	// cout << endl << endl;
-	// strict paths/extensions
-	// config paths/extensions
-	// built  paths (from directory)
-	// simple paths (from files)
 	if (method == "HEAD")
 		retbody = false;
 
+	//hardcoded methods
 	if (_path == "./signup" && handleMETHOD(method, "POST"))
 		return (handleSIGNUP("Data/users/", _path, req.getBody()));
 	else if (_path == "./login" && handleMETHOD(method, "POST"))
@@ -339,79 +443,47 @@ int		webserv::handlePATH(Request req, int& retbody)
 	// Should affine parameters with each path section
 	// _location == fake url (untouched)
 	// redirect == true path with all sections replaced
+	_location = _path;
+	redirect = _path;
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
-	string truepath = ".";
 	string key = "default";
-	size_t start = 1;
-	size_t end = _path.find('/', start + 1);
-	cout << C::rgb(255, 0, 102);
-	while (end != string::npos)
-	{
-		string subpath = _path.substr(start, end - start);
-		key = map_find_first(location, subpath, key);
-		map<string, ConfigC>::iterator froot = location[key].getMap().find("root");
-		if (key == subpath && froot != location[key].getMap().end())
-			subpath = location[key]["root"].getStr().substr(location[key]["root"].getStr().substr()[0] == '.' ,location[key]["root"].getStr().size());
-		cout << "'" << subpath;
-		truepath += subpath;
-		start = end;
-		end = _path.find('/', start + 1);
-	}
-	string subpath = _path.substr(start, _path.size());
-	cout << "'" << subpath << "'" << C::e << endl;
-	key = map_find_first(location, getExtension(subpath), key);
-	key = map_find_first(location, subpath, key);
-	map<string, ConfigC>::iterator froot = location[key].getMap().find("root");
-	if (key == subpath && froot != location[key].getMap().end())
-		subpath = location[key]["root"].getStr().substr(location[key]["root"].getStr().substr()[0] == '.' ,location[key]["root"].getStr().size());
-	truepath += subpath;
-	map<string, ConfigC>::iterator findex = location[key].getMap().find("index");
-	//if last entry is a directory only
-	if (findex != location[key].getMap().end())
-		subpath = location[key]["index"].getStr().substr(location[key]["index"].getStr().substr()[0] == '.' ,location[key]["index"].getStr().size());
-	else
-		subpath.clear();
+	bool red = handlePATH_cutting(location, _path, key);
+	if (location[key].find("Cgi") && location[key]["Cgi"].getNum())
+        code = 1;
 	ConfigC	method_list = location[key]["Method"];
 
-	cout << "FOUND IN CONFIG : " << key << endl;
+	// cout << "FOUND IN CONFIG : " << key << endl;
 
 	if (!handleMETHOD(method, method_list))
 		return (500);
 
-	// cout << "method approved" << endl;
-
-	//redirect = _path;// if path is more than one entry this is bad, fix it
+	// bool red = false;
+	/*_location = "/Home";
+	string truepath = "./Data/based.html";
 	redirect = truepath;
-	_location = _path;
-	// Directory handling
-	/*map<string, ConfigC>::iterator froot = location[key].getMap().find("root");
-	map<string, ConfigC>::iterator findex = location[key].getMap().find("index");
-	if (froot != location[key].getMap().end() && findex != location[key].getMap().end())
-	{
-		_location = location[key]["root"].getStr();
-		redirect = location[key]["index"].getStr();
-	}*/
-	// Normal handling, I can't tell when to handle which
-	map<string, ConfigC>::iterator fred = location[key].getMap().find("redirect");
-	bool red = false;
-	if (fred != location[key].getMap().end())
-	{
-		redirect = location[key]["redirect"].getStr();
-		red = true;
-	}
+	string subpath = "";*/
+	/*bool red = location[key].find("redirect");
+	if (red)
+		redirect = location[key]["redirect"].getStr();*/
+	string index;
+	if (location[key].find("index"))
+		index = location[key]["index"].getStr();
 
-	 cout << C::y << "location '" << _location << "'" << endl;
-	 cout << "Will get from '" << redirect << "'" << C::e << endl;
+	cout << C::y << "location '" << _location << "'" << endl;
+	cout << "Will get from '" << redirect << " + " << index << "'" << C::e << endl;
+	if (code == 1 && method == "POST")
+    {
+        // cout << "'" << redirect << "' '" << truepath << "'" << endl;
+        redirect = location[key]["Cgi-Path"].getStr();
+        return (code);
+    }
 	if (method == "GET" || method == "HEAD")
-		code = handleGET(redirect, redirect, subpath);// onSend() << code << file(path);
+		code = handleGET(redirect, redirect, index, red);// onSend() << code << file(path);
 	else if (method == "POST")
 		code = handlePOST(req, red);// file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
 		code = handleDELETE(redirect);// rm path.file; onSend() << code;
 	else
 		code = 405;
-	// cout << redirect << endl;
-	/*if (method == "HEAD" && code == 200)
-		code = 204;*/
 	return (code);
 }

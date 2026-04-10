@@ -5,7 +5,7 @@
 		"PageIsDirectory": "Data/errors_html/400.html",
 		"PageNotFound": "Data/errors_html/404.html",
 		"Database": "Data/database",
-		"Home": "Data/based.html",
+		"Home": "Data/tab.html",
 		"Page": "Data/Pages",
 		"Listing": true,
 		"Upload": true,
@@ -21,26 +21,32 @@
 				"Cgi-Path": "whatever",
 				"ClientMaxBodySize": 2048,
 				"Listing": false,
-				"Upload": false
+				"Upload": false,
+				"ListingLock": false
 			},
 			"/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "Data/based.html"
+				"redirect": "/Home/"
 			},
-			"/Home":
+			"/Home/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "Data/based.html"
+				"root": "/Data/database/",
+				"index": "/Data/based.html",
+				"ListingLock": true
 			},
-			"/Title":
+			"/Title/":
 			{
 				"Method": ["GET"],
-				"redirect": "Data/Title.html"
+				"root": "/Data/",
+				"index": "/Data/Title.html",
+				"ListingLock": true
 			},
 			"/Cgi":
 			{
-				"Cgi": true
+				"Cgi": true,
+				"redirect": "/Data/tab.html"
 			},
 			"/ztest":
 			{
@@ -50,7 +56,8 @@
 			},
 			"/Login":
 			{
-				"redirect": "Data/Login.html"
+				"root": "/Data/",
+				"index": "/Data/Login.html"
 			}
 		}
   	},

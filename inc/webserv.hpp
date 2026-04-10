@@ -57,9 +57,10 @@ class webserv
 		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
 		int		handlePATH(Request, int&);
+		int		handlePATH_cutting(map<string, ConfigC>, string, string&);
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
-		int		handleGET(string, string, string);
+		int		handleGET(string, string, string, int);
 		int		handlePOST(Request, bool);
 		int		handleDELETE(string);
 		int		switch_theme(map<string, string>);
@@ -76,7 +77,7 @@ class webserv
 		User*		session_user_exist();
 		string		headerMaker(string, string, string, size_t);
 		// string		headerMaker(string code, size_t l);
-		string		pathing(string path, string name, bool dih);
+		// string		pathing(string path, string name, bool dih);
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		void		check_default(ConfigC&);
@@ -86,7 +87,7 @@ class webserv
 		/*string	desencodeming(string s);
 		string	encodeming(string s);
 		int		chckName(string s);*/
-		vector<fileInfos>	fileInfosFinder(string);
+		map<string, fileInfos>	fileInfosFinder(string);
 
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()

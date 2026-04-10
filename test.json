@@ -3,49 +3,134 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/based.html",
+		"Home" : "Data/tab.html",
 		"Listing" : 1,
 		"Location" : 
 		{
-			".bla" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "cgi/cgi_tester",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"Method" : ["GET", "POST"],
-				"Upload" : 0
-			},
 			"/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET"],
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/Data/tab.html",
-				"root" : "."
+				"redirect" : "/Home/"
 			},
-			"/directory" : 
+			"/Home/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/youpi.bad_extension",
-				"root" : "./YoupiBanane"
+				"index" : "/Data/based.html",
+				"root" : "/Data/database/"
 			},
-			"/post_body" : 
+			"/aind/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 100,
+				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET", "POST"],
-				"Upload" : 0
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "/Data/based.html"
+			},
+			"/ared/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Home/"
+			},
+			"/aroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"root" : "/Data/database/"
+			},
+			"/nind/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "./database/"
+			},
+			"/nred/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/"
+			},
+			"/nroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/database/"
+			},
+			"/rind/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html"
+			},
+			"/rred/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "./Home/"
+			},
+			"/rroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"root" : "./"
 			},
 			"default" : 
 			{
@@ -53,6 +138,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -67,49 +153,134 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/based.html",
+		"Home" : "Data/login.html",
 		"Listing" : 1,
 		"Location" : 
 		{
-			".bla" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "cgi/cgi_tester",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"Method" : ["GET", "POST"],
-				"Upload" : 0
-			},
 			"/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET"],
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/Data/tab.html",
-				"root" : "."
+				"redirect" : "/Home/"
 			},
-			"/directory" : 
+			"/Home/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/youpi.bad_extension",
-				"root" : "./YoupiBanane"
+				"index" : "/Data/based.html",
+				"root" : "/Data/database/"
 			},
-			"/post_body" : 
+			"/aind/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 100,
+				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET", "POST"],
-				"Upload" : 0
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "/Data/based.html"
+			},
+			"/ared/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Home/"
+			},
+			"/aroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"root" : "/Data/database/"
+			},
+			"/nind/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "./database/"
+			},
+			"/nred/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/"
+			},
+			"/nroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/database/"
+			},
+			"/rind/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html"
+			},
+			"/rred/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "./Home/"
+			},
+			"/rroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"root" : "./"
 			},
 			"default" : 
 			{
@@ -117,6 +288,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -131,49 +303,134 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/based.html",
+		"Home" : "Data/Title.html",
 		"Listing" : 1,
 		"Location" : 
 		{
-			".bla" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "cgi/cgi_tester",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"Method" : ["GET", "POST"],
-				"Upload" : 0
-			},
 			"/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET"],
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/Data/tab.html",
-				"root" : "."
+				"redirect" : "/Home/"
 			},
-			"/directory" : 
+			"/Home/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/youpi.bad_extension",
-				"root" : "./YoupiBanane"
+				"index" : "/Data/based.html",
+				"root" : "/Data/database/"
 			},
-			"/post_body" : 
+			"/aind/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 100,
+				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
-				"Method" : ["GET", "POST"],
-				"Upload" : 0
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "/Data/based.html"
+			},
+			"/ared/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Home/"
+			},
+			"/aroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"root" : "/Data/database/"
+			},
+			"/nind/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "./database/"
+			},
+			"/nred/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/"
+			},
+			"/nroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/database/"
+			},
+			"/rind/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./based.html"
+			},
+			"/rred/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "./Home/"
+			},
+			"/rroot/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"ListingLock" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"root" : "./"
 			},
 			"default" : 
 			{
@@ -181,6 +438,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -195,31 +453,69 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/based.html",
+		"Home" : "Data/tab.html",
 		"Listing" : 1,
 		"Location" : 
 		{
-			".bla" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "cgi/cgi_tester",
-				"Method" : ["GET", "POST"]
-			},
 			"/" : 
 			{
-				"Method" : ["GET"],
-				"index" : "/Data/tab.html",
-				"root" : "."
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "/Home/"
 			},
-			"/directory" : 
+			"/Home/" : 
 			{
-				"index" : "/youpi.bad_extension",
-				"root" : "./YoupiBanane"
+				"ListingLock" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"index" : "/Data/based.html",
+				"root" : "/Data/database/"
 			},
-			"/post_body" : 
+			"/aind/" : 
 			{
-				"ClientMaxBodySize" : 100,
-				"Method" : ["GET", "POST"]
+				"ListingLock" : 0,
+				"index" : "/Data/based.html"
+			},
+			"/ared/" : 
+			{
+				"ListingLock" : 0,
+				"redirect" : "/Home/"
+			},
+			"/aroot/" : 
+			{
+				"ListingLock" : 0,
+				"root" : "/Data/database/"
+			},
+			"/nind/" : 
+			{
+				"ListingLock" : 0,
+				"index" : "./based.html",
+				"root" : "./database/"
+			},
+			"/nred/" : 
+			{
+				"ListingLock" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/"
+			},
+			"/nroot/" : 
+			{
+				"ListingLock" : 0,
+				"index" : "./based.html",
+				"root" : "/Data/database/"
+			},
+			"/rind/" : 
+			{
+				"ListingLock" : 0,
+				"index" : "./based.html"
+			},
+			"/rred/" : 
+			{
+				"ListingLock" : 0,
+				"redirect" : "./Home/"
+			},
+			"/rroot/" : 
+			{
+				"ListingLock" : 0,
+				"root" : "./"
 			},
 			"default" : 
 			{
@@ -227,6 +523,7 @@
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
 				"Listing" : 0,
+				"ListingLock" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}

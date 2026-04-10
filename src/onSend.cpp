@@ -7,13 +7,6 @@ void	webserv::html_template(string &content, Request req)
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = map_find(gotCookies, "theme", "light");
-	/*string theme = "light";
-	if (!gotCookies.empty())
-	{
-		map<string, string>::iterator it = gotCookies.find("theme");
-		if (it != gotCookies.end())
-			theme = it->second;
-	}*/
 	size_t body_class = content.find("<body>");
 	if (body_class == string::npos)
 		return ;

@@ -19,7 +19,7 @@ int Request::isvalid() const
 {
 	cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
 	// hard code
-	if (_method == "0" && _path == "." && _HTTPVersion.empty())
+	if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
 		return 1;
 
 
@@ -67,18 +67,18 @@ void Request::HTTParse()
 
 	// second call returns path
 	_path = percentDecoder(_HTTParseElement(buf));
-	_path = "." + _path;
+	// _path = "." + _path;
 
 	// third call returns HTTP version
 	_HTTPVersion = _HTTParseElement(buf);
 
 	// subsequent calls until newline return headers
-	cout << "request buffer:\n" << C::r0 << "'" << _buff.data() << "'" << C::e<< "\nstatus = ";
+	/*cout << "request buffer:\n" << C::r0 << "'" << _buff.data() << "'" << C::e<< "\nstatus = ";
 	if (!*buf)
 	{
 		cout << C::x << "header" << endl; return ;
 	}
-	cout << C::v << "header" << endl;
+	cout << C::v << "header" << endl;*/
 	_addHeader(_HTTParseElement(buf));
 
 	while (*buf)
@@ -88,25 +88,6 @@ void Request::HTTParse()
 		_addHeader(_HTTParseElement(buf));
 	}
 
-	// rest of the buffer is thrown into _body
-	/*if (*buf && _method == "POST")
-	{
-		if (std::strlen(buf) >= 4)
-		{
-			buf += 4;
-			_body = buf;
-		}
-		else
-			_body = '\0';
-	}*/
-	/*if (ptr - buf > 4)
-	{
-		ptr += 4;// skips "\r\n\r\n"
-		size_t i = ptr - buf;
-		// rest of the buffer is thrown into _body
-		string nb(ptr, buf_size - i);
-		_body.assign(nb);
-	}*/
 	if (*buf && buf - ptr > 4)
 	{
 		buf += 4;// skips "\r\n\r\n"
@@ -117,9 +98,9 @@ void Request::HTTParse()
 	}
 
 	_cookieParse();
-	cout << "PARSED request:\n" << C::g0 << "'";
+	/*cout << "PARSED request:\n" << C::g0 << "'";
 	printRequest();
-	cout << "'" << C::e << endl;
+	cout << "'" << C::e << endl;*/
 }
 
 string Request::_HTTParseElement(const char*& buf)
