@@ -32,13 +32,23 @@ void	webserv::html_template(string &content, Request req)
 	templ.push_back("LISTING");
 	activity.push_back(true);
 	toadd.push_back(listing(_dir));
-	// cout << "MDLKMDFLDSMFLKDSMFLDSM = " << endl;
+	templ.push_back("MINIPROFILE");
+	activity.push_back(true);
+	if (my_user != NULL)
+	{
+		if (my_user->getName().size() > 15)
+			toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">" + my_user->getName().substr(0, 12) + "...</a>");
+		else
+			toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">" + my_user->getName() + "</a>");
+	}
+	else
+		toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">miniprofile</a>");
 	templ.push_back("PFP");
-	activity.push_back(my_user != NULL);
+	activity.push_back(true);
 	if (my_user != NULL)
 		toadd.push_back(my_user->ppMaker());
 	else
-		toadd.push_back("");
+		toadd.push_back("<img id=\"pfp\" class=\"pfp\" src=\"favicon.ico\">");
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{

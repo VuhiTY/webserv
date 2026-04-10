@@ -66,8 +66,8 @@ body.dark .switch-knob {
 
 .miniprofile {
 	position: fixed;
-	right: 0px;
-	top: 0px;
+	right: 43px;
+	top: 13px;
 }
 .methods, .locked {
 	text-align: center;
@@ -153,15 +153,13 @@ a:hover {
 }
 
 .pfp{
-	text-align: center;
-	left:49%;
-	position: relative;
-	top: 20px;
-	border-radius: 100%;
+	position: fixed;
 	height: 32px;
 	width: 32px;
-}
+	right: 5px;
+	top: 5px;
+	border-radius: 50%;
+	object-fit: cover;
 
-.pfp:hover{
-	animation: rotation 1s infinite linear;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
