@@ -1,21 +1,27 @@
 :root {
     --post-color: #4CAF50;
+	--submit-color: #27672a;
     --get-color: #2196F3;
     --delete-color: #E53935;
 
     --text-color: white;
 	--bg-color:  rgb(255, 221, 161);
 	--bgbg-color:  rgb(255, 241, 181);
+	--mode-color: rgb(255, 100, 144);
+	--modehover-color: rgb(254, 48, 106);
 }
 
 body.dark {
     --post-color: #27672a;
+    --submit-color: #4CAF50;
     --get-color: #0f5099;
     --delete-color: #981818;
 
     --text-color: #f5f5f5;
 	--bg-color:  rgb(47, 0, 81);
 	--bgbg-color:  rgb(67, 20, 101);
+	--mode-color: rgb(166, 117, 173);
+	--modehover-color: rgb(226, 189, 231);
 }
 
 body {
@@ -79,32 +85,123 @@ body.dark .switch-knob {
     padding: 20px;
 }
 
-.post, .get, .delete {
-    width: 160px;
-    height: 160px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    font-size: 28px;
-    font-weight: bold;
-    color: var(--text-color);
-
-    border-radius: 12px;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+.post-form {
+	position: relative;
+  display: flex;
+  flex-direction: column; /* vertical layout */
+  width: 160px;
+  height: 160px;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
+
+/* POST area = top 2/3 */
 .post {
-    background: var(--post-color);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--text-color);
+
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  position: relative; 
+  filter: grayscale(100%) saturate(30%);
+  opacity: 0.6;
+
+  background: var(--post-color);
+}
+
+/* SUBMIT button overlaps bottom of post */
+.post-submit {
+	position: absolute;    /* remove from normal flow */
+	bottom: 0;             /* stick to bottom of .post-wrapper */
+	left: 50%;
+	transform: translateX(-50%);
+
+	width: 100%;            /* adjust as needed */
+	height: 50px;          /* adjust as needed */
+	background: var(--submit-color);
+	filter: grayscale(100%) saturate(30%);
+	opacity: 0.6;
+	color: var(--text-color);
+	font-weight: bold;
+	border: none;
+	cursor: pointer;
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	border-bottom-left-radius: 8px;
+	border-bottom-right-radius: 8px;
+	transition: background 0.2s;
+	z-index: 10;           /* ensure it’s on top of post */
+}
+
+/* GET / DELETE unchanged */
+.get, .delete {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--text-color);
+
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  position: relative;
+  filter: grayscale(100%) saturate(30%);
+  opacity: 0.6;
+  transition: 0.2s;
 }
 
 .get {
-    background: var(--get-color);
+	background: var(--get-color);
+}
+.delete {
+	background: var(--delete-color);
 }
 
-.delete {
-    background: var(--delete-color);
+/* Active = full color */
+.post.has-file,
+.get:has(input:checked),
+.delete:has(input:checked) {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+}
+
+/* hide input but keep it functional */
+.get input,
+.delete input {
+  position: absolute;
+  opacity: 0;
+}
+/* make the label fill the whole box */
+.get label,
+.delete label {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  cursor: pointer;
 }
 
 table {
@@ -124,7 +221,7 @@ th, td {
 }
 
 th {
-	background: #4CAF50;
+	background: var(--mode-color);
 	color: var(--text-color);
 	text-transform: uppercase;
 	font-size: 12px;
@@ -143,13 +240,17 @@ tr:hover {
 
 a {
 	text-decoration: none;
-	color: #2196F3;
+	color: var(--mode-color);
 	font-weight: bold;
 }
 
 a:hover {
 	text-decoration: underline;
-	color: #0b5ed7;
+	color: var(--modehover-color);
+}
+
+.listingTEMPLATE {
+	color:var(--mode-color);
 }
 
 .pfp{

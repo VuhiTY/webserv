@@ -255,39 +255,6 @@ static int	ConLen(string buff)
 	return (d);
 }
 
-/* int webserv::onReceive() //read message => Disconnect or other
-{
-	char buffer[4096];
-	string buff;
-	int len = 0;
-
-	while ((len = recv(m[isock].fd, buffer, sizeof(buffer), 0)) > 0)
-	{
-		buff.append(buffer, len);
-
-		size_t headerEnd = buff.find("\r\n\r\n");
-		if (headerEnd != string::npos)
-		{
-			int cl = ConLen(buff);
-
-			if (cl <= 0)
-				break;
-
-			size_t bodyStart = headerEnd + 4;
-
-			if (buff.size() >= bodyStart + (size_t)cl)
-				break;
-		}
-	}
-	if (len < 0)
-		return (cerr << "recv() error" << endl, 1);
-	if (buff.empty())
-		onDisconnect();
-	else
-		_req.push_back(Request(buff.c_str(), buff.size()));
-	return (0);
-} */
-
 int webserv::onReceive(Request& req) // read message and put it into request
 {
 	char buffer[4096];
@@ -346,7 +313,7 @@ int webserv::handleRequests(Request& req)
 {
 	_cookie.clear();// Reset cookies
 	sessionId.clear();
-
+	int retbody = true;
 	if (req.getCode() == 0)
 	{
 		sessionId = map_find(req.getCookies(), "sessionId", "");
@@ -372,7 +339,7 @@ int webserv::handleRequests(Request& req)
 			if (req.getCode() != 0)
 				cout << "invalid request?" << endl;
 			if (req.getCode() == 0)
-				req.setCode(handlePATH(req));
+				req.setCode(handlePATH(req, retbody));
 		}
 		catch (...)
 		{
@@ -380,6 +347,8 @@ int webserv::handleRequests(Request& req)
 		}
 	}
 
+
+	// cout << C::y << "Execution of method returned : " << code << C::e << endl;
 	ostringstream oss;
 	oss << req.getCode();
 	if (req.getCode() == 1)
@@ -389,11 +358,11 @@ int webserv::handleRequests(Request& req)
 		return (0);
 	}
 	else if (req.getCode() >= 400)
-		return (onSendErr(oss.str(), 0, req));
+		return (onSendErr(oss.str(), retbody, req));
 	else if (req.getCode() >= 200)
-		return (onSend(redirect, oss.str(), 0, req));
+		return (onSend(redirect, oss.str(), retbody, req));
 	else
-		return (onSendErr("500", 0, req));
+		return (onSendErr("500", retbody, req));
 }
 
 int webserv::run_error_handling(short ev)
@@ -508,7 +477,6 @@ int webserv::run()
 				}
 				continue ;
 			}
-			// short ev = m[isock].revents;
 			if (!_cgi.empty())
 				cgiCheck();
 			int st = run_error_handling(m[isock].revents);

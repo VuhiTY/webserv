@@ -73,60 +73,24 @@ pid_t Request::execPy(int socket, string path)
 	return pid;
 }
 
-int webserv::handleGET(string path, string dir)
+string find_attribute(string list, string tofind)
 {
-	string ext = getExtension(path);
-	struct stat st;
-
-	if (stat(dir.c_str(), &st) == 0 && S_ISDIR(st.st_mode))// NEED CHECKUP
-	{
-		int code = 200;
-		if ((access(dir.c_str(), R_OK) != 0 || access(dir.c_str(), X_OK) != 0) || dir.find("../") != std::string::npos)
-			return (403);
-		if (dir[dir.size() - 1] != '/')
-		{
-			code = 301;
-			dir += "/";
-			_location = "/";
-		}
-		
-		// path += "index.html";
-		// if (access(path.c_str(), F_OK) != 0)
-		// 	return (403);
-		// cout << redirect << endl;
-		// redirect = path;
-		redirect = c[getSp()]["Home"].getStr();
-		_dir = dir;
-		return (code);
-	}
-	// checking if file exists or if file has no extension
-	std::ifstream file(path.c_str());
-	if (!file /*|| ext == "noext"*/)// if not, send 404
-		return (404);
-
-	if (ext == ".py")
-		return (1);
-	return (200);
-}
-
-string	find_attribute(string list, string tofind)
-{	
 	bool print = false;
 	if (print)
-		cout << "try to extract '" << tofind << "' from :'" << list << "'" << endl; 
+		cout << "try to extract '" << tofind << "' from :'" << list << "'" << endl;
 	if (list.empty())
 		return ("");
-	int	mode = 0;
-	string	key;
-	string	value;
+	int mode = 0;
+	string key;
+	string value;
 	for (size_t i = 0; i < list.size(); i++)
 	{
 		if (std::isspace(list[i]))
-			continue ;
+			continue;
 		if (list[i] == ';')
 		{
 			if (tofind.empty() || key == tofind)
-				break ;
+				break;
 			key.clear();
 			value.clear();
 			mode = 1;
@@ -161,7 +125,7 @@ int handlePOSTwrite(string filename, string ext, string file_data)
 	{
 		ostringstream timestamp;
 		timestamp << static_cast<unsigned>(time(0));
-		filename = "Data/database/upload_" + timestamp.str();// generates a unique name for unnamed stuff
+		filename = "Data/database/upload_" + timestamp.str(); // generates a unique name for unnamed stuff
 	}
 	string path = filename + ext;
 	int i = 1;
@@ -171,14 +135,14 @@ int handlePOSTwrite(string filename, string ext, string file_data)
 		ostringstream num;
 		num << "(" << i++ << ")";
 		path = filename + num.str() + ext;
-	}// if upload name already exist, adds a (copie++) and tries again
+	} // if upload name already exist, adds a (copie++) and tries again
 
-	std::ofstream new_file(path.c_str(), std::ios::binary);// always open in binary for safety
+	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
 	if (!new_file.is_open())
-		return 500;
+		return 0;
 	new_file.write(file_data.data(), file_data.size());
 	new_file.close();
-	return (0);
+	return (1);
 }
 
 int handlePOSTmultipart(string type, string body, Request req, User* my_user)
@@ -208,21 +172,22 @@ int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 	if (boundary_start == string::npos || boundary_last == string::npos)
 		return (400);
 	boundary_end = body.find(boundary, boundary_start + 1);
+	int wrote = 0;
 	while (boundary_end != string::npos)
 	{
 		// extract subrequest headers
 		if (print)
 			cout << "SUBREQUEST" << endl;
-		string	sub = body.substr(boundary_start + boundary.size(), boundary_end - (boundary_start + boundary.size()));
-		size_t	header_end = sub.find("\r\n\r\n");
+		string sub = body.substr(boundary_start + boundary.size(), boundary_end - (boundary_start + boundary.size()));
+		size_t header_end = sub.find("\r\n\r\n");
 		if (header_end == string::npos)
-			continue ;
-		string	subheader = sub.substr(0, header_end);
+			continue;
+		string subheader = sub.substr(0, header_end);
 		if (subheader.size() >= 2 && subheader.substr(0, 2) == "\r\n")
 			subheader.erase(0, 2);
 		map<string, string> headers;
-		string	key;
-		int	mode = 0;
+		string key;
+		int mode = 0;
 		for (size_t i = 0; i < subheader.size(); i++)
 		{
 			if (i + 1 < subheader.size() && subheader[i] == '\r' && subheader[i + 1] == '\n')
@@ -236,16 +201,16 @@ int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 			if (subheader[i] == ':')
 				mode = 1;
 			if (subheader[i] == ':' || std::isspace(subheader[i]))
-				continue ;
+				continue;
 			if (!mode)
 				key.push_back(subheader[i]);
 			else if (!key.empty())
 				headers[key].push_back(subheader[i]);
 		}
 
-		//parse subrequest headers -> filename + extension
+		// parse subrequest headers -> filename + extension
 		string filename;
-		string extension = creaExt(headers["Content-Type"]);// default to .bin
+		string extension = creaExt(headers["Content-Type"]); // default to .bin
 		string holder = headers["Content-Disposition"];
 		if (!holder.empty())
 		{
@@ -258,30 +223,31 @@ int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 			}
 			if (!filename.empty())
 				filename = "Data/database/" + filename;
-			if (req.getPath() == "./Pfp" && my_user == NULL)
-				return (0);
+
+			// ALED EWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+			if (req.getPath() == "/Pfp" && my_user == NULL)
+				break ;
 			else
 				my_user->addToInfo("pfp", filename + extension);
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
 
-		//upload subrequest
-		string	subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
+		// upload subrequest
+		string subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
 		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
 			subbody.erase(subbody.size() - 2, 2);
-		if (subbody.empty())
-			return (200);
-		handlePOSTwrite(filename, extension, subbody);
+		if (!subbody.empty() && handlePOSTwrite(filename, extension, subbody))
+			wrote = 1;
 
-		//repeat
+		// repeat
 		boundary_start = boundary_end;
 		boundary_end = body.find(boundary, boundary_start + 1);
 	}
-	return (0);
+	return (200 + wrote);
 }
 
-int	webserv::handlePOST(Request req, bool red)
+int webserv::handlePOST(Request req, bool red)
 {
 	bool print = false;
 	User* my_user = session_user_exist();
@@ -306,36 +272,117 @@ int	webserv::handlePOST(Request req, bool red)
 	type = find_attribute(fulltype, "");
 	// handle special types -> multipart/form-data -> application/x-www-form-urlencoded -> creaExt(type)
 
-	string ext = creaExt(type);// default to .bin
+	string ext = creaExt(type); // default to .bin
 	if (print)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
-	int code = 415;// default to unsupported media type
+	int code = 415; // default to unsupported media type
 	if (type == "multipart/form-data")
 		code = handlePOSTmultipart(fulltype, bd, req, my_user);
 	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
 		code = handlePOSTwrite("", ext, bd);
 
-	// if (req.getPath() == "./Pfp")
-	// {
-	// 	_location = "./";
-	// 	return (303);
-	// }
+	if (code >= 400)
+		return (code); // error
 
-	if (code != 0)
-		return (code);// error
-
-	if (red)// redirect or nah
+	redirect = "Data/based.html"; // harcoded to not conflict with listing
+	//_location = "./";
+	// return (code);
+	red = true;
+	if (red) // redirect or nah
 		return (303);
-	return (201);
+	return (code);
+}
+
+static string abs_rel(string ogpath, string newpath)
+{
+	bool print = false;
+	if (newpath.empty())
+		return (ogpath);
+	if (ogpath.empty())
+		return (newpath);
+	size_t starting_point = newpath.find('/');
+	if (starting_point == string::npos)
+	{
+		if (print)
+		{
+			cout << "unexpected entry '" << newpath << "' -> '" << ogpath << "'" << endl;
+		}
+		return (ogpath);
+	}
+	if (starting_point == 0) // ABSOLUTE
+	{
+		if (print)
+		{
+			cout << "ABSOLUTE '" << ogpath << "' -> '" << newpath << "'" << endl;
+		}
+		return (newpath);
+	} // RELATIVE
+	string entry = newpath.substr(0, starting_point);
+	if (entry != ".")
+	{
+		if (print)
+		{
+			cout << "unexpected entry '" << newpath << "' -> '" << ogpath << "'" << endl;
+		}
+		return (ogpath);
+	}
+	size_t ending_point = ogpath.find_last_of('/');
+	size_t toerase = 1;													   // additon on file or unexpected string?
+	if (ending_point != string::npos && ending_point == ogpath.size() - 1) // normal addition
+		toerase = 2;
+	newpath.erase(0, toerase);
+	if (toerase == 2)
+		newpath = ogpath + newpath;
+	else if (toerase == 1 && ending_point != string::npos)
+		newpath = ogpath.substr(0, ending_point) + newpath;
+	if (print)
+	{
+		cout << "RELATIVE '" << ogpath << "' -> '" << newpath << "'" << endl;
+	}
+	return (newpath);
+}
+
+int webserv::handleGET(int red)
+{
+	string truepath = redirect;
+	struct stat st;
+
+	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) // NEED CHECKUP
+	{
+		// cout << "GET found a dir" << endl;
+		if ((access(truepath.c_str(), R_OK) != 0 || access(truepath.c_str(), X_OK) != 0) || truepath.find("../") != std::string::npos)
+			return (403);
+		_dir = truepath;
+		if (_settings.find("index"))
+			truepath = abs_rel(truepath, _settings["index"].getStr());
+		size_t finder = truepath.find('/');
+		if (finder == string::npos || finder > 1 || (finder == 1 && truepath[0] != '.'))
+			truepath = "./" + truepath;
+		else if (finder == 0)
+			truepath = "." + truepath;
+		redirect = truepath;
+		// cout << "Dir will open '" << _dir << "'\nredirect will open '" << truepath << "'" << endl;
+	}
+	// checking if file exists
+	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
+		return (403);
+	std::ifstream file(truepath.c_str());
+	if (!file) // if not, send 404
+		return (404);
+	if (red)
+		return (301);
+	return (200);
 }
 
 int webserv::handleDELETE(string _path)
 {
+	cout << "Attempt DELETE '" << _path << "'" << endl;
 	// string	_path = req.getPath();
-	string filename = "Data/database/";
-	filename += _path.substr(1, _path.size() - 1);
-	filename += ".json";
+	string safety = "Data/database";
+	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
+	if (mama.find(safety) == string::npos || filename.find_last_of("/") == filename.size() - 1)
+		return (401); // Block non database deletions and directory deletions
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
 	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
@@ -345,14 +392,14 @@ int webserv::handleDELETE(string _path)
 	return (200);
 }
 
-int		webserv::handleMETHOD(string method, string expected)
+int webserv::handleMETHOD(string method, string expected)
 {
 	if (method != expected)
 		throw ExInvalidConfig();
 	return (1);
 }
 
-int		webserv::handleMETHOD(string method, ConfigC expected)
+int webserv::handleMETHOD(string method, ConfigC expected)
 {
 	// ALL return 0 should be replaced by the fixed check_default()
 	if (expected.getType() != ConfigC::ARR)
@@ -368,68 +415,102 @@ int		webserv::handleMETHOD(string method, ConfigC expected)
 	return (0);
 }
 
-int		webserv::handlePATH(Request req)
+int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, string &key)
 {
-	int	code;
+	bool print = false;
+	_location = _path;
+	redirect = _path;
+	string truepath = ".";
+	bool red = false;
+	size_t start = _path[0] == '.';
+	size_t end = _path.find('/', start + 1);
+	if (print)
+		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\nadress = '" << redirect << "'" << C::e << endl;
+	while (end != string::npos && end != _path.size() - 1)
+	{
+		string subpath = _path.substr(start, ++end - start);
+		key = map_find_first(location, subpath, key);
+		if (key == subpath && location[key].find("root"))
+			subpath = location[key]["root"].getStr();
+		else
+			subpath = "." + subpath;
+		truepath = abs_rel(truepath, subpath);
 
+		start = end - 1;
+		end = _path.find('/', start + 1);
+	}
+	string subpath = _path.substr(start, _path.size());
+	key = map_find_first(location, getExtension(subpath), key);
+	key = map_find_first(location, subpath, key);
+	_path = subpath;// last bit of path
+	if (key == subpath && location[key].find("redirect"))// redirect aren't protected from infinity
+	{
+		red = true;
+		if (_path.size() >= 2)
+			_path = _path.substr(0, _path.find_last_of('/', _path.size() - 2) + 1);
+		_path = abs_rel(_path, location[key]["redirect"].getStr());
+		handlePATH_cutting(location, _path, key);
+		return (1);
+	}
+	if (key == subpath && location[key].find("root"))
+		subpath = location[key]["root"].getStr();
+	else
+		subpath = "." + subpath;
+	truepath = abs_rel(truepath, subpath);
+
+	size_t finder = truepath.find('/');
+	if (finder == string::npos || finder > 1 || (finder == 1 && truepath[0] != '.'))
+		truepath = "./" + truepath;
+	else if (finder == 0)
+		truepath = "." + truepath;
+	redirect = truepath;
+	if (print)
+		cout << C::rgb(0, 64, 255) << "Ended with\nlocation = '" << _location << "'\nadress = '" << redirect << "'" << C::e << endl;
+	_location = _path;
+	return (red);
+}
+
+int webserv::handlePATH(Request req, int &retbody)
+{
+	int code = 0;
 	string _path = req.getPath();
-	// cout << "action = " << _path << endl;
-	string method = req.getMethod();// Easy method
+	string method = req.getMethod(); // Easy method
+	if (method == "HEAD")
+		retbody = false;
 
-	// req.printRequest();
-	// cout << endl << endl;
-	// strict paths/extensions
-	// config paths/extensions
-	// built  paths (from directory)
-	// simple paths (from files)
-
-	if (_path == "./signup" && handleMETHOD(method, "POST"))
-		return (handleSIGNUP("Data/users/", _path, req.getBody()));
-	else if (_path == "./login" && handleMETHOD(method, "POST"))
-		return (handleLOGIN(req.getBody()));
-	else if (_path == "./logout" && handleMETHOD(method, "POST"))
-		return (handleLOGOUT(req));
-	else if (_path == "./theme-toggle" && handleMETHOD(method, "POST"))
-		return (switch_theme(req.getCookies()));
-	else if (_path == "./signout" && handleMETHOD(method, "DELETE"))
-		return (handleSIGNOUT(req));
-
-	// assign default method_list, check for extension and assign, check for full path and assign
-	// If location isn't found, default isn't found, Method isn't found, everything goes boom rn
-	// All those problems should be fixed by check_default()
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
+	string key = "default";
+	bool red = handlePATH_cutting(location, _path, key);
+	// cout << "KEY FOUND: '" << key << "'" << endl;
+	_settings = location[key];
 
-	string key = map_find_first(location, getExtension(_path), "default");
-	key = map_find_first(location, _path.substr(1, _path.size()), key);
-	ConfigC	method_list = location[key]["Method"];
-
-	// cout << "location : " << key << endl;
-
-	if (!handleMETHOD(method, method_list))
+	if (!handleMETHOD(method, _settings["Method"]))
 		return (500);
 
-	// cout << "method approved" << endl;
+	// hardcoded methods
+	if (_path == "/signup" && handleMETHOD(method, "POST"))
+		return (handleSIGNUP("Data/users/", _path, req.getBody()));
+	else if (_path == "/login" && handleMETHOD(method, "POST"))
+		return (handleLOGIN(req.getBody()));
+	else if (_path == "/logout" && handleMETHOD(method, "POST"))
+		return (handleLOGOUT(req));
+	else if (_path == "/theme-toggle" && handleMETHOD(method, "POST"))
+		return (switch_theme(req.getCookies()));
+	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
+		return (handleSIGNOUT(req));
 
-	redirect = _path;// if path is more than one entry this is bad, fix it
-	_location = _path;
-	/*if (getExtension(_path) == "noext")
-		redirect = "Data" + _path.substr(1, _path.size()) + ".html";*/
-	map<string, ConfigC>::iterator it = location[key].getMap().find("redirect");
-	bool red = false;
-	if (it != location[key].getMap().end())
+	// normal methods
+	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
 	{
-		redirect = location[key]["redirect"].getStr();
-		red = true;
+		redirect = location[key]["Cgi-Path"].getStr();
+		return (1);
 	}
-
-	// cout << "location '" << _location << "'" << endl;
-	// cout << "Will get from '" << redirect << "'" << endl;
 	if (method == "GET" || method == "HEAD")
-		code = handleGET(redirect, _path);// onSend() << code << file(path);
+		code = handleGET(red); // onSend() << code << file(path);
 	else if (method == "POST")
-		code = handlePOST(req, red);// file(path) << req.body(); onSend() << code << file(redirect);
+		code = handlePOST(req, red); // file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
-		code = handleDELETE(redirect);// rm path.file; onSend() << code;
+		code = handleDELETE(redirect); // rm path.file; onSend() << code;
 	else
 		code = 405;
 	// cout << redirect << endl;

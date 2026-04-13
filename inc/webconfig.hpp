@@ -18,6 +18,7 @@ class ConfigC //Config Class
 	ConfigC& operator=(const ConfigC&);
 	~ConfigC();
 
+	bool		find(string);
 	ConfigC&	operator[](string);
 	ConfigC&	operator[](int);
 	bool		operator==(const ConfigC&) const;

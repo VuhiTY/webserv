@@ -18,16 +18,19 @@ int Request::printRequest()
 
 int Request::isvalid() const
 {
+	// cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
+	// hard code
+	/*if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
+		return 1;*/
+	// checking method
+	if (_method.empty())
+		return (cout << "METHOD ERROR", 400);
 	//checking path
-
-	// cout << "LSDSMADLKA = \"" << _path << "\" \"" << _HTTPVersion << "\"" << endl;
-
 	if (_path.empty())
-		return 400;
-
+		return cout << "PATH ERROR", 400;
 	// checking version
 	if (_HTTPVersion != "HTTP/1.1")
-		return 400;
+		return cout << "VERSION ERROR", 400;
 
 	return 0;
 }
@@ -48,7 +51,7 @@ void Request::HTTParse()
 
 	// second call returns path
 	_path = percentDecoder(_HTTParseElement(buf));
-	_path = "." + _path;
+	// _path = "." + _path;
 
 	// third call returns HTTP version
 	_HTTPVersion = _HTTParseElement(buf);

@@ -153,7 +153,7 @@ int	User::save(string dir)
 
 string	User::ppMaker()
 {
-	string					ret = "<img id=\"pfp\" class=\"pfp\" src=\"";
+	string					ret = "<img id=\"pfp\" class=\"pfp\" src=\"/";
 	map<string, ConfigC>	mama = info.getMap();
 
 	if (mama.find("pfp") == mama.end())

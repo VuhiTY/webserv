@@ -27,6 +27,7 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/select.h>
+#include "../Color/Color.hpp"
 
 using std::cout;
 using std::cerr;

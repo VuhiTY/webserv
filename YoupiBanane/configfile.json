@@ -1,0 +1,51 @@
+{
+	"port" : ["54000", "55000", "56000"],
+	"default" :
+	{
+		"PageIsDirectory": "Data/errors_html/400.html",
+		"PageNotFound": "Data/errors_html/404.html",
+		"Database": "Data/database",
+		"Home": "Data/based.html",
+		"Page": "Data/Pages",
+		"Listing": true,
+		"Upload": true,
+		"ClientMaxBodySize": 2048,
+		"Method": ["GET", "POST", "DELETE"],
+		"Location":
+		{
+
+			"default":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"Cgi": false,
+				"Cgi-Path": "whatever",
+				"ClientMaxBodySize": 2048,
+				"Listing": false,
+				"Upload": false
+			},
+			"/":
+			{
+				"Method": ["GET"],
+				"root": ".",
+				"index": "/Data/tab.html"
+
+			},
+			".bla":
+			{
+				"Method": ["GET", "POST"],
+				"Cgi": true,
+				"Cgi-Path": "cgi/cgi_tester"
+			},
+			"/post_body":
+			{
+				"Method": ["GET", "POST"],
+				"ClientMaxBodySize": 100
+			},
+			"/directory":
+			{
+				"root": "./YoupiBanane",
+				"index": "/youpi.bad_extension"
+			}
+		}
+	}
+}

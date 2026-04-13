@@ -7,13 +7,6 @@ void	webserv::html_template(string &content, Request req)
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = map_find(gotCookies, "theme", "light");
-	/*string theme = "light";
-	if (!gotCookies.empty())
-	{
-		map<string, string>::iterator it = gotCookies.find("theme");
-		if (it != gotCookies.end())
-			theme = it->second;
-	}*/
 	size_t body_class = content.find("<body>");
 	if (body_class == string::npos)
 		return ;
@@ -30,7 +23,7 @@ void	webserv::html_template(string &content, Request req)
 	activity.push_back(my_user == NULL);
 	toadd.push_back("");
 	templ.push_back("LISTING");
-	activity.push_back(true);
+	activity.push_back(_settings.find("Listing") && _settings["Listing"].getNum());
 	toadd.push_back(listing(_dir));
 	templ.push_back("MINIPROFILE");
 	activity.push_back(true);
@@ -48,7 +41,7 @@ void	webserv::html_template(string &content, Request req)
 	if (my_user != NULL)
 		toadd.push_back(my_user->ppMaker());
 	else
-		toadd.push_back("<img id=\"pfp\" class=\"pfp\" src=\"favicon.ico\">");
+		toadd.push_back("<img id=\"pfp\" class=\"pfp\" src=\"/favicon.ico\">");
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
@@ -100,8 +93,6 @@ string    webserv::headerMaker(string file, string c, string x, size_t l, Reques
     // NEED SETCOOKIE PER SETTING; UPDATE
     for (size_t i = 0; i < _cookie.size(); i++)
         oss << _cookie[i] << "\r\n";
-    if (!_cookie.empty())
-        oss << "\r\n";
     oss << "\r\n";
     return (oss.str());
 }
@@ -146,7 +137,7 @@ string webserv::contentGenErr(string filename, string c, int h, Request req)
     return (oss.str());
 }
 
-string webserv::contentGen(string file, string c, int h, Request req)
+string webserv::contentGen(string file, string c, int retbody, Request req)
 {
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
@@ -163,22 +154,17 @@ string webserv::contentGen(string file, string c, int h, Request req)
 	ostringstream oss;
     oss << headerMaker(file, c, ext, content.size(), req);
 
-	if (h == 0)
-	{
-		if (content.empty())
-			content += "<h1>wtf\?\?</h1>";
-		else
-			oss << content;
-	}
+	if (retbody == true && !content.empty())
+		oss << content;
 
 	return (oss.str());
 }
 
-int	webserv::onSend(string file, string c, int h, Request& req)
+int	webserv::onSend(string file, string c, int retbody, Request& req)
 {
 	if (req.getSentSize() == 0)
-		req.setToSend(contentGen(file, c, h, req));
-
+		req.setToSend(contentGen(file, c, retbody, req));
+	//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;
