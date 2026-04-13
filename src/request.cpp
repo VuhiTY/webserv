@@ -12,7 +12,7 @@ int Request::printRequest()
 		cout << it->first << ": " << it->second << endl;
 		it++;
 	}
-	cout << _body << endl << endl;
+	// cout << _body << endl << endl;
 	return 0;
 }
 
@@ -285,4 +285,4 @@ void Request::foundChunk()
 // Request::Request() {}
 
 Request::Request(pollfd sock)
-	: _isComplete(false), _sentSize(0), _code(0), _sock(sock) {}
+	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0),  _sock(sock) {}

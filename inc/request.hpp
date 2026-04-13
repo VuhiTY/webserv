@@ -10,16 +10,16 @@ class Request
 		string _path;
 		string _HTTPVersion;
 
-		map<string, string> _headers;
-		map<string, string> _cookies;
-		string _body;
+		map<string, string>	_headers;
+		map<string, string>	_cookies;
+		string				_body;
 
-		bool _isComplete;
-		bool _chunked;
-		string _toSend;
-		size_t _sentSize;
-		string _buff;
-		int _code;
+		bool				_isComplete;
+		bool				_chunked;
+		string				_toSend;
+		size_t				_sentSize;
+		string				_buff;
+		int					_code;
 
 		pollfd _sock;
 
