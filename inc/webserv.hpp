@@ -9,6 +9,8 @@
 #include "webconfig.hpp"
 #include "cgi.hpp"
 
+#define FD_TIMEOUT 5 // in seconds
+
 class webserv
 {
 	private:
@@ -32,12 +34,15 @@ class webserv
 		string					sessionId;
 		string					_location; // Pathrick my beloved...
 		string					indexFile;
+		map<int, time_t>		_timeout;
 		ConfigC					_settings;
 
 		int isock;
 
 		int 	handleRequests(Request&);
+		string 	contentGenErr(string, string, int, Request);
 		string 	contentGen(string, string, int, Request);
+		void	timeout();
 
 	public:
 
@@ -52,7 +57,7 @@ class webserv
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive(Request&);
-		int		onSendErr(string c, int);
+		int		onSendErr(string c, int, Request&);
 		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
 		int		handlePATH(Request, int&);
@@ -73,7 +78,9 @@ class webserv
 		string		getSp();
 		Session*	session_exist();
 		User*		session_user_exist();
-		string		headerMaker(string, string, string, size_t);
+		string		headerMaker(string, string, string, size_t, Request);
+		// string		headerMaker(string code, size_t l);
+		// string		pathing(string path, string name, bool dih);
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		// Configs

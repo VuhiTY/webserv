@@ -10,14 +10,16 @@ class Request
 		string _path;
 		string _HTTPVersion;
 
-		map<string, string> _headers;
-		map<string, string> _cookies;
-		string _body;
+		map<string, string>	_headers;
+		map<string, string>	_cookies;
+		string				_body;
 
-		bool _isComplete;
-		string _toSend;
-		size_t _sentSize;
-		string _buff;
+		bool				_isComplete;
+		bool				_chunked;
+		string				_toSend;
+		size_t				_sentSize;
+		string				_buff;
+		int					_code;
 
 		pollfd _sock;
 
@@ -37,10 +39,14 @@ class Request
 		size_t getSentSize();
 		string& getBuff();
 		pollfd& getSock();
+		int getCode();
+		bool isChunk();
 
 		// setters
 		void setToSend(string);
 		void sizeSent(int);
+		void setCode(int);
+		void foundChunk();
 	
 		// member functions
 		int printRequest();

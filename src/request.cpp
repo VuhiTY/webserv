@@ -4,7 +4,7 @@
 
 int Request::printRequest()
 {
-	cout << "Method, path, version: " << _method << ", " << _path << ", " << _HTTPVersion << endl;
+	cout << _method << " " << _path << " " << _HTTPVersion << endl;
 
 	map<string, string>::iterator it = _headers.begin();
 	while (it != _headers.end())
@@ -12,6 +12,7 @@ int Request::printRequest()
 		cout << it->first << ": " << it->second << endl;
 		it++;
 	}
+	// cout << _body << endl << endl;
 	return 0;
 }
 
@@ -19,32 +20,14 @@ int Request::isvalid() const
 {
 	// cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
 	// hard code
-	if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
-		return 1;
-
-
+	/*if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
+		return 1;*/
 	// checking method
 	if (_method.empty())
 		return (cout << "METHOD ERROR", 400);
-	/*if (_method.empty())
-		return 400;
-
-	if (methods.empty())
-		return 405;
-	int i = 0;
-	while (methods[i].getStr() != methods.back().getStr())
-	{
-		if (_method == methods[i].getStr())
-			break;
-		i++;
-	}
-	if (_method != methods[i].getStr())
-		return 405;*/
-
 	//checking path
 	if (_path.empty())
 		return cout << "PATH ERROR", 400;
-
 	// checking version
 	if (_HTTPVersion != "HTTP/1.1")
 		return cout << "VERSION ERROR", 400;
@@ -63,6 +46,7 @@ void Request::HTTParse()
 	const char* ptr = _buff.c_str();
 	size_t buf_size = _buff.size();
 	// first call returns method
+	// cout << _buff << endl;
 	_method = _HTTParseElement(buf);
 
 	// second call returns path
@@ -73,12 +57,8 @@ void Request::HTTParse()
 	_HTTPVersion = _HTTParseElement(buf);
 
 	// subsequent calls until newline return headers
-	/*cout << "request buffer:\n" << C::r0 << "'" << _buff.data() << "'" << C::e<< "\nstatus = ";
 	if (!*buf)
-	{
-		cout << C::x << "header" << endl; return ;
-	}
-	cout << C::v << "header" << endl;*/
+		return ;
 	_addHeader(_HTTParseElement(buf));
 
 	while (*buf)
@@ -88,19 +68,42 @@ void Request::HTTParse()
 		_addHeader(_HTTParseElement(buf));
 	}
 
-	if (*buf && buf - ptr > 4)
+	if (buf - ptr > 4)
 	{
 		buf += 4;// skips "\r\n\r\n"
-		size_t i = buf - ptr;
-		// rest of the buffer is thrown into _body
-		string nb(buf, buf_size - i);
-		_body.assign(nb);
+		if (isChunk())
+		{
+			std::stringstream ss;
+			while (*buf)
+			{
+				int chunk = 0;
+				while (isHex(*buf))
+				{
+					ss << *buf;
+					buf++;
+				}
+				ss >> std::hex >> chunk;
+				if (chunk == 0)
+					break;
+				buf += 2;
+				for (int i = 0; i < chunk && buf[i] != '\r' && buf[i + 1] != '\n'; i++)
+				{
+					_body += *buf;
+					buf++;
+				}
+				buf += 2;
+			}
+		}
+		else
+		{
+			size_t i = buf - ptr;
+			// rest of the buffer is thrown into _body
+			string nb(buf, buf_size - i);
+			_body.assign(nb);
+		}
 	}
 
 	_cookieParse();
-	/*cout << "PARSED request:\n" << C::g0 << "'";
-	printRequest();
-	cout << "'" << C::e << endl;*/
 }
 
 string Request::_HTTParseElement(const char*& buf)
@@ -196,30 +199,6 @@ void Request::_cookieParse()
 		key.clear();
 		val.clear();
 	}
-	// for (int i = 0; cookies[i]; i++)
-	// {
-	// 	while (std::isspace(cookies[i]))
-	// 		i++;
-
-	// 	while (cookies[i] && cookies[i] != '=')
-	// 	{
-	// 		key += cookies[i];
-	// 		i++;
-	// 	}
-	// 	if (cookies[i] && cookies[i] == '=' && cookies[i + 1])
-	// 	{
-	// 		i++;
-	// 		while (cookies[i] && cookies[i] != ';' && cookies[i] != '\r' && cookies[i + 1] != ' ')
-	// 		{
-	// 			val += cookies[i];
-	// 			i++;
-	// 		}
-	// 	}
-	// 	if (!key.empty() && !val.empty())
-	// 		_cookies[key] = val;
-	// 	key.clear();
-	// 	val.clear();
-	// } // i keep this just in case but hum bye bye
 }
 
 /// GETTERS
@@ -278,6 +257,16 @@ bool Request::isComplete()
 	return _isComplete;
 }
 
+bool Request::isChunk()
+{
+	return _chunked;
+}
+
+int Request::getCode()
+{
+	return _code;
+}
+
 void Request::setToSend(string str)
 {
 	_toSend = str;
@@ -288,9 +277,19 @@ void Request::sizeSent(int size)
 	_sentSize += size;
 }
 
+void Request::setCode(int code)
+{
+	_code = code;
+}
+
+void Request::foundChunk()
+{
+	_chunked = true;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 // Request::Request() {}
 
 Request::Request(pollfd sock)
-	: _isComplete(false), _sentSize(0), _sock(sock) {}
+	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0),  _sock(sock) {}

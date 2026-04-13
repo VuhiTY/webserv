@@ -122,6 +122,7 @@ if (signupForm) {
     .then(res => res.json())
     .then(data => {
         document.getElementById("signupMessage").innerText = data.success ? "Account created!" : data.error;
+		if (data.success) {
 			fetch("/login", {
 			method: "POST",
 			headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -132,7 +133,7 @@ if (signupForm) {
 		.then(data => {
 			document.getElementById("loginMessage").innerText = data.success ? "" : data.error;
 			if (data.success) window.location.href = "/";
-		})
+		})}
     })
     .catch(() => {
         document.getElementById("signupMessage").innerText = "Server error";

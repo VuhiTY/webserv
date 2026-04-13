@@ -139,8 +139,6 @@ int webserv::handleLOGIN(string _body)
 
 	redirect = "Data/sys/scss.json";
 	_location = "Data/sys/scss.json";
-	// redirect = "Data/Title.html";
-	//_location = "/";
 	// Create session and add to list
 	for (size_t i = 0; i < _usr.size(); i++)
 	{

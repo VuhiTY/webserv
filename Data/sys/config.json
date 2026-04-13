@@ -5,7 +5,7 @@
 		"PageIsDirectory": "Data/errors_html/400.html",
 		"PageNotFound": "Data/errors_html/404.html",
 		"Database": "Data/database",
-		"Home": "Data/tab.html",
+		"Home": "Data/based.html",
 		"Page": "Data/Pages",
 		"Listing": true,
 		"Upload": true,
@@ -24,6 +24,11 @@
 				"Upload": false
 			},
 			"/":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "/Home/"
+			},
+			"/Pfp":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "/Home/"

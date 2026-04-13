@@ -4,21 +4,70 @@
 
 pid_t Request::execPy(int socket, string path)
 {
+	int in_pipe[2];
+	int out_pipe[2];
+
+	cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
+	pipe(in_pipe);
+	pipe(out_pipe);
+
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
-		string script = "/usr/bin/python3 " + path;
+		// CHILD
 
-		char *const argv[] = {
-			const_cast<char *>("/usr/bin/python3"), // argv[0]
-			const_cast<char *>(path.c_str()),		// argv[1]
-			NULL};
+		dup2(in_pipe[0], STDIN_FILENO);
+		dup2(out_pipe[1], STDOUT_FILENO);
 
-		dup2(socket, STDOUT_FILENO);
-		execve("/usr/bin/python3", argv, NULL);
-		strerror(errno);
+		close(in_pipe[1]);
+		close(out_pipe[0]);
+
+		char *argv[] = {
+			(char*)"/usr/bin/python3",
+			(char*)path.c_str(),
+			NULL
+		};
+
+		stringstream ss;
+		ss << _body.size();
+		string cl = "CONTENT_LENGTH=" + ss.str();
+		string pi = "PATH_INFO=" + path;
+
+		char *envp[] = {
+			(char*)"REQUEST_METHOD=POST",
+			(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
+			(char*)"SERVER_PROTOCOL=HTTP/1.1",
+			(char*)pi.c_str(),
+			(char*)cl.c_str(),
+			NULL
+		};
+
+		execve(path.c_str(), argv, envp);
 		exit(1);
+	}
+	else
+	{
+		// PARENT
+
+		close(in_pipe[0]);
+		close(out_pipe[1]);
+
+		// 🔥 envoyer body
+		write(in_pipe[1], _body.c_str(), _body.size());
+		close(in_pipe[1]);
+
+		// 🔥 lire réponse
+		char buffer[4096];
+		int n = read(out_pipe[0], buffer, sizeof(buffer));
+
+		string output(buffer, n);
+
+		cout << "n = " << buffer << endl;
+		send(socket, output.c_str(), output.size(), 0);
+
+		close(out_pipe[0]);
+		waitpid(pid, NULL, 0);
 	}
 
 	return pid;
@@ -96,7 +145,7 @@ int handlePOSTwrite(string filename, string ext, string file_data)
 	return (1);
 }
 
-int handlePOSTmultipart(string type, string body)
+int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 {
 	bool print = false;
 	if (type.empty() || body.empty())
@@ -174,6 +223,12 @@ int handlePOSTmultipart(string type, string body)
 			}
 			if (!filename.empty())
 				filename = "Data/database/" + filename;
+
+			// ALED EWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+			if (req.getPath() == "/Pfp" && my_user == NULL)
+				break ;
+			else
+				my_user->addToInfo("pfp", filename + extension);
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
@@ -195,10 +250,22 @@ int handlePOSTmultipart(string type, string body)
 int webserv::handlePOST(Request req, bool red)
 {
 	bool print = false;
+	User* my_user = session_user_exist();
+	// if (req.code == 1)
+	// 	return (200);
 	if (print)
 		req.printRequest();
-	string type, fulltype;
-	map<string, string> gotHeads = req.getHeaders();
+	string type, fulltype, contentlength, bd(req.getBody());
+	map<string, string>	gotHeads = req.getHeaders();
+	stringstream ss;
+	size_t	cl;
+	contentlength = map_find(gotHeads, "Content-Length", "");
+	ss << contentlength;
+	ss >> cl;
+	if (cl < bd.size())
+		bd = bd.substr(0, cl);
+	if (cl == 0)
+		return (200);
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
 		return (415);
@@ -210,16 +277,16 @@ int webserv::handlePOST(Request req, bool red)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
 	int code = 415; // default to unsupported media type
 	if (type == "multipart/form-data")
-		code = handlePOSTmultipart(fulltype, req.getBody());
+		code = handlePOSTmultipart(fulltype, bd, req, my_user);
 	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
-		code = handlePOSTwrite("", ext, req.getBody());
+		code = handlePOSTwrite("", ext, bd);
 
 	if (code >= 400)
 		return (code); // error
 
 	redirect = "Data/based.html"; // harcoded to not conflict with listing
 	//_location = "./";
-	return (code);
+	// return (code);
 	red = true;
 	if (red) // redirect or nah
 		return (303);
@@ -446,5 +513,6 @@ int webserv::handlePATH(Request req, int &retbody)
 		code = handleDELETE(redirect); // rm path.file; onSend() << code;
 	else
 		code = 405;
+	// cout << redirect << endl;
 	return (code);
 }

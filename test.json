@@ -3,7 +3,7 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/tab.html",
+		"Home" : "Data/based.html",
 		"Listing" : 1,
 		"Location" : 
 		{
@@ -48,6 +48,16 @@
 				"Upload" : 0,
 				"index" : "/Data/Login.html",
 				"root" : "/Data/"
+			},
+			"/Pfp" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Home/"
 			},
 			"/Title/" : 
 			{
@@ -135,6 +145,16 @@
 				"index" : "/Data/Login.html",
 				"root" : "/Data/"
 			},
+			"/Pfp" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Home/"
+			},
 			"/Title/" : 
 			{
 				"Cgi" : 0,
@@ -221,6 +241,16 @@
 				"index" : "/Data/Login.html",
 				"root" : "/Data/"
 			},
+			"/Pfp" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Home/"
+			},
 			"/Title/" : 
 			{
 				"Cgi" : 0,
@@ -261,7 +291,7 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/tab.html",
+		"Home" : "Data/based.html",
 		"Listing" : 1,
 		"Location" : 
 		{
@@ -285,6 +315,11 @@
 			{
 				"index" : "/Data/Login.html",
 				"root" : "/Data/"
+			},
+			"/Pfp" : 
+			{
+				"Method" : ["GET", "POST", "DELETE"],
+				"redirect" : "/Home/"
 			},
 			"/Title/" : 
 			{

@@ -41,5 +41,7 @@ class User
 	// Utility
 	void	parse(string);
 	int		save(string);
+	string	ppMaker();
+	void	addToInfo(string s1, string s2);
 //
 };
