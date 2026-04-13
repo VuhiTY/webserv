@@ -63,27 +63,20 @@ static string pathing(string dirpath, string file, bool dih, bool rel)
 
 string	webserv::listing(string path)
 {
-	bool rel = false;// relative pathing is recommended
+	bool rel = true;// relative pathing is recommended
 	cout << "DIR=" << path;
 	stringstream				ss;
-	// vector<fileInfos>			fi;
 	map<string, fileInfos>		fn;
 	try { fn = fileInfosFinder(path); }
 	catch (...) { return (""); }
 	string dir = _location;
 	ss << "<table class=\"listingTEMPLATE\">\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
-	/*for (size_t k = 0; k < fi.size(); k++)
-		fn[fi[k].getPath()] = fi[k];*/
 	for (map<string, fileInfos>::iterator it = fn.begin(); it != fn.end(); it++)
 	{
 		string src = pathing(dir, it->second.getPath(), it->second.getDih(), rel);
-		// cout << "table:" << src << endl;
-		ss << "<tr><td><a href=\"";
-		/*if (src != "./" && src != "../")
-			src = dir + src;*/
-		ss << src << "\">" << it->second.getPath() << (it->second.getDih() ? "/ " : " ") << "</a></td><td>" << it->second.getSize() * 0.00125 << "kb</td></tr>\n";
+		ss << "<tr><td><a href=\"" << src << "\">";
+		ss << it->second.getPath() << (it->second.getDih() ? "/ " : " ") << "</a></td><td>" << it->second.getSize() * 0.00125 << "kb</td></tr>\n";
 	}
 	ss << "</table>\n";
-	// cout << ss.str() << endl;
 	return (ss.str());
 }

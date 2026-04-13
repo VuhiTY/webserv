@@ -228,7 +228,7 @@ int	webserv::handlePOST(Request req, bool red)
 
 static string	abs_rel(string ogpath, string newpath)
 {
-	bool print = true;
+	bool print = false;
 	if (newpath.empty())
 		return (ogpath);
 	if (ogpath.empty())
@@ -243,36 +243,24 @@ static string	abs_rel(string ogpath, string newpath)
 	{
 		if (print) { cout << "ABSOLUTE '" << ogpath << "' -> '" << newpath << "'" << endl; }
 		return (newpath);
-	}
-	else
+	}// RELATIVE
+	string entry = newpath.substr(0, starting_point);
+	if (entry != ".")
 	{
-		string entry = newpath.substr(0, starting_point);
-		if (entry == ".")// RELATIVE
-		{
-			size_t ending_point = ogpath.find_last_of('/');
-			if (ending_point != string::npos && ending_point == ogpath.size() - 1)// normal addition
-			{
-				newpath.erase(0, 2);
-				newpath = ogpath + newpath;
-				if (print) { cout << "RELATIVE '" << ogpath << "' -> '" << newpath << "'" << endl; }
-				return (newpath);
-			}
-			else // additon on file or unexpected string?
-			{
-				newpath.erase(0, 1);
-				if (ending_point != string::npos)
-					newpath = ogpath.substr(0, ending_point) + newpath;
-				// newpath = ogpath + newpath;
-				if (print) { cout << "RELATIVE '" << ogpath << "' -> '" << newpath << "'" << endl; }
-				return (newpath);
-			}
-		}
-		else
-		{
-			if (print) { cout << "unexpected entry '" << newpath << "' -> '" << ogpath << "'" << endl; }
-			return (ogpath);
-		}
+		if (print) { cout << "unexpected entry '" << newpath << "' -> '" << ogpath << "'" << endl; }
+		return (ogpath);
 	}
+	size_t ending_point = ogpath.find_last_of('/');
+	size_t toerase = 1;// additon on file or unexpected string?
+	if (ending_point != string::npos && ending_point == ogpath.size() - 1)// normal addition
+		toerase = 2;
+	newpath.erase(0, toerase);
+	if (toerase == 2)
+		newpath = ogpath + newpath;
+	else if (toerase == 1 && ending_point != string::npos)
+		newpath = ogpath.substr(0, ending_point) + newpath;
+	if (print) { cout << "RELATIVE '" << ogpath << "' -> '" << newpath << "'" << endl; }
+	return (newpath);
 }
 
 int webserv::handleGET(string path, string dir, string index, int red)
@@ -365,12 +353,13 @@ int		webserv::handleMETHOD(string method, ConfigC expected)
 	return (0);
 }
 
-int		webserv::handlePATH_cutting(map<string, ConfigC> location, string _path, string& key)
+int		webserv::handlePATH_cutting(map<string, ConfigC> location, string& _path, string& key)
 {
 	string uri = _path;
 	string retpath = _path;
 	string truepath = ".";
 	// string key = "default";
+	bool red = false;
 	size_t start = _path[0] == '.';
 	size_t end = _path.find('/', start + 1);
 	cout << C::rgb(0, 64, 255);
@@ -392,11 +381,14 @@ int		webserv::handlePATH_cutting(map<string, ConfigC> location, string _path, st
 	cout << "'" << subpath << "'" << C::e << endl;
 	key = map_find_first(location, getExtension(subpath), key);
 	key = map_find_first(location, subpath, key);
-	bool red = location[key].find("redirect");
-	if (key == subpath && red)
+	_path = subpath;
+	if (key == subpath && location[key].find("redirect"))
 	{
-		truepath = abs_rel(truepath, location[key]["redirect"].getStr());
-		handlePATH_cutting(location, truepath, key);
+		red = true;
+		if (uri.size() >= 2)
+			uri = uri.substr(0, uri.find_last_of('/', uri.size() - 2) + 1);
+		uri = abs_rel(uri, location[key]["redirect"].getStr());
+		handlePATH_cutting(location, uri, key);
 		return (1);
 	}
 	if (key == subpath && location[key].find("root"))
@@ -415,15 +407,13 @@ int		webserv::handlePATH_cutting(map<string, ConfigC> location, string _path, st
 	cout << C::e;
 	_location = uri;
 	redirect = retpath;
-	return (0);
+	return (red);
 }
 
 int		webserv::handlePATH(Request req, int& retbody)
 {
 	int	code = 0;
 	string _path = req.getPath();
-	/*if (_path.size() > 2 && _path[_path.size() - 1] == '/')// /dir/ -> /dir
-		_path.erase(_path.size() - 1, 1);*/
 	string method = req.getMethod();// Easy method
 	if (method == "HEAD")
 		retbody = false;
@@ -457,14 +447,6 @@ int		webserv::handlePATH(Request req, int& retbody)
 	if (!handleMETHOD(method, method_list))
 		return (500);
 
-	// bool red = false;
-	/*_location = "/Home";
-	string truepath = "./Data/based.html";
-	redirect = truepath;
-	string subpath = "";*/
-	/*bool red = location[key].find("redirect");
-	if (red)
-		redirect = location[key]["redirect"].getStr();*/
 	string index;
 	if (location[key].find("index"))
 		index = location[key]["index"].getStr();

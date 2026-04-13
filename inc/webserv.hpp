@@ -57,7 +57,7 @@ class webserv
 		int 	onSend(string file, string c, int, Request&);
 		// Request Handling
 		int		handlePATH(Request, int&);
-		int		handlePATH_cutting(map<string, ConfigC>, string, string&);
+		int		handlePATH_cutting(map<string, ConfigC>, string&, string&);
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
 		int		handleGET(string, string, string, int);
