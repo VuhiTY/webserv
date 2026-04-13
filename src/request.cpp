@@ -69,7 +69,7 @@ void Request::HTTParse()
 			std::stringstream ss;
 			while (*buf)
 			{
-				int chunk;
+				int chunk = 0;
 				while (isHex(*buf))
 				{
 					ss << *buf;
@@ -81,7 +81,7 @@ void Request::HTTParse()
 				buf += 2;
 				for (int i = 0; i < chunk && buf[i] != '\r' && buf[i + 1] != '\n'; i++)
 				{
-					_buff += *buf;
+					_body += *buf;
 					buf++;
 				}
 				buf += 2;
@@ -192,30 +192,6 @@ void Request::_cookieParse()
 		key.clear();
 		val.clear();
 	}
-	// for (int i = 0; cookies[i]; i++)
-	// {
-	// 	while (std::isspace(cookies[i]))
-	// 		i++;
-
-	// 	while (cookies[i] && cookies[i] != '=')
-	// 	{
-	// 		key += cookies[i];
-	// 		i++;
-	// 	}
-	// 	if (cookies[i] && cookies[i] == '=' && cookies[i + 1])
-	// 	{
-	// 		i++;
-	// 		while (cookies[i] && cookies[i] != ';' && cookies[i] != '\r' && cookies[i + 1] != ' ')
-	// 		{
-	// 			val += cookies[i];
-	// 			i++;
-	// 		}
-	// 	}
-	// 	if (!key.empty() && !val.empty())
-	// 		_cookies[key] = val;
-	// 	key.clear();
-	// 	val.clear();
-	// } // i keep this just in case but hum bye bye
 }
 
 /// GETTERS
@@ -301,7 +277,6 @@ void Request::setCode(int code)
 
 void Request::foundChunk()
 {
-	cout << "FOUND CHINK" << endl;
 	_chunked = true;
 }
 

@@ -178,8 +178,11 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 
 int	webserv::onDisconnect() //remove socket from master[]
 {
+
 	// cout << "Disconnected " << m[isock].fd << endl; //ERROR NOT TRIGGERED
-	_timeout.erase(_timeout.find(m[isock].fd));
+	map<int, time_t>::iterator check = _timeout.find(m[isock].fd);
+	if (check != _timeout.end())
+		_timeout.erase(check);
 	close(m[isock].fd);
 	vector<pollfd>	n;
 	vector<int>		ni;
@@ -334,7 +337,6 @@ string webserv::getSp()
 
 int webserv::handleRequests(Request& req)
 {
-	req.printRequest();
 	_cookie.clear();// Reset cookies
 	sessionId.clear();
 
@@ -451,7 +453,12 @@ int webserv::run_execution()
 				m[isock].events -= POLLOUT; // removing POLLOUT so poll doesnt loop on this socket anymore
 			if (it->getSock().events & POLLOUT)
 				it->getSock().events -= POLLOUT;
-			if (it->getCode() == 408)
+			if (it->getHeaders().find("Connection") != it->getHeaders().end())
+			{
+				if (it->getHeaders().find("Connection")->second == "close")
+					onDisconnect();
+			}
+			else if (it->getCode() == 408)
 				onDisconnect();
 			else
 				_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
@@ -470,7 +477,6 @@ int webserv::run()
 	int cw = 0; //clients waiting
 	while (1) //beautiful server
 	{
-		// _dir = "./";
 		cw = poll(m.data(), m.size(), (FD_TIMEOUT * 1000)); //time is 1min but default should be in config
 		if (cw < 0)
 			return (cerr << "Poll failed" << endl, 1);
