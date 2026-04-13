@@ -93,7 +93,10 @@ string    webserv::headerMaker(string file, string c, string x, size_t l, Reques
     if (l > 0)
         oss << "Content-Type: " << creaType(x) << "\r\n";
     oss << "Content-Length: " << l << "\r\n";
-    oss << "Connection: keep-alive\r\n";
+	if (req.getHeaders().find("Connection") != req.getHeaders().end())
+		oss << "Connection: " << req.getHeaders().find("Connection")->second << "\r\n";
+	else
+		oss << "Connection: keep-alive\r\n";
     // NEED SETCOOKIE PER SETTING; UPDATE
     for (size_t i = 0; i < _cookie.size(); i++)
         oss << _cookie[i] << "\r\n";

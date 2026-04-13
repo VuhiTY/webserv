@@ -258,7 +258,9 @@ int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 			}
 			if (!filename.empty())
 				filename = "Data/database/" + filename;
-			if (req.getPath() == "./Pfp")
+			if (req.getPath() == "./Pfp" && my_user == NULL)
+				return (0);
+			else
 				my_user->addToInfo("pfp", filename + extension);
 		}
 		if (print)
