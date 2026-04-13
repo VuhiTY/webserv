@@ -292,7 +292,7 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	size_t headerEnd = req.getBuff().find("\r\n\r\n");
 	if (headerEnd != string::npos)
 	{
-		if (req.getBuff().find("Transfer-Encoding: chunked\r\n"))
+		if (req.getBuff().find("Transfer-Encoding: chunked\r\n") != string::npos)
 			req.foundChunk();
 
 		if (req.isChunk())
@@ -334,6 +334,7 @@ string webserv::getSp()
 
 int webserv::handleRequests(Request& req)
 {
+	req.printRequest();
 	_cookie.clear();// Reset cookies
 	sessionId.clear();
 

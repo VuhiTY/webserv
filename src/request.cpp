@@ -4,7 +4,7 @@
 
 int Request::printRequest()
 {
-	cout << "Method, path, version: " << _method << ", " << _path << ", " << _HTTPVersion << endl;
+	cout << _method << " " << _path << " " << _HTTPVersion << endl;
 
 	map<string, string>::iterator it = _headers.begin();
 	while (it != _headers.end())
@@ -12,27 +12,12 @@ int Request::printRequest()
 		cout << it->first << ": " << it->second << endl;
 		it++;
 	}
+	cout << _body << endl << endl;
 	return 0;
 }
 
 int Request::isvalid() const
 {
-	// checking method
-	/*if (_method.empty())
-		return 400;
-
-	if (methods.empty())
-		return 405;
-	int i = 0;
-	while (methods[i].getStr() != methods.back().getStr())
-	{
-		if (_method == methods[i].getStr())
-			break;
-		i++;
-	}
-	if (_method != methods[i].getStr())
-		return 405;*/
-
 	//checking path
 	if (_path.empty())
 		return 400;
@@ -76,28 +61,8 @@ void Request::HTTParse()
 		_addHeader(_HTTParseElement(buf));
 	}
 
-	// rest of the buffer is thrown into _body
-	/*if (*buf && _method == "POST")
-	{
-		if (std::strlen(buf) >= 4)
-		{
-			buf += 4;
-			_body = buf;
-		}
-		else
-			_body = '\0';
-	}*/
-	/*if (ptr - buf > 4)
-	{
-		ptr += 4;// skips "\r\n\r\n"
-		size_t i = ptr - buf;
-		// rest of the buffer is thrown into _body
-		string nb(ptr, buf_size - i);
-		_body.assign(nb);
-	}*/
 	if (buf - ptr > 4)
 	{
-		cout << buf << endl;
 		buf += 4;// skips "\r\n\r\n"
 		if (isChunk())
 		{
@@ -336,6 +301,7 @@ void Request::setCode(int code)
 
 void Request::foundChunk()
 {
+	cout << "FOUND CHINK" << endl;
 	_chunked = true;
 }
 
