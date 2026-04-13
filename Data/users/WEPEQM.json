@@ -1,6 +1,7 @@
 {
-	"uname": "salami",
-	"psw": "hahaha",
-	"remember": true,
-	"theme": false
+	"id" : "dttEHDO3jK",
+	"name" : "salami",
+	"psw" : "hahaha",
+	"remember" : 1,
+	"theme" : 1
 }

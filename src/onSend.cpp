@@ -32,7 +32,23 @@ void	webserv::html_template(string &content, Request req)
 	templ.push_back("LISTING");
 	activity.push_back(true);
 	toadd.push_back(listing(_dir));
-	// cout << "MDLKMDFLDSMFLKDSMFLDSM = " << _dir << endl;
+	templ.push_back("MINIPROFILE");
+	activity.push_back(true);
+	if (my_user != NULL)
+	{
+		if (my_user->getName().size() > 15)
+			toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">" + my_user->getName().substr(0, 12) + "...</a>");
+		else
+			toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">" + my_user->getName() + "</a>");
+	}
+	else
+		toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">miniprofile</a>");
+	templ.push_back("PFP");
+	activity.push_back(true);
+	if (my_user != NULL)
+		toadd.push_back(my_user->ppMaker());
+	else
+		toadd.push_back("<img id=\"pfp\" class=\"pfp\" src=\"favicon.ico\">");
                                                                                                                                                                     
 	for (size_t it = 0; it < templ.size(); it++)
 	{
@@ -60,6 +76,7 @@ void	webserv::html_template(string &content, Request req)
 		}
 	}
 }
+
 string    webserv::headerMaker(string file, string c, string x, size_t l, Request req)
 {
     (void)file;
@@ -146,7 +163,7 @@ string webserv::contentGen(string file, string c, int h, Request req)
 	if (h == 0)
 	{
 		if (content.empty())
-			oss << "<h1>wtf\?\?</h1>";
+			content += "<h1>wtf\?\?</h1>";
 		else
 			oss << content;
 	}

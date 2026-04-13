@@ -40,7 +40,7 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request&);
-		string	contentGenErr(string filename, string c, int h, Request req);
+		string 	contentGenErr(string, string, int, Request);
 		string 	contentGen(string, string, int, Request);
 		void	timeout();
 

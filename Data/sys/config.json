@@ -28,6 +28,11 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"redirect": "Data/based.html"
 			},
+			"/Pfp":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"redirect": "Data/based.html"
+			},
 			"/Home":
 			{
 				"Method": ["GET", "POST", "DELETE"],
@@ -35,7 +40,8 @@
 			},
 			"/Title":
 			{
-				"Method": ["GET"]
+				"Method": ["GET"],
+				"redirect": "Data/Title.html"
 			},
 			"/Cgi":
 			{
@@ -46,10 +52,6 @@
 				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
 				"ClientMaxBodySize": 70000,
 				"Method": ["GET"]
-			},
-			"/Title":
-			{
-				"redirect": "Data/Title.html"
 			},
 			"/Login":
 			{

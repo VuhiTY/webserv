@@ -142,6 +142,8 @@ int	webserv::init(string p)//implement multiple ports pls
 
 webserv::~webserv()
 {
+	for (size_t l = 0; l < _usr.size(); l++)
+		_usr[l].save("Data/users/");
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
@@ -235,15 +237,20 @@ void webserv::timeout()
 static int	ConLen(string buff)
 {
 	stringstream ss;
-	string	cl = "Content-Length: ";
-	int d = -1;
+	string	cl = "Content-Length:";
+	int		d = -1;
 	size_t	pos = buff.find(cl);
 	if (pos != string::npos)
 	{
 		pos += cl.length();
-		for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
-			ss << buff[l];
-		ss >> d;
+		if (buff[pos] == ' ' || (buff[pos] <= '9' && buff[pos] >= '0'))
+		{
+			if (buff[pos] == ' ')
+				pos++;
+			for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
+				ss << buff[l];
+			ss >> d;
+		}
 	}
 	return (d);
 }
@@ -377,7 +384,7 @@ int webserv::handleRequests(Request& req)
 	oss << req.getCode();
 	if (req.getCode() == 1)
 	{
-		_cgi.push_back(req.execPy(m[isock].fd, req.getPath()));
+		_cgi.push_back(req.execPy(m[isock].fd, redirect));
 		onDisconnect();
 		return (0);
 	}
