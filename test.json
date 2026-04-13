@@ -12,133 +12,69 @@
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
 				"redirect" : "/Home/"
+			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Data/tab.html"
 			},
 			"/Home/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 1,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
 				"index" : "/Data/based.html",
 				"root" : "/Data/database/"
 			},
-			"/aind/" : 
+			"/Login" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/Data/based.html"
-			},
-			"/ared/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/aroot/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"root" : "/Data/database/"
-			},
-			"/nind/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html",
-				"root" : "./database/"
-			},
-			"/nred/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html",
+				"index" : "/Data/Login.html",
 				"root" : "/Data/"
 			},
-			"/nroot/" : 
+			"/Title/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
+				"Listing" : 1,
+				"Method" : ["GET"],
 				"Upload" : 0,
-				"index" : "./based.html",
-				"root" : "/Data/database/"
+				"index" : "/Data/Title.html",
+				"root" : "/Data/"
 			},
-			"/rind/" : 
+			"/ztest" : 
 			{
 				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html"
-			},
-			"/rred/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "./Home/"
-			},
-			"/rroot/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"root" : "./"
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Listing" : 1,
+				"Method" : ["GET"],
+				"Upload" : 0
 			},
 			"default" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -162,133 +98,69 @@
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
 				"redirect" : "/Home/"
+			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Data/tab.html"
 			},
 			"/Home/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 1,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
 				"index" : "/Data/based.html",
 				"root" : "/Data/database/"
 			},
-			"/aind/" : 
+			"/Login" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/Data/based.html"
-			},
-			"/ared/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/aroot/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"root" : "/Data/database/"
-			},
-			"/nind/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html",
-				"root" : "./database/"
-			},
-			"/nred/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html",
+				"index" : "/Data/Login.html",
 				"root" : "/Data/"
 			},
-			"/nroot/" : 
+			"/Title/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
+				"Listing" : 1,
+				"Method" : ["GET"],
 				"Upload" : 0,
-				"index" : "./based.html",
-				"root" : "/Data/database/"
+				"index" : "/Data/Title.html",
+				"root" : "/Data/"
 			},
-			"/rind/" : 
+			"/ztest" : 
 			{
 				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html"
-			},
-			"/rred/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "./Home/"
-			},
-			"/rroot/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"root" : "./"
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Listing" : 1,
+				"Method" : ["GET"],
+				"Upload" : 0
 			},
 			"default" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -312,133 +184,69 @@
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
 				"redirect" : "/Home/"
+			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 1,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"redirect" : "/Data/tab.html"
 			},
 			"/Home/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 1,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
 				"index" : "/Data/based.html",
 				"root" : "/Data/database/"
 			},
-			"/aind/" : 
+			"/Login" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"index" : "/Data/based.html"
-			},
-			"/ared/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/aroot/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"root" : "/Data/database/"
-			},
-			"/nind/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html",
-				"root" : "./database/"
-			},
-			"/nred/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html",
+				"index" : "/Data/Login.html",
 				"root" : "/Data/"
 			},
-			"/nroot/" : 
+			"/Title/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
+				"Listing" : 1,
+				"Method" : ["GET"],
 				"Upload" : 0,
-				"index" : "./based.html",
-				"root" : "/Data/database/"
+				"index" : "/Data/Title.html",
+				"root" : "/Data/"
 			},
-			"/rind/" : 
+			"/ztest" : 
 			{
 				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "./based.html"
-			},
-			"/rred/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "./Home/"
-			},
-			"/rroot/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"root" : "./"
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Listing" : 1,
+				"Method" : ["GET"],
+				"Upload" : 0
 			},
 			"default" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -462,68 +270,40 @@
 				"Method" : ["GET", "POST", "DELETE"],
 				"redirect" : "/Home/"
 			},
+			"/Cgi" : 
+			{
+				"Cgi" : 1,
+				"redirect" : "/Data/tab.html"
+			},
 			"/Home/" : 
 			{
-				"ListingLock" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"index" : "/Data/based.html",
 				"root" : "/Data/database/"
 			},
-			"/aind/" : 
+			"/Login" : 
 			{
-				"ListingLock" : 0,
-				"index" : "/Data/based.html"
-			},
-			"/ared/" : 
-			{
-				"ListingLock" : 0,
-				"redirect" : "/Home/"
-			},
-			"/aroot/" : 
-			{
-				"ListingLock" : 0,
-				"root" : "/Data/database/"
-			},
-			"/nind/" : 
-			{
-				"ListingLock" : 0,
-				"index" : "./based.html",
-				"root" : "./database/"
-			},
-			"/nred/" : 
-			{
-				"ListingLock" : 0,
-				"index" : "./based.html",
+				"index" : "/Data/Login.html",
 				"root" : "/Data/"
 			},
-			"/nroot/" : 
+			"/Title/" : 
 			{
-				"ListingLock" : 0,
-				"index" : "./based.html",
-				"root" : "/Data/database/"
+				"Method" : ["GET"],
+				"index" : "/Data/Title.html",
+				"root" : "/Data/"
 			},
-			"/rind/" : 
+			"/ztest" : 
 			{
-				"ListingLock" : 0,
-				"index" : "./based.html"
-			},
-			"/rred/" : 
-			{
-				"ListingLock" : 0,
-				"redirect" : "./Home/"
-			},
-			"/rroot/" : 
-			{
-				"ListingLock" : 0,
-				"root" : "./"
+				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
+				"ClientMaxBodySize" : 70000,
+				"Method" : ["GET"]
 			},
 			"default" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 0,
-				"ListingLock" : 0,
+				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}

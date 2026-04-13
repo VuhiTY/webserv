@@ -20,9 +20,8 @@
 				"Cgi": false,
 				"Cgi-Path": "whatever",
 				"ClientMaxBodySize": 2048,
-				"Listing": false,
-				"Upload": false,
-				"ListingLock": false
+				"Listing": true,
+				"Upload": false
 			},
 			"/":
 			{
@@ -33,15 +32,13 @@
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/database/",
-				"index": "/Data/based.html",
-				"ListingLock": true
+				"index": "/Data/based.html"
 			},
 			"/Title/":
 			{
 				"Method": ["GET"],
 				"root": "/Data/",
-				"index": "/Data/Title.html",
-				"ListingLock": true
+				"index": "/Data/Title.html"
 			},
 			"/Cgi":
 			{

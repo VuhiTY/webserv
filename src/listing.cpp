@@ -64,7 +64,7 @@ static string pathing(string dirpath, string file, bool dih, bool rel)
 string	webserv::listing(string path)
 {
 	bool rel = true;// relative pathing is recommended
-	cout << "DIR=" << path;
+	// cout << "DIR=" << path;
 	stringstream				ss;
 	map<string, fileInfos>		fn;
 	try { fn = fileInfosFinder(path); }

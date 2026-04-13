@@ -292,17 +292,6 @@ int webserv::handleRequests(Request& req)
 {
 	int code = 0;// Return Values
 
-	_cookie.clear();// Reset cookies
-
-	// req.printRequest(); cout << endl << endl;
-	/*sessionId = "";
-	map<string, string>	gotCookies = req.getCookies();
-	if (!gotCookies.empty())
-	{
-		map<string, string>::iterator it = gotCookies.find("sessionId");
-		if (it != gotCookies.end())
-			sessionId = it->second;
-	}*/// Catches current session
 	sessionId = map_find(req.getCookies(), "sessionId", "");
 	if (!session_user_exist())
 	{
@@ -338,7 +327,7 @@ int webserv::handleRequests(Request& req)
 	}
 
 
-	cout << C::y << "Execution of method returned : " << code << C::e << endl;
+	// cout << C::y << "Execution of method returned : " << code << C::e << endl;
 	ostringstream oss;
 	oss << code;
 	if (code == 1)

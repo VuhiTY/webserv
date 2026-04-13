@@ -17,7 +17,7 @@ int Request::printRequest()
 
 int Request::isvalid() const
 {
-	cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
+	// cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
 	// hard code
 	if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
 		return 1;
