@@ -348,7 +348,7 @@ int webserv::handleRequests(Request& req)
 	}
 
 
-	// cout << C::y << "Execution of method returned : " << code << C::e << endl;
+	cout << C::y << "Execution of method returned " << redirect << " : " << req.getCode() << C::e << endl;
 	ostringstream oss;
 	oss << req.getCode();
 	if (req.getCode() == 1)

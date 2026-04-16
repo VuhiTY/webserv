@@ -65,7 +65,9 @@ class webserv
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
 		int		handleGET(int);
-		int		handlePOST(Request, bool);
+		int		handlePOST(Request, bool, string&);
+		int 	handlePOSTmultipart(string, string, string&);
+		int 	handlePOSTwrite(string, string, string, string&);
 		int		handleDELETE(string);
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);

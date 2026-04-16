@@ -19,14 +19,13 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
 				"Cgi-Path": "whatever",
-				"ClientMaxBodySize": 2048,
 				"Listing": false,
 				"Upload": false
 			},
 			"/":
 			{
 				"Method": ["GET"],
-				"root": ".",
+				"root": "/Data",
 				"index": "/Data/tab.html"
 
 			},

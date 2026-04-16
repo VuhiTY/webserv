@@ -19,19 +19,21 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
 				"Cgi-Path": "whatever",
-				"ClientMaxBodySize": 2048,
+				"ClientMaxBodySize": 100000000,
 				"Listing": true,
 				"Upload": false
 			},
 			"/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
+				"root": "/Data/database/",
+				"index": "/Data/based.html",
 				"redirect": "/Home/"
 			},
-			"/Pfp":
+			"/b/":
 			{
-				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "/Home/"
+				"index": "/Data/based.html",
+				"redirect": "./"
 			},
 			"/Home/":
 			{
@@ -44,6 +46,12 @@
 				"Method": ["GET"],
 				"root": "/Data/",
 				"index": "/Data/Title.html"
+			},
+			"/Pfp":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"index": "/Data/based.html",
+				"redirect": "./"
 			},
 			"/Cgi":
 			{
