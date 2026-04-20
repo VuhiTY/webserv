@@ -275,17 +275,20 @@ int webserv::handlePOST(Request req, bool red)
 	string type, fulltype, contentlength, bd(req.getBody());
 	map<string, string>	gotHeads = req.getHeaders();
 	stringstream ss;
-	size_t	cl;
+	size_t	cl = bd.size();
 	contentlength = map_find(gotHeads, "Content-Length", "");
-	ss << contentlength;
-	ss >> cl;
-	if (cl < bd.size())
+	if (!contentlength.empty())
+	{
+		ss << contentlength;
+		ss >> cl;
+	}
+	if (!bd.empty() && cl < bd.size())
 		bd = bd.substr(0, cl);
-	if (cl == 0)
+	if (bd.empty() || cl == 0)
 		return (204);
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
-		return (415);
+		return (cout << "fulltype" << endl, 415);
 	type = find_attribute(fulltype, "");
 	// handle special types -> multipart/form-data -> application/x-www-form-urlencoded -> creaExt(type)
 
@@ -295,16 +298,17 @@ int webserv::handlePOST(Request req, bool red)
 	int code = 415; // default to unsupported media type
 	if (type == "multipart/form-data")
 		code = handlePOSTmultipart(fulltype, bd, req, my_user);
-	else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
+	else if (!type.empty())
+	//else if (type == "application/x-www-form-urlencoded" || type == "text/plain")
 		code = handlePOSTwrite("", ext, bd);
 
 	if (code >= 400)
-		return (code); // error
+		return (cout << "badtype" << endl, code); // error
 
 	// redirect = "Data/based.html"; // harcoded to not conflict with listing
 	//_location = "./";
 	// return (code);
-	red = true;
+	//red = true;
 	if (red) // redirect or nah
 		return (303);
 	return (code);

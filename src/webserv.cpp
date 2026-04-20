@@ -347,14 +347,14 @@ int webserv::handleRequests(Request& req)
 		}
 	}
 
-	cout << C::y << "Execution of method returned : " << req.getCode() << C::e << endl;
 	ostringstream oss;
 	oss << req.getCode();
 	if (req.getCode() == 1)
 	{
-		req.setCode(2);
+		//req.setCode(2);
 		return (1);
 	}
+	cout << C::y << "Execution of method returned : " << req.getCode() << C::e << endl;
 	if (req.getCode() == 2)
 	{
 		//_cgi.push_back(req.execPy(m[isock].fd, redirect));
@@ -369,27 +369,11 @@ int webserv::handleRequests(Request& req)
 			{
 				ostringstream ss;
 				ss << f.rdbuf();
-				content = ss.str();
+				content = ss.str().data();
 				string target = "Status:";
 				size_t found = content.find(target);
 				if (found != string::npos)
 					content.replace(found, target.size(), req.getHTTPVersion());
-				/*target = "\r";
-				found = content.find(target);
-				while (found != string::npos)
-				{
-					content.replace(found, target.size(), "R");
-					found = content.find(target);
-				}
-				target = "\n";
-				found = content.find(target);
-				while (found != string::npos)
-				{
-					content.replace(found, target.size(), "N");
-					found = content.find(target);
-				}
-				std::ofstream conthing("yaya");
-				conthing << content;*/
 				target = "\r\n\r\n";
 				found = content.find(target);
 				if (found != string::npos)

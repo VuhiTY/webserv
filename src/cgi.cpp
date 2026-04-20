@@ -21,7 +21,7 @@ int webserv::cgiCheck()
 		int status = waitpid(it->getPid(), NULL, WNOHANG);
 		if (status == it->getPid())
 		{
-			/*vector<Request>::iterator reqit = _req.begin();
+			vector<Request>::iterator reqit = _req.begin();
 			while (reqit != _req.end())
 			{
 				if (reqit->getSock().fd == it->getSock().fd)
@@ -29,9 +29,12 @@ int webserv::cgiCheck()
 				reqit++;
 			}
 			if (reqit != _req.end())
-				break;
+			{
+				reqit->setCode(2);
+				reqit->getSock().events |= POLLOUT;
+			}
 
-			Request req(*it2);
+			/*Request req(*it2);
 			req.setCode(408);
 			req.getSock().events |= POLLOUT;
 			_req.push_back(req);
@@ -53,13 +56,13 @@ int webserv::cgiCheck()
 			}
 			req.sizeSent(wr);
 			return (0);*/
-			_cgi.erase(it);
+			it = _cgi.erase(it);
 			continue;
 		}
 		if (status == 0 && it->timeout())
 		{
 			kill(it->getPid(), SIGTERM);
-			_cgi.erase(it);
+			it = _cgi.erase(it);
 			cout << "process " << it->getPid() << " has timed out" << endl;
 			continue;
 		}
