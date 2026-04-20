@@ -30,16 +30,12 @@
 				"index": "/Data/based.html",
 				"redirect": "/Home/"
 			},
-			"/b/":
-			{
-				"index": "/Data/based.html",
-				"redirect": "./"
-			},
 			"/Home/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/database/",
-				"index": "/Data/based.html"
+				"index": "/Data/based.html",
+				"Upload": true
 			},
 			"/Title/":
 			{
@@ -50,8 +46,7 @@
 			"/Pfp":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"index": "/Data/based.html",
-				"redirect": "./"
+				"redirect": "../"
 			},
 			"/Cgi":
 			{

@@ -5,7 +5,7 @@
 static string abs_rel(string ogpath, string newpath)
 {
 	bool print = false;
-	if (newpath.empty())
+	if (newpath.empty() || newpath == "./")
 		return (ogpath);
 	if (ogpath.empty())
 		return (newpath);
@@ -293,12 +293,6 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 			}
 			if (!filename.empty())
 				filename = abs_rel(redirect, "./" + filename);
-
-			// ALED EWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-			/*if (req.getPath() == "/Pfp" && my_user == NULL)
-				break ;
-			else
-				my_user->addToInfo("pfp", filename + extension);*/
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
@@ -317,7 +311,7 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 	return (200 + wrote);
 }
 
-int webserv::handlePOST(Request req, bool red, string& creation)
+int webserv::handlePOST(Request req, string& creation)
 {
 	bool print = false;
 	//User* my_user = session_user_exist();
@@ -325,6 +319,8 @@ int webserv::handlePOST(Request req, bool red, string& creation)
 	if (print)
 		req.printRequest();
 	
+	if (!_settings.find("Upload") || _settings["Upload"].getNum() == false)
+		return (403);
 	string type, fulltype, contentlength, bd(req.getBody());
 	map<string, string>	gotHeads = req.getHeaders();
 	stringstream ss;
@@ -352,15 +348,6 @@ int webserv::handlePOST(Request req, bool red, string& creation)
 		code = handlePOSTwrite("", ext, bd, creation);
 	else if (cl == 0)
 		code = 200;
-
-	if (code >= 400)
-		return (code); // error
-
-	if (red) // redirect or nah
-		return (303);
-	int status = handleGET(red);
-	if (status >= 300)
-		return (status);
 	return (code);
 }
 
@@ -397,10 +384,10 @@ int webserv::handleGET(int red)
 	return (200);
 }
 
-int webserv::handleDELETE(string _path)
+int webserv::handleDELETE()
 {
+	string	_path = redirect;
 	cout << "Attempt DELETE '" << _path << "'" << endl;
-	// string	_path = req.getPath();
 	string safety = "Data/database";
 	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
@@ -440,11 +427,11 @@ int webserv::handleMETHOD(string method, ConfigC expected)
 
 int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, string &key)
 {
-	bool print = true;
+	_settings = location[key];
+	bool print = false;
 	_location = _path;
 	redirect = _path;
 	string truepath = ".";
-	bool red = false;
 	size_t start = _path[0] == '.';
 	size_t end = _path.find('/', start + 1);
 	if (print)
@@ -454,10 +441,13 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 		string subpath = _path.substr(start, ++end - start);
 		cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255);
 		key = map_find_first(location, subpath, key);
-		if (key == subpath && location[key].find("root"))
+		bool changed = (key == subpath);
+		if (changed && location[key].find("root"))
 			subpath = location[key]["root"].getStr();
 		else
 			subpath = "." + subpath;
+		if (changed)
+			config_override(_settings, location[key]);
 		truepath = abs_rel(truepath, subpath);
 
 		start = end - 1;
@@ -466,23 +456,18 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 	string subpath = _path.substr(start, _path.size());
 	key = map_find_first(location, getExtension(subpath), key);
 	key = map_find_first(location, subpath, key);
+	bool changed = (key == subpath);
 	_path = subpath;// last bit of path
 	cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255) << endl;
-	if (key == subpath && location[key].find("redirect"))// redirect aren't protected from infinity
-	{
-		red = true;
-		string redpath = _location;
-		if (_location.size() >= 2)
-			redpath = _location.substr(0, _location.find_last_of('/', _location.size() - 2) + 1);
-		_location = abs_rel(redpath, location[key]["redirect"].getStr());
-		//handlePATH_cutting(location, redpath, key);
-		//return (1);
-		// Currently forced to serve an index -> Should have evolutive settings that get overwritten by older keys
-	}
-	if (key == subpath && location[key].find("root"))
+	bool red = (changed && location[key].find("redirect"));
+	if (red)// redirect aren't protected from infinity
+		_location = abs_rel(_location, location[key]["redirect"].getStr());
+	if (changed && location[key].find("root"))
 		subpath = location[key]["root"].getStr();
 	else
 		subpath = "." + subpath;
+	if (changed)
+		config_override(_settings, location[key]);
 	truepath = abs_rel(truepath, subpath);
 
 	size_t finder = truepath.find('/');
@@ -493,8 +478,34 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 	redirect = truepath;
 	if (print)
 		cout << C::rgb(0, 64, 255) << "Ended with\nlocation = '" << _location << "'\nadress = '" << redirect << "'" << C::e << endl;
-	//_location = _path;
 	return (red);
+}
+
+int webserv::executeMETHOD(Request req, string method, string& creation, bool red)
+{
+	int code = 0;
+	if (method == "GET" || method == "HEAD")
+		code = handleGET(red); // onSend() << code << file(path);
+	else if (method == "POST")
+	{
+		/*string toshow = creation;
+		creation.clear();*/
+		code = handlePOST(req, creation); // file(path) << req.body(); onSend() << code << file(redirect);
+		//redirect = toshow;
+		if (code >= 400)
+			return (code); // error
+		if (red) // redirect or nah
+			return (303);
+		int status = handleGET(red);
+		if (status >= 400)
+			return (status);
+		return (code);
+	}
+	else if (method == "DELETE")
+		code = handleDELETE(); // rm path.file; onSend() << code;
+	else
+		code = 405;
+	return (code);
 }
 
 int webserv::handlePATH(Request req, int &retbody)
@@ -509,14 +520,18 @@ int webserv::handlePATH(Request req, int &retbody)
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
 	// cout << "KEY FOUND: '" << key << "'" << endl;
-	_settings = location[key];
 
 	if (!handleMETHOD(method, _settings["Method"]))
 		return (500);
 
 	// hardcoded methods
 	string creation;
-	if (_path == "/signup" && handleMETHOD(method, "POST"))
+	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
+	{
+		redirect = location[key]["Cgi-Path"].getStr();
+		return (1);
+	}
+	else if (_path == "/signup" && handleMETHOD(method, "POST"))
 		return (handleSIGNUP("Data/users/", _path, req.getBody()));
 	else if (_path == "/login" && handleMETHOD(method, "POST"))
 		return (handleLOGIN(req.getBody()));
@@ -526,32 +541,33 @@ int webserv::handlePATH(Request req, int &retbody)
 		return (switch_theme(req.getCookies()));
 	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
-	else if (_path == "/Pfp" && handleMETHOD(method, "POST"))
+	/*else if (_path == "/Pfp")
 	{
-		code = handlePOST(req, red, creation);
 		User* my_user = session_user_exist();
-		if (!creation.empty() && my_user)
+		if (!my_user)
+			return (401);
+		string where = redirect;
+		code = executeMETHOD(req, method, creation, red);
+		// code = handlePOST(req, creation);
+		if (!creation.empty() && method == "POST")
 		{
 			my_user->addToInfo("pfp", creation);
 			my_user->save("Data/users/");
 		}
 		return (code);
-	}
+	}*/
+	else
+		code = executeMETHOD(req, method, creation, red);
 
 	// normal methods
-	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
-	{
-		redirect = location[key]["Cgi-Path"].getStr();
-		return (1);
-	}
-	if (method == "GET" || method == "HEAD")
+	/*if (method == "GET" || method == "HEAD")
 		code = handleGET(red); // onSend() << code << file(path);
 	else if (method == "POST")
 		code = handlePOST(req, red, creation); // file(path) << req.body(); onSend() << code << file(redirect);
 	else if (method == "DELETE")
 		code = handleDELETE(redirect); // rm path.file; onSend() << code;
 	else
-		code = 405;
+		code = 405;*/
 	// cout << redirect << endl;
 	return (code);
 }

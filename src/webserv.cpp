@@ -3,7 +3,6 @@
 void	webserv::config_override(ConfigC& base, ConfigC& add)
 {
 	map<string, ConfigC>	add_map;
-	// vector<ConfigC>			add_vec;
 	switch (add.getType())
 	{
 		case ConfigC::MAP:
@@ -47,7 +46,7 @@ void	webserv::check_default(ConfigC& dc)
 		map<string, ConfigC> l = d.at("Location").get<map<string, ConfigC> >();
 			l.at("default").get<map<string, ConfigC> >();
 			check_default_local(l["default"]);
-			for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
+			/*for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
 			{
 				if (it->first == "default")
 					continue ;
@@ -55,7 +54,7 @@ void	webserv::check_default(ConfigC& dc)
 				config_override(newc, l[it->first]);
 				check_default_local(newc);
 				l[it->first] = newc;
-			}
+			}*/
 		d["Location"].getMap() = l;
 }
 
@@ -87,10 +86,6 @@ webserv::webserv(ConfigC config) : c(config)
 	}
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
-		/*ConfigC fport = c["default"];
-		if (c.getMap().find((*it).get<string>()) != c.getMap().end())
-			config_override(fport, c[(*it).get<string>()]);
-		c[(*it).get<string>()] = fport;*/
 		if (!init((*it).get<string>()))
 			cout << (*it).getStr() << " initialised successfully" << endl;
 	} //missing default/special config
