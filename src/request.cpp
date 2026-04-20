@@ -46,7 +46,7 @@ void Request::HTTParse()
 	const char* ptr = _buff.c_str();
 	size_t buf_size = _buff.size();
 	// first call returns method
-	// cout << _buff << endl;
+	// cout << _buff << endl << endl;
 	_method = _HTTParseElement(buf);
 
 	// second call returns path

@@ -7,76 +7,55 @@
 		"Listing" : 1,
 		"Location" : 
 		{
+			".bla" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "cgi/cgi_tester",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST"],
+				"Upload" : 0
+			},
 			"/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/Cgi" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Data/tab.html"
-			},
-			"/Home/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "/Data/based.html",
-				"root" : "/Data/database/"
-			},
-			"/Login" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "/Data/Login.html",
-				"root" : "/Data/"
-			},
-			"/Pfp" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/Title/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET"],
 				"Upload" : 0,
-				"index" : "/Data/Title.html",
-				"root" : "/Data/"
+				"index" : "/Data/tab.html",
+				"root" : "."
 			},
-			"/ztest" : 
+			"/directory" : 
 			{
 				"Cgi" : 0,
-				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
-				"ClientMaxBodySize" : 70000,
-				"Listing" : 1,
-				"Method" : ["GET"],
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/directory/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/post_body" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 100,
+				"Listing" : 0,
+				"Method" : ["GET", "POST"],
 				"Upload" : 0
 			},
 			"default" : 
@@ -84,7 +63,7 @@
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -99,80 +78,59 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/login.html",
+		"Home" : "Data/based.html",
 		"Listing" : 1,
 		"Location" : 
 		{
+			".bla" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "cgi/cgi_tester",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST"],
+				"Upload" : 0
+			},
 			"/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/Cgi" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Data/tab.html"
-			},
-			"/Home/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "/Data/based.html",
-				"root" : "/Data/database/"
-			},
-			"/Login" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "/Data/Login.html",
-				"root" : "/Data/"
-			},
-			"/Pfp" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/Title/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET"],
 				"Upload" : 0,
-				"index" : "/Data/Title.html",
-				"root" : "/Data/"
+				"index" : "/Data/tab.html",
+				"root" : "."
 			},
-			"/ztest" : 
+			"/directory" : 
 			{
 				"Cgi" : 0,
-				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
-				"ClientMaxBodySize" : 70000,
-				"Listing" : 1,
-				"Method" : ["GET"],
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/directory/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/post_body" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 100,
+				"Listing" : 0,
+				"Method" : ["GET", "POST"],
 				"Upload" : 0
 			},
 			"default" : 
@@ -180,7 +138,7 @@
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -195,80 +153,59 @@
 	{
 		"ClientMaxBodySize" : 2048,
 		"Database" : "Data/database",
-		"Home" : "Data/Title.html",
+		"Home" : "Data/based.html",
 		"Listing" : 1,
 		"Location" : 
 		{
+			".bla" : 
+			{
+				"Cgi" : 1,
+				"Cgi-Path" : "cgi/cgi_tester",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST"],
+				"Upload" : 0
+			},
 			"/" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/Cgi" : 
-			{
-				"Cgi" : 1,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Data/tab.html"
-			},
-			"/Home/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "/Data/based.html",
-				"root" : "/Data/database/"
-			},
-			"/Login" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"index" : "/Data/Login.html",
-				"root" : "/Data/"
-			},
-			"/Pfp" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
-				"Method" : ["GET", "POST", "DELETE"],
-				"Upload" : 0,
-				"redirect" : "/Home/"
-			},
-			"/Title/" : 
-			{
-				"Cgi" : 0,
-				"Cgi-Path" : "whatever",
-				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET"],
 				"Upload" : 0,
-				"index" : "/Data/Title.html",
-				"root" : "/Data/"
+				"index" : "/Data/tab.html",
+				"root" : "."
 			},
-			"/ztest" : 
+			"/directory" : 
 			{
 				"Cgi" : 0,
-				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
-				"ClientMaxBodySize" : 70000,
-				"Listing" : 1,
-				"Method" : ["GET"],
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/directory/" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 2048,
+				"Listing" : 0,
+				"Method" : ["GET", "POST", "DELETE"],
+				"Upload" : 0,
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/post_body" : 
+			{
+				"Cgi" : 0,
+				"Cgi-Path" : "whatever",
+				"ClientMaxBodySize" : 100,
+				"Listing" : 0,
+				"Method" : ["GET", "POST"],
 				"Upload" : 0
 			},
 			"default" : 
@@ -276,7 +213,7 @@
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}
@@ -295,50 +232,39 @@
 		"Listing" : 1,
 		"Location" : 
 		{
-			"/" : 
-			{
-				"Method" : ["GET", "POST", "DELETE"],
-				"redirect" : "/Home/"
-			},
-			"/Cgi" : 
+			".bla" : 
 			{
 				"Cgi" : 1,
-				"redirect" : "/Data/tab.html"
+				"Cgi-Path" : "cgi/cgi_tester",
+				"Method" : ["GET", "POST"]
 			},
-			"/Home/" : 
-			{
-				"Method" : ["GET", "POST", "DELETE"],
-				"index" : "/Data/based.html",
-				"root" : "/Data/database/"
-			},
-			"/Login" : 
-			{
-				"index" : "/Data/Login.html",
-				"root" : "/Data/"
-			},
-			"/Pfp" : 
-			{
-				"Method" : ["GET", "POST", "DELETE"],
-				"redirect" : "/Home/"
-			},
-			"/Title/" : 
+			"/" : 
 			{
 				"Method" : ["GET"],
-				"index" : "/Data/Title.html",
-				"root" : "/Data/"
+				"index" : "/Data/tab.html",
+				"root" : "."
 			},
-			"/ztest" : 
+			"/directory" : 
 			{
-				"Cgi-Path" : "whateverbutlooooooooooooooooooooooong",
-				"ClientMaxBodySize" : 70000,
-				"Method" : ["GET"]
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/directory/" : 
+			{
+				"index" : "./youpi.bad_extension",
+				"root" : "./YoupiBanane/"
+			},
+			"/post_body" : 
+			{
+				"ClientMaxBodySize" : 100,
+				"Method" : ["GET", "POST"]
 			},
 			"default" : 
 			{
 				"Cgi" : 0,
 				"Cgi-Path" : "whatever",
 				"ClientMaxBodySize" : 2048,
-				"Listing" : 1,
+				"Listing" : 0,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0
 			}

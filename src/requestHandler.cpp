@@ -4,27 +4,33 @@
 
 pid_t Request::execPy(int socket, string path)
 {
+	cout << path << "\n";
 	int in_pipe[2];
-	int out_pipe[2];
+	int lala = 0;
+	int fd = 0;
+	// int out_pipe[2];
 
-	cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
+	// cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
 	pipe(in_pipe);
-	pipe(out_pipe);
+	// pipe(out_pipe);
 
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
+		// cout << "lala = " << _body.size() << endl;
 		// CHILD
-
+		fd = open("yaya", O_WRONLY);
 		dup2(in_pipe[0], STDIN_FILENO);
-		dup2(out_pipe[1], STDOUT_FILENO);
+		dup2(fd, STDOUT_FILENO);
+
+		write(fd, _body.c_str(), _body.size());
+		close(fd);
 
 		close(in_pipe[1]);
-		close(out_pipe[0]);
+		// close(out_pipe[0]);
 
 		char *argv[] = {
-			(char*)"/usr/bin/python3",
 			(char*)path.c_str(),
 			NULL
 		};
@@ -51,23 +57,24 @@ pid_t Request::execPy(int socket, string path)
 		// PARENT
 
 		close(in_pipe[0]);
-		close(out_pipe[1]);
+		// close(out_pipe[1]);
 
 		// 🔥 envoyer body
 		write(in_pipe[1], _body.c_str(), _body.size());
 		close(in_pipe[1]);
 
 		// 🔥 lire réponse
-		char buffer[4096];
-		int n = read(out_pipe[0], buffer, sizeof(buffer));
+		// char buffer[4096];
+		// int n = read(socket, buffer, sizeof(buffer));
 
-		string output(buffer, n);
+		// string output(buffer, n);
 
-		cout << "n = " << buffer << endl;
-		send(socket, output.c_str(), output.size(), 0);
+		// cout << "n = " << buffer << endl;
+		// send(socket, output.c_str(), output.size(), 0);
 
-		close(out_pipe[0]);
-		waitpid(pid, NULL, 0);
+		// close(out_pipe[0]);
+		// waitpid(pid, &lala, 0);
+		// cout << "lala = " << lala << endl;
 	}
 
 	return pid;
@@ -225,10 +232,13 @@ int handlePOSTmultipart(string type, string body, Request req, User* my_user)
 				filename = "Data/database/" + filename;
 
 			// ALED EWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-			if (req.getPath() == "/Pfp" && my_user == NULL)
-				break ;
-			else
-				my_user->addToInfo("pfp", filename + extension);
+			if (req.getPath() == "/Pfp")
+			{
+				if (my_user == NULL)
+					break ;
+				else
+					my_user->addToInfo("pfp", filename + extension);
+			}
 		}
 		if (print)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
@@ -284,7 +294,7 @@ int webserv::handlePOST(Request req, bool red)
 	if (code >= 400)
 		return (code); // error
 
-	redirect = "Data/based.html"; // harcoded to not conflict with listing
+	// redirect = "Data/based.html"; // harcoded to not conflict with listing
 	//_location = "./";
 	// return (code);
 	red = true;
@@ -327,9 +337,17 @@ static string abs_rel(string ogpath, string newpath)
 		return (ogpath);
 	}
 	size_t ending_point = ogpath.find_last_of('/');
-	size_t toerase = 1;													   // additon on file or unexpected string?
+	size_t toerase = 1;
+	struct stat st;													   // additon on file or unexpected string?
 	if (ending_point != string::npos && ending_point == ogpath.size() - 1) // normal addition
 		toerase = 2;
+	else if (stat(ogpath.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
+	{
+		toerase = 2;
+		ogpath += '/';
+		ending_point = ogpath.size() - 1;
+	}
+
 	newpath.erase(0, toerase);
 	if (toerase == 2)
 		newpath = ogpath + newpath;
@@ -361,7 +379,7 @@ int webserv::handleGET(int red)
 		else if (finder == 0)
 			truepath = "." + truepath;
 		redirect = truepath;
-		// cout << "Dir will open '" << _dir << "'\nredirect will open '" << truepath << "'" << endl;
+		cout << "Dir will open '" << _dir << "'\nredirect will open '" << truepath << "'" << endl;
 	}
 	// checking if file exists
 	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
@@ -417,7 +435,8 @@ int webserv::handleMETHOD(string method, ConfigC expected)
 
 int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, string &key)
 {
-	bool print = false;
+	bool print = true; // for salamiiiiiii
+	// bool print = false;
 	_location = _path;
 	redirect = _path;
 	string truepath = ".";
@@ -425,7 +444,7 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 	size_t start = _path[0] == '.';
 	size_t end = _path.find('/', start + 1);
 	if (print)
-		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\nadress = '" << redirect << "'" << C::e << endl;
+		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\naddress = '" << redirect << "'" << C::e << endl;
 	while (end != string::npos && end != _path.size() - 1)
 	{
 		string subpath = _path.substr(start, ++end - start);
@@ -478,6 +497,8 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
+	req.printRequest();
+	cout << "\n\n";
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
@@ -503,6 +524,7 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
 	{
 		redirect = location[key]["Cgi-Path"].getStr();
+		cout << redirect << "\n";
 		return (1);
 	}
 	if (method == "GET" || method == "HEAD")

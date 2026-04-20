@@ -131,9 +131,9 @@ string webserv::contentGenErr(string filename, string c, int h, Request req)
         content = ss.str();
     }
     oss << headerMaker(filename, c, ".html", content.size(), req);
-    if (h == 0)
+    if (h == true && !content.empty())
         oss << content;
-    // cout << oss.str() << endl;
+    cout << oss.str() << endl;
     return (oss.str());
 }
 
