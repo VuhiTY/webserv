@@ -342,17 +342,62 @@ int webserv::handleRequests(Request& req)
 		}
 	}
 
-
-	cout << C::y << "Execution of method returned " << redirect << " : " << req.getCode() << C::e << endl;
 	ostringstream oss;
 	oss << req.getCode();
 	if (req.getCode() == 1)
 	{
-		_cgi.push_back(req.execPy(m[isock].fd, redirect));
-		onDisconnect();
+		//req.setCode(2);
+		return (1);
+	}
+	cout << C::y << "Execution of method returned '" << redirect << "' : " << req.getCode() << C::e << endl;
+	if (req.getCode() == 2)
+	{
+		//_cgi.push_back(req.execPy(m[isock].fd, redirect));
+		//onDisconnect();
+		if (req.getSentSize() == 0)
+		{
+			//string ext = getExtension(file);
+			string file = "tempo";
+			std::ifstream f(file.c_str(), std::ios::binary);
+			string content;
+			if (f)
+			{
+				ostringstream ss;
+				ss << f.rdbuf();
+				content = ss.str().data();
+				string target = "Status:";
+				size_t found = content.find(target);
+				if (found != string::npos)
+					content.replace(found, target.size(), req.getHTTPVersion());
+				target = "\r\n\r\n";
+				found = content.find(target);
+				if (found != string::npos)
+				{
+					ostringstream    oss;
+					oss << "Content-Length: " << content.size() - (found + target.size()) << "\r\n";
+					cout << "cgi sendback = " << oss.str() << endl;
+					content.insert(found + 2, oss.str());
+				}
+				std::ofstream conthing("yaya", std::ios::binary);
+				conthing << content;
+			}// Convert to string
+			req.setToSend(content);
+		}
+		//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
+		int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
+		if (wr < 0)
+			cerr << "write error" << endl;
+		cout << "again " << wr << "/" << req.getToSend().size() << endl;
+		if (wr < static_cast<int>(req.getToSend().size()))
+		{
+			req.sizeSent(wr);
+			req.getToSend().erase(0, req.getSentSize());
+			return (1);
+		}
+		req.sizeSent(wr);
 		return (0);
 	}
-	else if (req.getCode() >= 400)
+	if (req.getCode() >= 400)
 		return (onSendErr(oss.str(), retbody, req));
 	else if (req.getCode() >= 200)
 		return (onSend(redirect, oss.str(), retbody, req));

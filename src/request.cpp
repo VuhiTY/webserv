@@ -70,34 +70,30 @@ void Request::HTTParse()
 
 	if (buf - ptr > 4)
 	{
-		buf += 4;// skips "\r\n\r\n"
+		buf += 4;
 		if (isChunk())
 		{
-			std::stringstream ss;
-			while (*buf)
+			size_t i = buf - ptr;
+			for (size_t j = 0; j < buf_size - i; j++)
 			{
-				int chunk = 0;
+				const char* start = buf;
 				while (isHex(*buf))
-				{
-					ss << *buf;
 					buf++;
-				}
+				string hex(start, buf - start);
+				std::stringstream ss(hex);
+				int chunk = 0;
 				ss >> std::hex >> chunk;
+
 				if (chunk == 0)
 					break;
 				buf += 2;
-				for (int i = 0; i < chunk && buf[i] != '\r' && buf[i + 1] != '\n'; i++)
-				{
-					_body += *buf;
-					buf++;
-				}
-				buf += 2;
+				_body.append(buf, chunk);
+				buf += chunk + 2;
 			}
 		}
 		else
 		{
 			size_t i = buf - ptr;
-			// rest of the buffer is thrown into _body
 			string nb(buf, buf_size - i);
 			_body.assign(nb);
 		}

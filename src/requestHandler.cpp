@@ -70,29 +70,40 @@ static string abs_rel(string ogpath, string newpath)
 	return (newpath);
 }
 
-pid_t Request::execPy(int socket, string path)
+pid_t Request::execPy(int socket, string& retpath)
 {
+	(void)socket;
+	//cout << path << "\n";
 	int in_pipe[2];
-	int out_pipe[2];
+	//int lala = 0;
+	int fd = 1;
+	string path = retpath;
+	string tempfile = "tempo";
+	retpath = tempfile;
+	// int out_pipe[2];
 
-	cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
+	// cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
 	pipe(in_pipe);
-	pipe(out_pipe);
+	// pipe(out_pipe);
 
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
+		// cout << "lala = " << _body.size() << endl;
 		// CHILD
-
+		//fd = socket;
+		fd = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
-		dup2(out_pipe[1], STDOUT_FILENO);
+		dup2(fd, STDOUT_FILENO);
+
+		//write(fd, _body.c_str(), _body.size());
+		close(fd);
 
 		close(in_pipe[1]);
-		close(out_pipe[0]);
+		// close(out_pipe[0]);
 
 		char *argv[] = {
-			(char*)"/usr/bin/python3",
 			(char*)path.c_str(),
 			NULL
 		};
@@ -106,6 +117,7 @@ pid_t Request::execPy(int socket, string path)
 			(char*)"REQUEST_METHOD=POST",
 			(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
 			(char*)"SERVER_PROTOCOL=HTTP/1.1",
+			(char*)"HTTP_X_SECRET_HEADER_FOR_TEST=1",
 			(char*)pi.c_str(),
 			(char*)cl.c_str(),
 			NULL
@@ -119,23 +131,25 @@ pid_t Request::execPy(int socket, string path)
 		// PARENT
 
 		close(in_pipe[0]);
-		close(out_pipe[1]);
+		// close(out_pipe[1]);
 
 		// 🔥 envoyer body
 		write(in_pipe[1], _body.c_str(), _body.size());
 		close(in_pipe[1]);
+		// redirect = tempfile;
 
 		// 🔥 lire réponse
-		char buffer[4096];
-		int n = read(out_pipe[0], buffer, sizeof(buffer));
+		// char buffer[4096];
+		// int n = read(socket, buffer, sizeof(buffer));
 
-		string output(buffer, n);
+		// string output(buffer, n);
 
-		cout << "n = " << buffer << endl;
-		send(socket, output.c_str(), output.size(), 0);
+		// cout << "n = " << buffer << endl;
+		// send(socket, output.c_str(), output.size(), 0);
 
-		close(out_pipe[0]);
-		waitpid(pid, NULL, 0);
+		// close(out_pipe[0]);
+		// waitpid(pid, &lala, 0);
+		// cout << "lala = " << lala << endl;
 	}
 
 	return pid;
@@ -208,11 +222,11 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 	cout << "writing POST in " << path << endl;
 	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
 	if (!new_file.is_open())
-		return 0;
+		return 500;
 	new_file.write(file_data.data(), file_data.size());
 	new_file.close();
 	creation = path;
-	return (1);
+	return (201);
 }
 
 int webserv::handlePOSTmultipart(string type, string body, string& creation)
@@ -301,7 +315,7 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 		string subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
 		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
 			subbody.erase(subbody.size() - 2, 2);
-		if (!subbody.empty() && handlePOSTwrite(filename, extension, subbody, creation))
+		if (!subbody.empty() && handlePOSTwrite(filename, extension, subbody, creation) == 201)
 			wrote = 1;
 
 		// repeat
@@ -314,27 +328,35 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 int webserv::handlePOST(Request req, string& creation)
 {
 	bool print = false;
-	//User* my_user = session_user_exist();
-
+	User* my_user = session_user_exist();
+	// if (req.code == 1)
+	// 	return (200);
 	if (print)
 		req.printRequest();
-	
-	if (!_settings.find("Upload") || _settings["Upload"].getNum() == false)
-		return (403);
 	string type, fulltype, contentlength, bd(req.getBody());
 	map<string, string>	gotHeads = req.getHeaders();
 	stringstream ss;
-	size_t	cl;
+	size_t	cl = bd.size();
 	contentlength = map_find(gotHeads, "Content-Length", "");
-	ss << contentlength;
-	ss >> cl;
+	if (!contentlength.empty())
+	{
+		ss << contentlength;
+		ss >> cl;
+	}
+	bool thrust = false;
 	if (_settings.find("ClientMaxBodySize") && _settings["ClientMaxBodySize"].getNum() < cl)
+	{
+		return (413);
+		thrust = true;
 		cl = _settings["ClientMaxBodySize"].getNum();
-	if (cl < bd.size())
+	}
+	if (!bd.empty() && cl < bd.size())
 		bd = bd.substr(0, cl);
+	if (bd.empty() || cl == 0)
+		return (204);
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
-		return (415);
+		return (cout << "fulltype" << endl, 415);
 	type = find_attribute(fulltype, "");
 	// handle special types -> multipart/form-data -> application/x-www-form-urlencoded -> creaExt(type)
 
@@ -344,10 +366,15 @@ int webserv::handlePOST(Request req, string& creation)
 	int code = 415; // default to unsupported media type
 	if (cl > 0 && type == "multipart/form-data")
 		code = handlePOSTmultipart(fulltype, bd, creation);
-	else if (cl > 0 && (type == "application/x-www-form-urlencoded" || type == "text/plain"))
+	//else if (cl > 0 && (type == "application/x-www-form-urlencoded" || type == "text/plain"))
+	else if (cl > 0 && !type.empty())
 		code = handlePOSTwrite("", ext, bd, creation);
-	else if (cl == 0)
-		code = 200;
+	else
+		return (415);
+	/*else if (cl == 0)
+		code = 200;*/
+	if (thrust && code < 300)
+		return (206);
 	return (code);
 }
 
@@ -362,6 +389,8 @@ int webserv::handleGET(int red)
 		// cout << "GET found a dir" << endl;
 		if ((access(truepath.c_str(), R_OK) != 0 || access(truepath.c_str(), X_OK) != 0) || truepath.find("../") != std::string::npos)
 			return (403);
+		if (truepath[truepath.size() - 1] != '/')
+			truepath += "/";
 		_dir = truepath;
 		if (_settings.find("index"))
 			truepath = abs_rel(truepath, _settings["index"].getStr());
@@ -435,11 +464,12 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 	size_t start = _path[0] == '.';
 	size_t end = _path.find('/', start + 1);
 	if (print)
-		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\nadress = '" << redirect << "'" << C::e << endl;
+		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\naddress = '" << redirect << "'" << C::e << endl;
 	while (end != string::npos && end != _path.size() - 1)
 	{
 		string subpath = _path.substr(start, ++end - start);
-		cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255);
+		if (print)
+			cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255);
 		key = map_find_first(location, subpath, key);
 		bool changed = (key == subpath);
 		if (changed && location[key].find("root"))
@@ -456,9 +486,10 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 	string subpath = _path.substr(start, _path.size());
 	key = map_find_first(location, getExtension(subpath), key);
 	key = map_find_first(location, subpath, key);
-	bool changed = (key == subpath);
+	bool changed = (key == subpath || key == getExtension(subpath));
 	_path = subpath;// last bit of path
-	cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255) << endl;
+	if (print)
+		cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255) << endl;
 	bool red = (changed && location[key].find("redirect"));
 	if (red)// redirect aren't protected from infinity
 		_location = abs_rel(_location, location[key]["redirect"].getStr());
@@ -496,9 +527,9 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 			return (code); // error
 		if (red) // redirect or nah
 			return (303);
-		int status = handleGET(red);
+		/*int status = handleGET(red);
 		if (status >= 400)
-			return (status);
+			return (status);*/
 		return (code);
 	}
 	else if (method == "DELETE")
@@ -516,19 +547,27 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
+	req.printRequest();
+	// cout << "\n\n";
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
-	// cout << "KEY FOUND: '" << key << "'" << endl;
+	cout << "KEY FOUND: '" << key << "'" << endl;
 
 	if (!handleMETHOD(method, _settings["Method"]))
 		return (500);
 
+	//_settings.toJson("test.json");
 	// hardcoded methods
 	string creation;
 	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
 	{
+		cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
+		// return (405);
 		redirect = location[key]["Cgi-Path"].getStr();
+		cgi topush(req.execPy(m[isock].fd, redirect), m[isock]);
+		_cgi.push_back(topush);
+		// cout << redirect << "\n";
 		return (1);
 	}
 	else if (_path == "/signup" && handleMETHOD(method, "POST"))
@@ -558,16 +597,5 @@ int webserv::handlePATH(Request req, int &retbody)
 	}*/
 	else
 		code = executeMETHOD(req, method, creation, red);
-
-	// normal methods
-	/*if (method == "GET" || method == "HEAD")
-		code = handleGET(red); // onSend() << code << file(path);
-	else if (method == "POST")
-		code = handlePOST(req, red, creation); // file(path) << req.body(); onSend() << code << file(redirect);
-	else if (method == "DELETE")
-		code = handleDELETE(redirect); // rm path.file; onSend() << code;
-	else
-		code = 405;*/
-	// cout << redirect << endl;
 	return (code);
 }

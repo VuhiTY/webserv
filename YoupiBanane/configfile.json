@@ -19,7 +19,8 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
 				"Cgi-Path": "whatever",
-				"Listing": false,
+				"ClientMaxBodySize": 100000000,
+				"Listing": true,
 				"Upload": false
 			},
 			"/":
@@ -42,8 +43,13 @@
 			},
 			"/directory":
 			{
-				"root": "./YoupiBanane",
-				"index": "/youpi.bad_extension"
+				"root": "./YoupiBanane/",
+				"index": "./youpi.bad_extension"
+			},
+			"/directory/":
+			{
+				"root": "./YoupiBanane/",
+				"index": "./youpi.bad_extension"
 			}
 		}
 	}

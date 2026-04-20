@@ -3,3 +3,5 @@ test.json
 *.o
 *.a
 *.out
+test.json
+./test.json
