@@ -133,12 +133,18 @@ string webserv::contentGenErr(string filename, string c, int h, Request req)
     oss << headerMaker(filename, c, ".html", content.size(), req);
     if (h == true && !content.empty())
         oss << content;
-    cout << oss.str() << endl;
+    // cout << oss.str() << endl;
     return (oss.str());
 }
 
 string webserv::contentGen(string file, string c, int retbody, Request req)
 {
+	/*if (req.isCgi())
+	{
+		int fd = 1;
+		pi(fd);
+		return ();
+	}*/
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
 	string content;

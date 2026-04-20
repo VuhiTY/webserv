@@ -2,12 +2,16 @@
 #include "webserv.hpp"
 #include "request.hpp"
 
-pid_t Request::execPy(int socket, string path)
+pid_t Request::execPy(int socket, string& retpath)
 {
-	cout << path << "\n";
+	(void)socket;
+	//cout << path << "\n";
 	int in_pipe[2];
-	int lala = 0;
-	int fd = 0;
+	//int lala = 0;
+	int fd = 1;
+	string path = retpath;
+	string tempfile = "tempo";
+	retpath = tempfile;
 	// int out_pipe[2];
 
 	// cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
@@ -20,11 +24,12 @@ pid_t Request::execPy(int socket, string path)
 	{
 		// cout << "lala = " << _body.size() << endl;
 		// CHILD
-		fd = open("yaya", O_WRONLY);
+		//fd = socket;
+		fd = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
 		dup2(fd, STDOUT_FILENO);
 
-		write(fd, _body.c_str(), _body.size());
+		//write(fd, _body.c_str(), _body.size());
 		close(fd);
 
 		close(in_pipe[1]);
@@ -44,6 +49,7 @@ pid_t Request::execPy(int socket, string path)
 			(char*)"REQUEST_METHOD=POST",
 			(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
 			(char*)"SERVER_PROTOCOL=HTTP/1.1",
+			(char*)"HTTP_X_SECRET_HEADER_FOR_TEST=1",
 			(char*)pi.c_str(),
 			(char*)cl.c_str(),
 			NULL
@@ -62,6 +68,7 @@ pid_t Request::execPy(int socket, string path)
 		// 🔥 envoyer body
 		write(in_pipe[1], _body.c_str(), _body.size());
 		close(in_pipe[1]);
+		// redirect = tempfile;
 
 		// 🔥 lire réponse
 		// char buffer[4096];
@@ -275,7 +282,7 @@ int webserv::handlePOST(Request req, bool red)
 	if (cl < bd.size())
 		bd = bd.substr(0, cl);
 	if (cl == 0)
-		return (200);
+		return (204);
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
 		return (415);
@@ -379,7 +386,7 @@ int webserv::handleGET(int red)
 		else if (finder == 0)
 			truepath = "." + truepath;
 		redirect = truepath;
-		cout << "Dir will open '" << _dir << "'\nredirect will open '" << truepath << "'" << endl;
+		// cout << "Dir will open '" << _dir << "'\nredirect will open '" << truepath << "'" << endl;
 	}
 	// checking if file exists
 	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
@@ -435,7 +442,7 @@ int webserv::handleMETHOD(string method, ConfigC expected)
 
 int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, string &key)
 {
-	bool print = true; // for salamiiiiiii
+	bool print = false; // for salamiiiiiii
 	// bool print = false;
 	_location = _path;
 	redirect = _path;
@@ -498,7 +505,7 @@ int webserv::handlePATH(Request req, int &retbody)
 		retbody = false;
 
 	req.printRequest();
-	cout << "\n\n";
+	// cout << "\n\n";
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
@@ -523,8 +530,12 @@ int webserv::handlePATH(Request req, int &retbody)
 	// normal methods
 	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
 	{
+		cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
+		// return (405);
 		redirect = location[key]["Cgi-Path"].getStr();
-		cout << redirect << "\n";
+		cgi topush(req.execPy(m[isock].fd, redirect), m[isock]);
+		_cgi.push_back(topush);
+		// cout << redirect << "\n";
 		return (1);
 	}
 	if (method == "GET" || method == "HEAD")
