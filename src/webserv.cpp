@@ -259,17 +259,22 @@ int webserv::onReceive(Request& req) // read message and put it into request
 			return 1;
 	if (len == 0)
 		onDisconnect();
+	size_t oldsize = req.getBuff().size();
 	req.getBuff().append(buffer, len);
 
-	size_t headerEnd = req.getBuff().find("\r\n\r\n");
+	if (req.getHeaderEnd() == string::npos)
+		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
+	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)
 	{
-		if (req.getBuff().find("Transfer-Encoding: chunked\r\n") != string::npos)
+		if (!req.isChunk() && req.getBuff().find("Transfer-Encoding: chunked\r\n") != string::npos)
 			req.foundChunk();
 
 		if (req.isChunk())
 		{
-			size_t chunkEnd = req.getBuff().find("0\r\n\r\n");
+			if (oldsize >= 5)
+				oldsize -= 5;
+			size_t chunkEnd = req.getBuff().find("0\r\n\r\n", oldsize);
 			if (chunkEnd == string::npos)
 				return 1;
 			else

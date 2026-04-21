@@ -32,7 +32,8 @@
 			"/post_body" : 
 			{
 				"ClientMaxBodySize" : 100,
-				"Method" : ["GET", "POST"]
+				"Method" : ["GET", "POST"],
+				"root" : "/Data/database"
 			},
 			"default" : 
 			{
@@ -83,7 +84,8 @@
 			"/post_body" : 
 			{
 				"ClientMaxBodySize" : 100,
-				"Method" : ["GET", "POST"]
+				"Method" : ["GET", "POST"],
+				"root" : "/Data/database"
 			},
 			"default" : 
 			{
@@ -134,7 +136,8 @@
 			"/post_body" : 
 			{
 				"ClientMaxBodySize" : 100,
-				"Method" : ["GET", "POST"]
+				"Method" : ["GET", "POST"],
+				"root" : "/Data/database"
 			},
 			"default" : 
 			{
@@ -185,7 +188,8 @@
 			"/post_body" : 
 			{
 				"ClientMaxBodySize" : 100,
-				"Method" : ["GET", "POST"]
+				"Method" : ["GET", "POST"],
+				"root" : "/Data/database"
 			},
 			"default" : 
 			{

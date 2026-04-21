@@ -248,6 +248,11 @@ size_t Request::getSentSize()
 	return _sentSize;
 }
 
+size_t Request::getHeaderEnd()
+{
+	return (_headerEnd);
+}
+
 bool Request::isComplete()
 {
 	return _isComplete;
@@ -283,9 +288,17 @@ void Request::foundChunk()
 	_chunked = true;
 }
 
+void Request::setHeaderEnd(size_t headerEnd)
+{
+	_headerEnd = headerEnd;
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 // Request::Request() {}
 
 Request::Request(pollfd sock)
-	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0),  _sock(sock) {}
+	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0), _headerEnd(string::npos)
+{
+	_sock = sock;
+}

@@ -38,7 +38,7 @@
 			},
 			"/post_body":
 			{
-				"root": "/Data/database",
+				"root": "/Data/database/",
 				"Method": ["GET", "POST"],
 				"ClientMaxBodySize": 100
 			},
