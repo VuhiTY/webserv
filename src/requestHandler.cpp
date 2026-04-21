@@ -508,7 +508,7 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
-	req.printRequest();
+	// req.printRequest();
 
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
