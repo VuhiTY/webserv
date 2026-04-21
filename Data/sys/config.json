@@ -50,8 +50,8 @@
 			"/Pfp":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"index": "/Data/based.html",
-				"redirect": "./"
+				"root": "/Data/users/pfp/",
+				"index": "/Data/based.html"
 			},
 			"/Cgi":
 			{

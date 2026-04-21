@@ -195,9 +195,12 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 		timestamp << static_cast<unsigned>(time(0));
 		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
 	}
-	string path = filename + ext;
+	string path;
+	if (!creation.empty())
+		filename = creation;
+	path = filename + ext;
 	int i = 1;
-	while (!access(path.c_str(), F_OK))
+	while (!access(path.c_str(), F_OK) && creation.empty())
 	{
 		path.clear();
 		ostringstream num;
@@ -404,7 +407,7 @@ int webserv::handleDELETE(string _path)
 	string safety = "Data/database";
 	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
-	if (mama.find(safety) == string::npos || filename.find_last_of("/") == filename.size() - 1)
+	if ((mama.find(safety) == string::npos && mama.find("Data/users/pfp") == string::npos) || filename.find_last_of("/") == filename.size() - 1)
 		return (401); // Block non database deletions and directory deletions
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
@@ -505,6 +508,8 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
+	req.printRequest();
+
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
@@ -526,16 +531,54 @@ int webserv::handlePATH(Request req, int &retbody)
 		return (switch_theme(req.getCookies()));
 	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
-	else if (_path == "/Pfp" && handleMETHOD(method, "POST"))
+	else if (_path == "/Pfp")
 	{
-		code = handlePOST(req, red, creation);
-		User* my_user = session_user_exist();
-		if (!creation.empty() && my_user)
+		if (method == "POST")
 		{
-			my_user->addToInfo("pfp", creation);
-			my_user->save("Data/users/");
+			handleMETHOD(method, "POST");
+			User* my_user = session_user_exist();
+			if (my_user == NULL)
+			{
+				redirect = "Data/Login.html";
+				_location = "/Login";
+				return (handleGET(true));
+			}
+			if (!access(my_user->getPfp().c_str(), F_OK))
+				std::remove(my_user->getPfp().c_str());
+			_location = abs_rel(_location, "../");
+			creation = "Data/users/pfp/" + my_user->getName();
+			code = handlePOST(req, true, creation);
+			if (!creation.empty() && my_user)
+			{
+				my_user->addToInfo("pfp", creation);
+				my_user->save("Data/users/");
+			}
+			return (code);
 		}
-		return (code);
+		else
+		{
+			User* my_user = session_user_exist();
+			if (my_user == NULL)
+			{
+				redirect = "Data/Login.html";
+				_location = "/Login";
+				return (handleGET(true));
+			}
+			if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
+				redirect = my_user->getPfp();
+			else
+			{
+				_location = abs_rel(_location, "../");
+				red = true;
+			}
+			if (method == "DELETE")
+			{
+				handleMETHOD(method, "DELETE");
+				if (my_user->delPfp() == 1)
+					return (200);
+				my_user->save("Data/users/");
+			}
+		}
 	}
 
 	// normal methods

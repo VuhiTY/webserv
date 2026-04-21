@@ -30,6 +30,7 @@ class User
 	string	getId();
 	string	getName();
 	string	getPsw();
+	string	getPfp();
 	bool	getRemember();
 	bool	getTheme();
 
@@ -43,5 +44,5 @@ class User
 	int		save(string);
 	string	ppMaker();
 	void	addToInfo(string s1, string s2);
-//
+	int		delPfp();
 };

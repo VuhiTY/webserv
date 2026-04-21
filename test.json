@@ -59,7 +59,8 @@
 				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"redirect" : "./"
+				"index" : "/Data/based.html",
+				"root" : "/Data/users/pfp/"
 			},
 			"/Title/" : 
 			{
@@ -168,7 +169,8 @@
 				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"redirect" : "./"
+				"index" : "/Data/based.html",
+				"root" : "/Data/users/pfp/"
 			},
 			"/Title/" : 
 			{
@@ -277,7 +279,8 @@
 				"Listing" : 1,
 				"Method" : ["GET", "POST", "DELETE"],
 				"Upload" : 0,
-				"redirect" : "./"
+				"index" : "/Data/based.html",
+				"root" : "/Data/users/pfp/"
 			},
 			"/Title/" : 
 			{
@@ -360,7 +363,8 @@
 			"/Pfp" : 
 			{
 				"Method" : ["GET", "POST", "DELETE"],
-				"redirect" : "./"
+				"index" : "/Data/based.html",
+				"root" : "/Data/users/pfp/"
 			},
 			"/Title/" : 
 			{
