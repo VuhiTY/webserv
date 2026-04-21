@@ -383,8 +383,8 @@ int webserv::handleRequests(Request& req)
 					cout << "cgi sendback = " << oss.str() << endl;
 					content.insert(found + 2, oss.str());
 				}
-				std::ofstream conthing("yaya", std::ios::binary);
-				conthing << content;
+				/*std::ofstream conthing("yaya", std::ios::binary);
+				conthing << content;*/
 			}// Convert to string
 			req.setToSend(content);
 		}
