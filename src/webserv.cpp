@@ -3,7 +3,6 @@
 void	webserv::config_override(ConfigC& base, ConfigC& add)
 {
 	map<string, ConfigC>	add_map;
-	// vector<ConfigC>			add_vec;
 	switch (add.getType())
 	{
 		case ConfigC::MAP:
@@ -47,7 +46,7 @@ void	webserv::check_default(ConfigC& dc)
 		map<string, ConfigC> l = d.at("Location").get<map<string, ConfigC> >();
 			l.at("default").get<map<string, ConfigC> >();
 			check_default_local(l["default"]);
-			for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
+			/*for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
 			{
 				if (it->first == "default")
 					continue ;
@@ -55,7 +54,7 @@ void	webserv::check_default(ConfigC& dc)
 				config_override(newc, l[it->first]);
 				check_default_local(newc);
 				l[it->first] = newc;
-			}
+			}*/
 		d["Location"].getMap() = l;
 }
 
@@ -87,10 +86,6 @@ webserv::webserv(ConfigC config) : c(config)
 	}
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
-		/*ConfigC fport = c["default"];
-		if (c.getMap().find((*it).get<string>()) != c.getMap().end())
-			config_override(fport, c[(*it).get<string>()]);
-		c[(*it).get<string>()] = fport;*/
 		if (!init((*it).get<string>()))
 			cout << (*it).getStr() << " initialised successfully" << endl;
 	} //missing default/special config
@@ -264,17 +259,22 @@ int webserv::onReceive(Request& req) // read message and put it into request
 			return 1;
 	if (len == 0)
 		onDisconnect();
+	size_t oldsize = req.getBuff().size();
 	req.getBuff().append(buffer, len);
 
-	size_t headerEnd = req.getBuff().find("\r\n\r\n");
+	if (req.getHeaderEnd() == string::npos)
+		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
+	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)
 	{
-		if (req.getBuff().find("Transfer-Encoding: chunked\r\n") != string::npos)
+		if (!req.isChunk() && req.getBuff().find("Transfer-Encoding: chunked\r\n") != string::npos)
 			req.foundChunk();
 
 		if (req.isChunk())
 		{
-			size_t chunkEnd = req.getBuff().find("0\r\n\r\n");
+			if (oldsize >= 5)
+				oldsize -= 5;
+			size_t chunkEnd = req.getBuff().find("0\r\n\r\n", oldsize);
 			if (chunkEnd == string::npos)
 				return 1;
 			else
@@ -347,17 +347,64 @@ int webserv::handleRequests(Request& req)
 		}
 	}
 
-
-	cout << C::y << "Execution of method returned " << redirect << " : " << req.getCode() << C::e << endl;
 	ostringstream oss;
 	oss << req.getCode();
 	if (req.getCode() == 1)
 	{
-		_cgi.push_back(req.execPy(m[isock].fd, redirect));
-		onDisconnect();
+		//req.setCode(2);
+		return (1);
+	}
+	cout << C::y << "Execution of method returned '" << redirect << "' : " << req.getCode() << C::e << endl;
+	if (req.getCode() == 2)
+	{
+		//_cgi.push_back(req.execPy(m[isock].fd, redirect));
+		//onDisconnect();
+		if (req.getSentSize() == 0)
+		{
+			//string ext = getExtension(file);
+			ostringstream ass;
+			ass << req.getSock().fd;
+			string file = "tempo_" + ass.str();
+			std::ifstream f(file.c_str(), std::ios::binary);
+			string content;
+			if (f)
+			{
+				ostringstream ss;
+				ss << f.rdbuf();
+				content = ss.str();
+				string target = "Status:";
+				size_t found = content.find(target);
+				if (found != string::npos)
+					content.replace(found, target.size(), req.getHTTPVersion());
+				target = "\r\n\r\n";
+				found = content.find(target);
+				if (found != string::npos)
+				{
+					ostringstream    oss;
+					oss << "Content-Length: " << content.size() - (found + target.size()) << "\r\n";
+					cout << "cgi sendback = " << oss.str() << endl;
+					content.insert(found + 2, oss.str());
+				}
+				/*std::ofstream conthing("yaya", std::ios::binary);
+				conthing << content;*/
+			}// Convert to string
+			req.setToSend(content);
+		}
+		//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
+		int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
+		if (wr < 0)
+			cerr << "write error" << endl;
+		cout << "again " << wr << "/" << req.getToSend().size() << endl;
+		if (wr < static_cast<int>(req.getToSend().size()))
+		{
+			req.sizeSent(wr);
+			req.getToSend().erase(0, req.getSentSize());
+			return (1);
+		}
+		req.sizeSent(wr);
 		return (0);
 	}
-	else if (req.getCode() >= 400)
+	if (req.getCode() >= 400)
 		return (onSendErr(oss.str(), retbody, req));
 	else if (req.getCode() >= 200)
 		return (onSend(redirect, oss.str(), retbody, req));

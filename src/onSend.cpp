@@ -139,6 +139,12 @@ string webserv::contentGenErr(string filename, string c, int retbody, Request re
 
 string webserv::contentGen(string file, string c, int retbody, Request req)
 {
+	/*if (req.isCgi())
+	{
+		int fd = 1;
+		pi(fd);
+		return ();
+	}*/
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
 	string content;

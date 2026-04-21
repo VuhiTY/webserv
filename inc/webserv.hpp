@@ -64,11 +64,12 @@ class webserv
 		int		handlePATH_cutting(map<string, ConfigC>, string&, string&);
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
+		int 	executeMETHOD(Request, string, string&, bool);
 		int		handleGET(int);
-		int		handlePOST(Request, bool, string&);
+		int		handlePOST(Request, string&);
 		int 	handlePOSTmultipart(string, string, string&);
 		int 	handlePOSTwrite(string, string, string, string&);
-		int		handleDELETE(string);
+		int		handleDELETE();
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
 		int		handleLOGOUT(Request);

@@ -21,6 +21,8 @@ class Request
 		string				_buff;
 		int					_code;
 
+		size_t				_headerEnd;
+
 		pollfd _sock;
 
 		string	_HTTParseElement(const char*& buf);
@@ -37,6 +39,7 @@ class Request
 		const string& getBody();
 		string& getToSend();
 		size_t getSentSize();
+		size_t getHeaderEnd();
 		string& getBuff();
 		pollfd& getSock();
 		int getCode();
@@ -47,6 +50,7 @@ class Request
 		void sizeSent(int);
 		void setCode(int);
 		void foundChunk();
+		void setHeaderEnd(size_t);
 	
 		// member functions
 		int printRequest();
@@ -61,7 +65,7 @@ class Request
 		// int handleDELETE();
 		// int handleLOGIN();
 		// int	handlePOSTsignup();
-		pid_t execPy(int socket, string path);
+		pid_t execPy(int, string&);
 
 		// constructors
 		Request();
