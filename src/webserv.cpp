@@ -96,7 +96,7 @@ webserv::webserv(ConfigC config) : c(config)
 	} //missing default/special config
 	if (pl.empty())
 		throw ExInvalidConfig();
-	c.toJson("test.json");
+	// c.toJson("test.json");
 }
 
 int	webserv::init(string p)//implement multiple ports pls

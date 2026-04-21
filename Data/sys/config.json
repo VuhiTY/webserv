@@ -58,6 +58,12 @@
 				"Cgi": true,
 				"redirect": "/Data/tab.html"
 			},
+			".py":
+			{
+				"Method": ["GET"],
+				"Cgi": true,
+				"redirect": "./"
+			},
 			"/ztest":
 			{
 				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
