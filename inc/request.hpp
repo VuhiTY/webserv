@@ -83,6 +83,7 @@ class Request
 		// int handleLOGIN();
 		// int	handlePOSTsignup();
 		pid_t execPy(int, string&);
+		char **envpmaker();
 
 		// constructors
 		Request();

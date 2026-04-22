@@ -72,7 +72,50 @@ static string abs_rel(string ogpath, string newpath)
 	return (newpath);
 }
 
-pid_t Request::execPy(int socket, string& retpath)
+static void	freeCharArray(char** arr)
+{
+    for (size_t i = 0; arr[i] != NULL; i++)
+        delete[] arr[i];
+    delete[] arr;
+}
+
+static char	*toEnv(string s1, string s2)
+{
+	for (size_t l = 0; l < s1.size(); l++)
+	{
+		if (s1[l] == '-')
+			s1[l] = '_';
+		if (isalpha(s1[l]))
+			s1[l] = toupper(s1[l]);
+	}
+	string s = s1 + "=" + s2;
+    char *result = new char[s.size() + 1];
+    std::strcpy(result, s.c_str());
+    return result;
+}
+
+char	**Request::envpmaker()
+{
+	char **arr = new char*[_headers.size() + 5];
+	size_t l = 0;
+	for (std::map<std::string, std::string>::iterator it = _headers.begin(); it != _headers.end(); it++)
+	{
+		arr[l] = toEnv(it->first, it->second);
+		l++;
+	}
+	arr[l] = toEnv("REQUEST_METHOD", getMethod());
+	l++;
+	arr[l] = toEnv("QUERY_STRING", "");
+	l++;
+	arr[l] = toEnv("PATH_INFO", getPath());
+	l++;
+	arr[l] = toEnv("SERVER_PROTOCOL", getHTTPVersion());
+	l++;
+	arr[l] = NULL;
+	return (arr);
+}
+
+pid_t	Request::execPy(int socket, string& retpath)
 {
 	(void)socket;
 	//cout << path << "\n";
@@ -112,22 +155,28 @@ pid_t Request::execPy(int socket, string& retpath)
 			NULL
 		};
 
-		stringstream ss;
-		ss << sizebd;
-		string cl = "CONTENT_LENGTH=" + ss.str();
-		string pi = "PATH_INFO=" + path;
+		// stringstream ss;
+		// ss << sizebd;
+		// string cl = "CONTENT_LENGTH=" + ss.str();
+		// string pi = "PATH_INFO=" + path;
 
-		char *envp[] = {
-			(char*)"REQUEST_METHOD=POST",
-			(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
-			(char*)"SERVER_PROTOCOL=HTTP/1.1",
-			(char*)"HTTP_X_SECRET_HEADER_FOR_TEST=1",
-			(char*)pi.c_str(),
-			(char*)cl.c_str(),
-			NULL
-		};
+		// char *envp[] = {
+		// 	(char*)"REQUEST_METHOD=POST",
+		// 	(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
+		// 	(char*)"SERVER_PROTOCOL=HTTP/1.1",
+		// 	(char*)"HTTP_X_SECRET_HEADER_FOR_TEST=1",
+		// 	(char*)pi.c_str(),
+		// 	(char*)cl.c_str(),
+		// 	NULL
+		// };
+
+		char **envp = envpmaker();
+
+		for (size_t l = 0; envp[l] != NULL; l++)
+			cerr << "'" << envp[l] << "'" << endl;
 
 		execve(path.c_str(), argv, envp);
+		freeCharArray(envp);
 		exit(1);
 	}
 	else
