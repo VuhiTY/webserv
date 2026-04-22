@@ -46,7 +46,8 @@
 			"/Pfp":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "../"
+				"root": "/Data/users/pfp/",
+                "index": "/Data/based.html"
 			},
 			"/Cgi":
 			{

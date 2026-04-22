@@ -39,6 +39,8 @@ class User
 	bool operator!=(const User&);
 
 	// Utility
+	string	getPfp();
+	int		delPfp();
 	void	parse(string);
 	int		save(string);
 	string	ppMaker();

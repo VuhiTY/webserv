@@ -29,7 +29,8 @@ static string abs_rel(string ogpath, string newpath)
 	string entry = newpath.substr(0, starting_point);
 	if (entry == "..")
 	{
-		cout << "found a back in " << ogpath << " + " << newpath << endl;
+		if (print)
+			cout << "found a back in " << ogpath << " + " << newpath << endl;
 		starting_point = newpath.find('/', starting_point + 1);
 		if (starting_point == string::npos || starting_point == newpath.size() - 1)
 			entry = newpath.erase(0, 1);// ../* -> ./*
@@ -43,7 +44,8 @@ static string abs_rel(string ogpath, string newpath)
 		// "../" "../../" "../abc/"
 		if (toback != string::npos)
 			ogpath = ogpath.substr(0, toback + 1);
-		cout << "relaunch with " << ogpath << " + " << newpath << endl;
+		if (print)
+			cout << "relaunch with " << ogpath << " + " << newpath << endl;
 		return (abs_rel(ogpath, newpath));
 	}
 	else if (entry != ".")
@@ -206,35 +208,38 @@ string find_attribute(string list, string tofind)
 
 int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
 {
-	if (filename.empty())
-	{
-		ostringstream timestamp;
-		timestamp << static_cast<unsigned>(time(0));
-		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
-	}
-	string path = filename + ext;
-	int i = 1;
-	while (!access(path.c_str(), F_OK))
-	{
-		path.clear();
-		ostringstream num;
-		num << "(" << i++ << ")";
-		path = filename + num.str() + ext;
-	} // if upload name already exist, adds a (copie++) and tries again
+    if (filename.empty())
+    {
+        ostringstream timestamp;
+        timestamp << static_cast<unsigned>(time(0));
+        filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
+    }
+    string path;
+    if (!creation.empty())
+        filename = creation;
+    path = filename + ext;
+    int i = 1;
+    while (!access(path.c_str(), F_OK) && creation.empty())
+    {
+        path.clear();
+        ostringstream num;
+        num << "(" << i++ << ")";
+        path = filename + num.str() + ext;
+    } // if upload name already exist, adds a (copie++) and tries again
 
-	cout << "writing POST in " << path << endl;
-	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
-	if (!new_file.is_open())
-		return 500;
-	new_file.write(file_data.data(), file_data.size());
-	new_file.close();
-	creation = path;
-	return (201);
+    cout << "writing POST in " << path << endl;
+    std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
+    if (!new_file.is_open())
+        return 500;
+    new_file.write(file_data.data(), file_data.size());
+    new_file.close();
+    creation = path;
+    return (201);
 }
 
 int webserv::handlePOSTmultipart(string type, string body, string& creation)
 {
-	bool print = true;
+	bool print = false;
 	if (type.empty() || body.empty())
 		return (cout << "emptybody" << endl, 400);
 
@@ -331,9 +336,6 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 int webserv::handlePOST(Request req, string& creation)
 {
 	bool print = false;
-	User* my_user = session_user_exist();
-	// if (req.code == 1)
-	// 	return (200);
 	if (print)
 		req.printRequest();
 	string type, fulltype, contentlength, bd(req.getBody());
@@ -423,7 +425,7 @@ int webserv::handleDELETE()
 	string safety = "Data/database";
 	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
-	if (mama.find(safety) == string::npos || filename.find_last_of("/") == filename.size() - 1)
+	if ((mama.find(safety) == string::npos && mama.find("Data/users/pfp") == string::npos) || filename.find_last_of("/") == filename.size() - 1)
 		return (401); // Block non database deletions and directory deletions
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
@@ -583,22 +585,58 @@ int webserv::handlePATH(Request req, int &retbody)
 		return (switch_theme(req.getCookies()));
 	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
-	/*else if (_path == "/Pfp")
-	{
-		User* my_user = session_user_exist();
-		if (!my_user)
-			return (401);
-		string where = redirect;
-		code = executeMETHOD(req, method, creation, red);
-		// code = handlePOST(req, creation);
-		if (!creation.empty() && method == "POST")
-		{
-			my_user->addToInfo("pfp", creation);
-			my_user->save("Data/users/");
-		}
-		return (code);
-	}*/
-	else
-		code = executeMETHOD(req, method, creation, red);
+	else if (_path == "/Pfp")
+    {
+        if (method == "POST")
+        {
+            handleMETHOD(method, "POST");
+            User* my_user = session_user_exist();
+            if (my_user == NULL)
+            {
+                redirect = "Data/Login.html";
+                _location = "/Login";
+                return (handleGET(true));
+            }
+            if (!access(my_user->getPfp().c_str(), F_OK))
+                std::remove(my_user->getPfp().c_str());
+            _location = abs_rel(_location, "../");
+            creation = "Data/users/pfp/" + my_user->getName();
+            code = handlePOST(req, creation);
+            if (!creation.empty() && my_user)
+            {
+                my_user->addToInfo("pfp", creation);
+                my_user->save("Data/users/");
+            }
+            if (code >= 400)
+                return (code); // error
+            return (303);
+        }
+        else
+        {
+            User* my_user = session_user_exist();
+            if (my_user == NULL)
+            {
+                redirect = "Data/Login.html";
+                _location = "/Login";
+                return (handleGET(true));
+            }
+            if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
+                redirect = my_user->getPfp();
+            else
+            {
+                _location = abs_rel(_location, "../");
+                red = true;
+            }
+            if (method == "DELETE")
+            {
+                handleMETHOD(method, "DELETE");
+                if (my_user->delPfp() == 1)
+                    return (200);
+                my_user->save("Data/users/");
+            }
+        }
+    }
+	
+	code = executeMETHOD(req, method, creation, red);
 	return (code);
 }

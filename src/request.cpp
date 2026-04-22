@@ -104,9 +104,9 @@ int Request::parseChunked()
 		_curBodySize += tocopy;
 		_buff.erase(0, tocopy);
 
-		cout << _curBodySize;
-		if (_bodySize != string::npos)
-			cout << " >= " << _bodySize << endl;
+		//cout << "'" << _curBodySize << "'";
+		/*if (_bodySize != string::npos)
+			cout << " >= " << _bodySize << endl;*/
 		//cout << C::r << "'" << _body << "'" << C::e << endl;
 		if (_bodySize != string::npos && _curBodySize >= _bodySize)
 			return (complete(), 0);
