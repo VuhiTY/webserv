@@ -229,7 +229,7 @@ void webserv::timeout()
 	}
 }
 
-static int	ConLen(string buff)
+/*static int	ConLen(string buff)
 {
 	stringstream ss;
 	string	cl = "Content-Length:";
@@ -248,7 +248,7 @@ static int	ConLen(string buff)
 		}
 	}
 	return (d);
-}
+}*/
 
 int webserv::onReceive(Request& req) // read message and put it into request
 {
@@ -259,39 +259,27 @@ int webserv::onReceive(Request& req) // read message and put it into request
 			return 1;
 	if (len == 0)
 		onDisconnect();
-	size_t oldsize = req.getBuff().size();
+	//size_t oldsize = req.getBuff().size();
 	req.getBuff().append(buffer, len);
+	//cout << "'" << req.getBuff() << "'" << endl;
 
 	if (req.getHeaderEnd() == string::npos)
-		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-	size_t headerEnd = req.getHeaderEnd();
-	if (headerEnd != string::npos)
 	{
-		if (!req.isChunk() && req.getBuff().find("Transfer-Encoding: chunked\r\n") != string::npos)
-			req.foundChunk();
-
-		if (req.isChunk())
-		{
-			if (oldsize >= 5)
-				oldsize -= 5;
-			size_t chunkEnd = req.getBuff().find("0\r\n\r\n", oldsize);
-			if (chunkEnd == string::npos)
-				return 1;
-			else
-				return (req.complete(), 0);
-		}
-
-		int cl = ConLen(req.getBuff());
-
-		if (cl <= 0)
-			return (req.complete(), 0);
-
-		size_t bodyStart = headerEnd + 4;
-
-		if (req.getBuff().size() >= bodyStart + static_cast<size_t>(cl))
-			return (req.complete(), 0);
+		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
+		//cout << "'" << req.getBuff() << "'" << endl;
+		if (req.getHeaderEnd() != string::npos)
+			req.HTTParse();
+		//parse headers pls
 	}
-	return 1;
+	size_t headerEnd = req.getHeaderEnd();
+	if (headerEnd != string::npos)// Header is complete, parse body progressively
+	{
+		//cout << "Request keeps still: " << req.getBuff().size() << endl;
+		if (req.getBodySize() != string::npos && req.getBodySize() == 0)
+			return (req.complete(), 0);
+		return(req.parseChunked());
+	}
+	return (1);
 }
 
 string webserv::getSp()
@@ -354,7 +342,7 @@ int webserv::handleRequests(Request& req)
 		//req.setCode(2);
 		return (1);
 	}
-	cout << C::y << "Execution of method returned '" << redirect << "' : " << req.getCode() << C::e << endl;
+	//cout << C::y << "Execution of method returned '" << redirect << "' : " << req.getCode() << C::e << endl;
 	if (req.getCode() == 2)
 	{
 		//_cgi.push_back(req.execPy(m[isock].fd, redirect));
@@ -465,7 +453,7 @@ int webserv::run_execution()
 			{
 				m[isock].events |= POLLOUT;
 				it->getSock().events |= POLLOUT;
-				it->HTTParse();
+				//it->HTTParse();
 			}
 		}
 		if (newreq == false && (it->getSock().events & POLLOUT) && handleRequests(*it) == 0)

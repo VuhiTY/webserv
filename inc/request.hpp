@@ -22,14 +22,25 @@ class Request
 		int					_code;
 
 		size_t				_headerEnd;
+		size_t				_curBodySize;
+		size_t				_bodySize;
+		string				_fullheader;
+		string				_id;
+		pollfd 				_sock;
 
-		pollfd _sock;
+		int					_fd;
+		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
 		void 	_addHeader(string header);
 
 	public:
+		//quick use chunk tracker
+		bool _end;
+		int _mode;
+		string 				_hex;
+		size_t				_lastChunkSaid;
 		// getters
 		const string& getMethod();
 		const string& getPath();
@@ -40,6 +51,8 @@ class Request
 		string& getToSend();
 		size_t getSentSize();
 		size_t getHeaderEnd();
+		size_t getBodySize();
+		size_t getCurBodySize();
 		string& getBuff();
 		pollfd& getSock();
 		int getCode();
@@ -58,6 +71,10 @@ class Request
 		bool isComplete();
 		void complete();
 		void HTTParse();
+		string& append(char *, size_t);
+		//void	parseContentLengthBody(const char* buf, size_t size);
+		//void	parseChunkedBody(const char* buf, size_t size);
+		int parseChunked();
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);

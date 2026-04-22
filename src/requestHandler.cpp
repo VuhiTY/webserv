@@ -86,10 +86,12 @@ pid_t Request::execPy(int socket, string& retpath)
 	pipe(in_pipe);
 	// pipe(out_pipe);
 
+	size_t sizebd = _body.size();
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
+		std::string().swap(_body);
 		// cout << "lala = " << _body.size() << endl;
 		// CHILD
 		//fd = socket;
@@ -109,7 +111,7 @@ pid_t Request::execPy(int socket, string& retpath)
 		};
 
 		stringstream ss;
-		ss << _body.size();
+		ss << sizebd;
 		string cl = "CONTENT_LENGTH=" + ss.str();
 		string pi = "PATH_INFO=" + path;
 
@@ -135,6 +137,7 @@ pid_t Request::execPy(int socket, string& retpath)
 
 		// 🔥 envoyer body
 		write(in_pipe[1], _body.c_str(), _body.size());
+		std::string().swap(_body);
 		close(in_pipe[1]);
 		// redirect = tempfile;
 
@@ -231,9 +234,9 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 
 int webserv::handlePOSTmultipart(string type, string body, string& creation)
 {
-	bool print = false;
+	bool print = true;
 	if (type.empty() || body.empty())
-		return (400);
+		return (cout << "emptybody" << endl, 400);
 
 	// finds the boundary for a multipart form data
 	string key = "boundary=";
@@ -527,9 +530,9 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 			return (code); // error
 		if (red) // redirect or nah
 			return (303);
-		/*int status = handleGET(red);
+		int status = handleGET(red);
 		if (status >= 400)
-			return (status);*/
+			return (status);
 		return (code);
 	}
 	else if (method == "DELETE")
@@ -547,12 +550,12 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
-	req.printRequest();
+	//req.printRequest();
 	// cout << "\n\n";
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
-	cout << "KEY FOUND: '" << key << "'" << endl;
+	//cout << "KEY FOUND: '" << key << "'" << endl;
 
 	if (!handleMETHOD(method, _settings["Method"]))
 		return (500);
