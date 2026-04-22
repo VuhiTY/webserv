@@ -66,23 +66,6 @@ string	User::getPsw()
 	return (info["psw"].getStr());
 }
 
-string	User::getPfp()
-{
-	if (info.find("pfp"))
-		return (info["pfp"].getStr());
-	return ("");
-}
-
-int	User::delPfp()
-{
-	if (info.find("pfp"))
-	{
-		info.getMap().erase("pfp");
-		return (0);
-	}
-	return (1);
-}
-
 bool	User::getRemember()
 {
 	return (info["remember"].getNum());
@@ -110,6 +93,23 @@ bool User::operator!=(const User& o)
 	if (info["name"].getStr() != oname)
 		return (true);
 	return (false);
+}
+
+string    User::getPfp()
+{
+    if (info.find("pfp"))
+        return (info["pfp"].getStr());
+    return ("");
+}
+
+int    User::delPfp()
+{
+    if (info.find("pfp"))
+    {
+        info.getMap().erase("pfp");
+        return (0);
+    }
+    return (1);
 }
 
 void	User::parse(string body)

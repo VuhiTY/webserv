@@ -39,6 +39,7 @@
 			"/post_body":
 			{
 				"root": "/Data/database/",
+				"index": "/Data/tab.html",
 				"Method": ["GET", "POST"],
 				"ClientMaxBodySize": 100
 			},

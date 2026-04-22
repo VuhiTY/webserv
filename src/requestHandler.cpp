@@ -29,7 +29,8 @@ static string abs_rel(string ogpath, string newpath)
 	string entry = newpath.substr(0, starting_point);
 	if (entry == "..")
 	{
-		cout << "found a back in " << ogpath << " + " << newpath << endl;
+		if (print)
+			cout << "found a back in " << ogpath << " + " << newpath << endl;
 		starting_point = newpath.find('/', starting_point + 1);
 		if (starting_point == string::npos || starting_point == newpath.size() - 1)
 			entry = newpath.erase(0, 1);// ../* -> ./*
@@ -43,7 +44,8 @@ static string abs_rel(string ogpath, string newpath)
 		// "../" "../../" "../abc/"
 		if (toback != string::npos)
 			ogpath = ogpath.substr(0, toback + 1);
-		cout << "relaunch with " << ogpath << " + " << newpath << endl;
+		if (print)
+			cout << "relaunch with " << ogpath << " + " << newpath << endl;
 		return (abs_rel(ogpath, newpath));
 	}
 	else if (entry != ".")
@@ -78,10 +80,7 @@ pid_t Request::execPy(int socket, string& retpath)
 	//int lala = 0;
 	int fd = 1;
 	string path = retpath;
-	ostringstream ass;
-	ass << getSock().fd;
-	string tempfile = "tempo_" + ass.str();
-	std::ifstream f(tempfile.c_str(), std::ios::binary);
+	string tempfile = "tempo";
 	retpath = tempfile;
 	// int out_pipe[2];
 
@@ -89,10 +88,12 @@ pid_t Request::execPy(int socket, string& retpath)
 	pipe(in_pipe);
 	// pipe(out_pipe);
 
+	size_t sizebd = _body.size();
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
+		std::string().swap(_body);
 		// cout << "lala = " << _body.size() << endl;
 		// CHILD
 		//fd = socket;
@@ -112,7 +113,7 @@ pid_t Request::execPy(int socket, string& retpath)
 		};
 
 		stringstream ss;
-		ss << _body.size();
+		ss << sizebd;
 		string cl = "CONTENT_LENGTH=" + ss.str();
 		string pi = "PATH_INFO=" + path;
 
@@ -138,6 +139,7 @@ pid_t Request::execPy(int socket, string& retpath)
 
 		// 🔥 envoyer body
 		write(in_pipe[1], _body.c_str(), _body.size());
+		std::string().swap(_body);
 		close(in_pipe[1]);
 		// redirect = tempfile;
 
@@ -206,40 +208,40 @@ string find_attribute(string list, string tofind)
 
 int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
 {
-	if (filename.empty())
-	{
-		ostringstream timestamp;
-		timestamp << static_cast<unsigned>(time(0));
-		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
-	}
-	string path;
-	if (!creation.empty())
-		filename = creation;
-	path = filename + ext;
-	int i = 1;
-	while (!access(path.c_str(), F_OK) && creation.empty())
-	{
-		path.clear();
-		ostringstream num;
-		num << "(" << i++ << ")";
-		path = filename + num.str() + ext;
-	} // if upload name already exist, adds a (copie++) and tries again
+    if (filename.empty())
+    {
+        ostringstream timestamp;
+        timestamp << static_cast<unsigned>(time(0));
+        filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
+    }
+    string path;
+    if (!creation.empty())
+        filename = creation;
+    path = filename + ext;
+    int i = 1;
+    while (!access(path.c_str(), F_OK) && creation.empty())
+    {
+        path.clear();
+        ostringstream num;
+        num << "(" << i++ << ")";
+        path = filename + num.str() + ext;
+    } // if upload name already exist, adds a (copie++) and tries again
 
-	cout << "writing POST in " << path << endl;
-	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
-	if (!new_file.is_open())
-		return 500;
-	new_file.write(file_data.data(), file_data.size());
-	new_file.close();
-	creation = path;
-	return (201);
+    cout << "writing POST in " << path << endl;
+    std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
+    if (!new_file.is_open())
+        return 500;
+    new_file.write(file_data.data(), file_data.size());
+    new_file.close();
+    creation = path;
+    return (201);
 }
 
 int webserv::handlePOSTmultipart(string type, string body, string& creation)
 {
 	bool print = false;
 	if (type.empty() || body.empty())
-		return (400);
+		return (cout << "emptybody" << endl, 400);
 
 	// finds the boundary for a multipart form data
 	string key = "boundary=";
@@ -334,9 +336,6 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 int webserv::handlePOST(Request req, string& creation)
 {
 	bool print = false;
-	User* my_user = session_user_exist();
-	// if (req.code == 1)
-	// 	return (200);
 	if (print)
 		req.printRequest();
 	string type, fulltype, contentlength, bd(req.getBody());
@@ -533,9 +532,9 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 			return (code); // error
 		if (red) // redirect or nah
 			return (303);
-		/*int status = handleGET(red);
+		int status = handleGET(red);
 		if (status >= 400)
-			return (status);*/
+			return (status);
 		return (code);
 	}
 	else if (method == "DELETE")
@@ -553,12 +552,12 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
-	// req.printRequest();
+	//req.printRequest();
 	// cout << "\n\n";
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
-	cout << "KEY FOUND: '" << key << "'" << endl;
+	//cout << "KEY FOUND: '" << key << "'" << endl;
 
 	if (!handleMETHOD(method, _settings["Method"]))
 		return (500);
@@ -587,70 +586,57 @@ int webserv::handlePATH(Request req, int &retbody)
 	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
 	else if (_path == "/Pfp")
-	{
-		if (method == "POST")
-		{
-			handleMETHOD(method, "POST");
-			User* my_user = session_user_exist();
-			if (my_user == NULL)
-			{
-				redirect = "Data/Login.html";
-				_location = "/Login";
-				return (handleGET(true));
-			}
-			if (!access(my_user->getPfp().c_str(), F_OK))
-				std::remove(my_user->getPfp().c_str());
-			_location = abs_rel(_location, "../");
-			creation = "Data/users/pfp/" + my_user->getName();
-			code = handlePOST(req, creation);
-			if (!creation.empty() && my_user)
-			{
-				my_user->addToInfo("pfp", creation);
-				my_user->save("Data/users/");
-			}
-			if (code >= 400)
-				return (code); // error
-			return (303);
-		}
-		else
-		{
-			User* my_user = session_user_exist();
-			if (my_user == NULL)
-			{
-				redirect = "Data/Login.html";
-				_location = "/Login";
-				return (handleGET(true));
-			}
-			if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
-				redirect = my_user->getPfp();
-			else
-			{
-				_location = abs_rel(_location, "../");
-				red = true;
-			}
-			if (method == "DELETE")
-			{
-				handleMETHOD(method, "DELETE");
-				if (my_user->delPfp() == 1)
-					return (200);
-				my_user->save("Data/users/");
-			}
-		}
-	}
-
-	// normal methods
-	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
-	{
-		redirect = location[key]["Cgi-Path"].getStr();
-		return (1);
-	}
-	if (method == "GET" || method == "HEAD")
-		code = handleGET(red); // onSend() << code << file(path);
-	else if (method == "POST")
-		code = handlePOST(req, creation); // file(path) << req.body(); onSend() << code << file(redirect);
-	else if (method == "DELETE")
-		code = handleDELETE(); // rm path.file; onSend() << code;
-	else
-		code = executeMETHOD(req, method, creation, red);
+    {
+        if (method == "POST")
+        {
+            handleMETHOD(method, "POST");
+            User* my_user = session_user_exist();
+            if (my_user == NULL)
+            {
+                redirect = "Data/Login.html";
+                _location = "/Login";
+                return (handleGET(true));
+            }
+            if (!access(my_user->getPfp().c_str(), F_OK))
+                std::remove(my_user->getPfp().c_str());
+            _location = abs_rel(_location, "../");
+            creation = "Data/users/pfp/" + my_user->getName();
+            code = handlePOST(req, creation);
+            if (!creation.empty() && my_user)
+            {
+                my_user->addToInfo("pfp", creation);
+                my_user->save("Data/users/");
+            }
+            if (code >= 400)
+                return (code); // error
+            return (303);
+        }
+        else
+        {
+            User* my_user = session_user_exist();
+            if (my_user == NULL)
+            {
+                redirect = "Data/Login.html";
+                _location = "/Login";
+                return (handleGET(true));
+            }
+            if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
+                redirect = my_user->getPfp();
+            else
+            {
+                _location = abs_rel(_location, "../");
+                red = true;
+            }
+            if (method == "DELETE")
+            {
+                handleMETHOD(method, "DELETE");
+                if (my_user->delPfp() == 1)
+                    return (200);
+                my_user->save("Data/users/");
+            }
+        }
+    }
+	
+	code = executeMETHOD(req, method, creation, red);
 	return (code);
 }
