@@ -39,8 +39,8 @@ int webserv::cgiCheck()
 		if (status == 0 && it->timeout())
 		{
 			kill(it->getPid(), SIGTERM);
-			it = _cgi.erase(it);
 			cout << "process " << it->getPid() << " has timed out" << endl;
+			it = _cgi.erase(it);
 			continue;
 		}
 		if (status == -1)

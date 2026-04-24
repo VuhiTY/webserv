@@ -9,7 +9,7 @@
 #include "webconfig.hpp"
 #include "cgi.hpp"
 
-#define FD_TIMEOUT 5 // in seconds
+#define FD_TIMEOUT 60 // in seconds
 
 class webserv
 {

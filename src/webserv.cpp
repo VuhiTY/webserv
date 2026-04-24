@@ -149,6 +149,8 @@ webserv::~webserv()
 		if (it->second)
 			freeaddrinfo(it->second);
 	}
+	if (access("tempo.bin", F_OK) == 0)
+		std::remove("tempo.bin");
 }
 
 int	webserv::onConnect(int& s) //adds new socket to master[]
@@ -195,6 +197,34 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 void webserv::timeout()
 {
+	// return ;
+	// map<int, time_t>::iterator it = _timeout.begin();
+	// time_t time = std::time(NULL);
+	// while (it != _timeout.end())
+	// {
+	// 	//time_t time = std::time(NULL);
+	// 	if (time - it->second > FD_TIMEOUT)
+	// 	{
+	// 		for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); it2++)
+	// 		{
+	// 			if (it2->fd == it->first)
+	// 			{
+	// 				//cout << C::y << "wanna time out" << C::e << endl;
+	// 				vector<Request>::iterator reqit = _req.begin();
+	// 				while (reqit != _req.end())
+	// 				{
+	// 					if (reqit->getSock().fd == it2->fd)
+	// 						break;
+	// 					reqit++;
+	// 				}
+	// 				if (reqit != _req.end())
+	// 					break;
+
+	// 				cout << C::y1 << "TIMED OUT" << C::e << endl;
+	// 				Request req(*it2);
+	// 				req.setCode(408);
+	// 				req.getSock().events |= POLLOUT;
+	// 				_req.push_back(req);
     time_t now = std::time(NULL); // ← calculé UNE fois, pas à chaque itération
 
     map<int, time_t>::iterator it = _timeout.begin();
@@ -381,7 +411,6 @@ int webserv::handleRequests(Request& req)
 					cout << "cgi sendback = " << oss.str() << endl;
 					content.insert(found + 2, oss.str());
 				}
-				std::remove("tempo.bin");
 				/*std::ofstream conthing("yaya", std::ios::binary);
 				conthing << content;*/
 			}// Convert to string
@@ -435,6 +464,7 @@ int webserv::run_execution()
 		{
 			co = true;
 			onConnect(*it);
+			//_timeout[it->getSock().fd] = std::time(NULL);
 		}
 	}
 	if (co == false) //receive msg
@@ -477,7 +507,7 @@ int webserv::run_execution()
 			{
 				if (it->getHeaders().find("Connection")->second == "close")
 					onDisconnect();
-				_timeout.erase(it->getSock().fd);
+				//_timeout[it->getSock().fd] = std::time(NULL);
 			}
 			else if (it->getCode() == 408)
 				onDisconnect();
