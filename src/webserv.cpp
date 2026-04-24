@@ -195,16 +195,19 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 void webserv::timeout()
 {
+	return ;
 	map<int, time_t>::iterator it = _timeout.begin();
+	time_t time = std::time(NULL);
 	while (it != _timeout.end())
 	{
-		time_t time = std::time(NULL);
+		//time_t time = std::time(NULL);
 		if (time - it->second > FD_TIMEOUT)
 		{
 			for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); it2++)
 			{
 				if (it2->fd == it->first)
 				{
+					//cout << C::y << "wanna time out" << C::e << endl;
 					vector<Request>::iterator reqit = _req.begin();
 					while (reqit != _req.end())
 					{
@@ -215,6 +218,7 @@ void webserv::timeout()
 					if (reqit != _req.end())
 						break;
 
+					cout << C::y1 << "TIMED OUT" << C::e << endl;
 					Request req(*it2);
 					req.setCode(408);
 					req.getSock().events |= POLLOUT;
@@ -424,6 +428,7 @@ int webserv::run_execution()
 		{
 			co = true;
 			onConnect(*it);
+			//_timeout[it->getSock().fd] = std::time(NULL);
 		}
 	}
 	if (co == false) //receive msg
@@ -466,6 +471,7 @@ int webserv::run_execution()
 			{
 				if (it->getHeaders().find("Connection")->second == "close")
 					onDisconnect();
+				//_timeout[it->getSock().fd] = std::time(NULL);
 			}
 			else if (it->getCode() == 408)
 				onDisconnect();

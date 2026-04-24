@@ -164,7 +164,10 @@ int Request::parseChunked()
 					return (complete(), 0);//error fr
 				_lastChunkSaid = string::npos;
 				if (_end == true)
+				{
+					_buff.erase(0, 1);
 					return (complete(), 0);
+				}
 			}
 			else if (_lastChunkSaid == 1)
 			{

@@ -257,6 +257,7 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 	string boundary = "--" + type.substr(boundary_start, boundary_end - boundary_start);
 	if (print)
 		cout << "'" << boundary << "'" << endl;
+	string creasave = creation;
 
 	// read through all subrequests
 	boundary_start = body.find(boundary);
@@ -320,6 +321,7 @@ int webserv::handlePOSTmultipart(string type, string body, string& creation)
 			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
 
 		// upload subrequest
+		creation = creasave;
 		string subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
 		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
 			subbody.erase(subbody.size() - 2, 2);
@@ -421,7 +423,7 @@ int webserv::handleGET(int red)
 int webserv::handleDELETE()
 {
 	string	_path = redirect;
-	cout << "Attempt DELETE '" << _path << "'" << endl;
+	// cout << "Attempt DELETE '" << _path << "'" << endl;
 	string safety = "Data/database";
 	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
@@ -530,8 +532,9 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 		//redirect = toshow;
 		if (code >= 400)
 			return (code); // error
+		red = true;
 		if (red) // redirect or nah
-			return (303);
+			return (302);
 		int status = handleGET(red);
 		if (status >= 400)
 			return (status);

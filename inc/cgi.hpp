@@ -2,7 +2,8 @@
 
 #include "include.h"
 
-#define CGI_LIFETIME 1
+#define CGI_LIFETIME 60
+//100'000'000 take ~30 under heavy stress
 
 class cgi
 {
