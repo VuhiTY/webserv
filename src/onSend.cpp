@@ -99,13 +99,18 @@ string    webserv::headerMaker(string file, string c, string x, size_t l, Reques
 
 int    webserv::onSendErr(string c, int retbody, Request& req) // cuz nilde is crying
 {
+	if (c == "408")
+		cout << C::y1 << c << C::e << "\n\n";
     string filename = "Data/errors_html/" + c + ".html";
     std::ifstream f(filename.c_str());
     if (f.fail())
         return (cerr << "no error.html found !!!" << endl, onSendErr("500", retbody, req));
     if (req.getSentSize() == 0)
+	{
         req.setToSend(contentGenErr(filename, c, retbody, req));
+	}
 
+	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
     int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
     if (wr < 0)
         cerr << "write error" << endl;
@@ -156,6 +161,7 @@ string webserv::contentGen(string file, string c, int retbody, Request req)
 		if (ext == ".html")
 			html_template(content, req);
 	}	// Convert to string
+	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 
 	ostringstream oss;
     oss << headerMaker(file, c, ext, content.size(), req);
@@ -169,8 +175,11 @@ string webserv::contentGen(string file, string c, int retbody, Request req)
 int	webserv::onSend(string file, string c, int retbody, Request& req)
 {
 	if (req.getSentSize() == 0)
+	{
 		req.setToSend(contentGen(file, c, retbody, req));
-	//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
+	}
+
+	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;

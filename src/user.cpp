@@ -184,6 +184,7 @@ string	User::ppMaker()
 			ret += info["pfp"].getStr();
 	}
 	ret += "\">";
+	// ret += "<div class=\"locked\">\n<div class=\"private\">\n<table class=\"methods\"><tr>\\n<td><form method=\"POST\" action=\"./Pfp\" enctype=\"multipart/form-data\" class=\"post-form\">\n<label for=\"file2\" class=\"post\">POST</label>\n<input type=\"file\" id=\"file2\" name=\"file\" hidden accept=\"image/*\">\n<button type=\"submit\" class=\"post-submit\">Send</button>\n</form></td>\n<td><div class=\"get\">\n<a href=\"./Pfp\" id=\"listing_method_get2\" />\n<label for=\"listing_method_get2\">GET</label>\n</div></td>\n<td><div class=\"delete\">\n<button action=\"./Pfp\" id=\"listing_method_del2\" />\n<label for=\"listing_method_del2\">DELETE</label>\n</div></td>\n</tr></table>\n</div>\n</div>\n<script>\ndocument.getElementById(\"listing_method_del2\").addEventListener(\"click\", function() {\nfetch(\"./Pfp\", {\nmethod: \"DELETE\"\n})\n.then(response => {\nif (!response.ok) {\nthrow new Error(\"Erreur HTTP \" + response.status);\n}\n})\n.then(data => {\nconsole.log(\"Réponse serveur :\", data);\nwindow.location.reload();\n})\n.catch(error => {\nconsole.error(\"Erreur :\", error);\nwindow.location.href = \"/Login\"\n});\n});\n</script>";
 	return (ret);
 }
 

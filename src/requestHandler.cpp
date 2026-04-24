@@ -88,7 +88,10 @@ static char	*toEnv(string s1, string s2)
 		if (isalpha(s1[l]))
 			s1[l] = toupper(s1[l]);
 	}
-	string s = s1 + "=" + s2;
+	string s;
+	if (s1[0] == 'X')
+		s += "HTTP_";
+	s += s1 + "=" + s2;
     char *result = new char[s.size() + 1];
     std::strcpy(result, s.c_str());
     return result;
@@ -118,62 +121,33 @@ char	**Request::envpmaker()
 pid_t	Request::execPy(int socket, string& retpath)
 {
 	(void)socket;
-	//cout << path << "\n";
 	int in_pipe[2];
-	//int lala = 0;
 	int fd = 1;
 	string path = retpath;
-	string tempfile = "tempo";
+	string tempfile = "tempo.bin";
 	retpath = tempfile;
-	// int out_pipe[2];
 
-	// cout << "FNLKDFLKDSMFLKDMFLDKMFDSLK = " << _body << endl;
 	pipe(in_pipe);
-	// pipe(out_pipe);
 
-	size_t sizebd = _body.size();
 	pid_t pid = fork();
 
 	if (pid == 0)
 	{
 		std::string().swap(_body);
-		// cout << "lala = " << _body.size() << endl;
-		// CHILD
-		//fd = socket;
 		fd = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
 		dup2(fd, STDOUT_FILENO);
 
-		//write(fd, _body.c_str(), _body.size());
 		close(fd);
 
 		close(in_pipe[1]);
-		// close(out_pipe[0]);
 
 		char *argv[] = {
 			(char*)path.c_str(),
 			NULL
 		};
 
-		// stringstream ss;
-		// ss << sizebd;
-		// string cl = "CONTENT_LENGTH=" + ss.str();
-		// string pi = "PATH_INFO=" + path;
-
-		// char *envp[] = {
-		// 	(char*)"REQUEST_METHOD=POST",
-		// 	(char*)"CONTENT_TYPE=application/x-www-form-urlencoded",
-		// 	(char*)"SERVER_PROTOCOL=HTTP/1.1",
-		// 	(char*)"HTTP_X_SECRET_HEADER_FOR_TEST=1",
-		// 	(char*)pi.c_str(),
-		// 	(char*)cl.c_str(),
-		// 	NULL
-		// };
-
 		char **envp = envpmaker();
-
-		for (size_t l = 0; envp[l] != NULL; l++)
-			cerr << "'" << envp[l] << "'" << endl;
 
 		execve(path.c_str(), argv, envp);
 		freeCharArray(envp);
@@ -181,29 +155,10 @@ pid_t	Request::execPy(int socket, string& retpath)
 	}
 	else
 	{
-		// PARENT
-
 		close(in_pipe[0]);
-		// close(out_pipe[1]);
-
-		// 🔥 envoyer body
 		write(in_pipe[1], _body.c_str(), _body.size());
 		std::string().swap(_body);
 		close(in_pipe[1]);
-		// redirect = tempfile;
-
-		// 🔥 lire réponse
-		// char buffer[4096];
-		// int n = read(socket, buffer, sizeof(buffer));
-
-		// string output(buffer, n);
-
-		// cout << "n = " << buffer << endl;
-		// send(socket, output.c_str(), output.size(), 0);
-
-		// close(out_pipe[0]);
-		// waitpid(pid, &lala, 0);
-		// cout << "lala = " << lala << endl;
 	}
 
 	return pid;
@@ -579,6 +534,7 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 		//redirect = toshow;
 		if (code >= 400)
 			return (code); // error
+		return (302);
 		if (red) // redirect or nah
 			return (303);
 		int status = handleGET(red);

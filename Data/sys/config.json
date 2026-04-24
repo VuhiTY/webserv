@@ -19,7 +19,7 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
 				"Cgi-Path": "whatever",
-				"ClientMaxBodySize": 100000000,
+				"ClientMaxBodySize": 1000000000,
 				"Listing": true,
 				"Upload": false
 			},

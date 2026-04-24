@@ -2,7 +2,7 @@
 
 #include "include.h"
 
-#define CGI_LIFETIME 1
+#define CGI_LIFETIME 5
 
 class cgi
 {

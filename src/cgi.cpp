@@ -33,29 +33,6 @@ int webserv::cgiCheck()
 				reqit->setCode(2);
 				reqit->getSock().events |= POLLOUT;
 			}
-
-			/*Request req(*it2);
-			req.setCode(408);
-			req.getSock().events |= POLLOUT;
-			_req.push_back(req);
-
-			it2->events |= POLLOUT;*/
-			
-			// start sending back normally
-			/*if (req.getSentSize() == 0)
-				req.setToSend(contentGen(file, c, retbody, req));
-			//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
-			int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
-			if (wr < 0)
-				cerr << "write error" << endl;
-			if (wr < static_cast<int>(req.getToSend().size()))
-			{
-				req.sizeSent(wr);
-				req.getToSend().erase(0, req.getSentSize());
-				return 1;
-			}
-			req.sizeSent(wr);
-			return (0);*/
 			it = _cgi.erase(it);
 			continue;
 		}

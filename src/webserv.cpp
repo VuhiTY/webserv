@@ -195,38 +195,48 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 void webserv::timeout()
 {
-	map<int, time_t>::iterator it = _timeout.begin();
-	while (it != _timeout.end())
-	{
-		time_t time = std::time(NULL);
-		if (time - it->second > FD_TIMEOUT)
-		{
-			for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); it2++)
-			{
-				if (it2->fd == it->first)
-				{
-					vector<Request>::iterator reqit = _req.begin();
-					while (reqit != _req.end())
-					{
-						if (reqit->getSock().fd == it2->fd)
-							break;
-						reqit++;
-					}
-					if (reqit != _req.end())
-						break;
+    time_t now = std::time(NULL); // ← calculé UNE fois, pas à chaque itération
 
-					Request req(*it2);
-					req.setCode(408);
-					req.getSock().events |= POLLOUT;
-					_req.push_back(req);
+    map<int, time_t>::iterator it = _timeout.begin();
+    while (it != _timeout.end())
+    {
+        if (now - it->second <= FD_TIMEOUT)
+        {
+            ++it;
+            continue;
+        }
 
-					it2->events |= POLLOUT;
-					break;
-				}
-			}
-		}
-		it++;
-	}
+        int fd = it->first;
+
+        // Vérifie si ce fd a déjà une Request active → skip (fix faux positifs keep-alive CGI)
+        bool already_handled = false;
+        for (vector<Request>::iterator reqit = _req.begin(); reqit != _req.end(); ++reqit)
+        {
+            if (reqit->getSock().fd == fd)
+            {
+                already_handled = true;
+                break;
+            }
+        }
+
+        if (!already_handled)
+        {
+            for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); ++it2)
+            {
+                if (it2->fd == fd)
+                {
+                    Request req(*it2);
+                    req.setCode(408);
+                    req.getSock().events |= POLLOUT;
+                    _req.push_back(req);
+                    it2->events |= POLLOUT;
+                    break;
+                }
+            }
+        }
+
+        ++it;
+    }
 }
 
 /*static int	ConLen(string buff)
@@ -350,7 +360,7 @@ int webserv::handleRequests(Request& req)
 		if (req.getSentSize() == 0)
 		{
 			//string ext = getExtension(file);
-			string file = "tempo";
+			string file = "tempo.bin";
 			std::ifstream f(file.c_str(), std::ios::binary);
 			string content;
 			if (f)
@@ -371,12 +381,13 @@ int webserv::handleRequests(Request& req)
 					cout << "cgi sendback = " << oss.str() << endl;
 					content.insert(found + 2, oss.str());
 				}
+				std::remove("tempo.bin");
 				/*std::ofstream conthing("yaya", std::ios::binary);
 				conthing << content;*/
 			}// Convert to string
 			req.setToSend(content);
 		}
-		//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
+		// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 		int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 		if (wr < 0)
 			cerr << "write error" << endl;
@@ -466,6 +477,7 @@ int webserv::run_execution()
 			{
 				if (it->getHeaders().find("Connection")->second == "close")
 					onDisconnect();
+				_timeout.erase(it->getSock().fd);
 			}
 			else if (it->getCode() == 408)
 				onDisconnect();
