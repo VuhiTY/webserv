@@ -118,7 +118,7 @@ char	**Request::envpmaker()
 	return (arr);
 }
 
-pid_t	Request::execPy(int socket, string& retpath)
+pid_t	Request::execPy(int socket, string& retpath, string handla)
 {
 	(void)socket;
 	int in_pipe[2];
@@ -138,19 +138,29 @@ pid_t	Request::execPy(int socket, string& retpath)
 		fd = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
 		dup2(fd, STDOUT_FILENO);
-
 		close(fd);
-
 		close(in_pipe[1]);
-
-		char *argv[] = {
-			(char*)path.c_str(),
-			NULL
-		};
-
 		char **envp = envpmaker();
 
-		execve(path.c_str(), argv, envp);
+
+		if (handla != "")
+		{
+			char *argv[] = {
+				(char*)handla.c_str(),
+				(char*)path.c_str(),
+				NULL
+			};
+			execve(handla.c_str(), argv, envp);
+		}
+		else
+		{
+			char *argv[] = {
+				(char*)path.c_str(),
+				NULL
+			};
+			execve(path.c_str(), argv, envp);
+		}
+		perror("execve failed");
 		freeCharArray(envp);
 		exit(1);
 	}
@@ -573,13 +583,16 @@ int webserv::handlePATH(Request req, int &retbody)
 	//_settings.toJson("test.json");
 	// hardcoded methods
 	string creation;
-	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true && method == "POST")
+	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true)
 	{
 		cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
 		// return (405);
-		redirect = location[key]["Cgi-Path"].getStr();
-		cgi topush(req.execPy(m[isock].fd, redirect), m[isock]);
-		_cgi.push_back(topush);
+		if (location[key].find("Cgi-Path") == true)
+			redirect = location[key]["Cgi-Path"].getStr();
+		if (location[key].find("Cgi-Handla") == true)
+			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, location[key]["Cgi-Handla"].getStr()), m[isock]));
+		else
+			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, ""), m[isock]));		
 		// cout << redirect << "\n";
 		return (1);
 	}

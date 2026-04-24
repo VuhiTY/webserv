@@ -24,13 +24,13 @@ int Request::isvalid() const
 		return 1;*/
 	// checking method
 	if (_method.empty())
-		return (cout << "METHOD ERROR", 400);
+		return (cout << "METHOD ERROR\n", 400);
 	//checking path
 	if (_path.empty())
-		return cout << "PATH ERROR", 400;
+		return (cout << "PATH ERROR\n", 400);
 	// checking version
-	if (_HTTPVersion != "HTTP/1.1")
-		return cout << "VERSION ERROR", 400;
+	if (_HTTPVersion != "HTTP/1.0" && _HTTPVersion != "HTTP/1.1")
+		return (cout << "VERSION ERROR\n", 400);
 
 	return 0;
 }

@@ -64,6 +64,11 @@
 			{
 				"root": "/Data/",
 				"index": "/Data/Login.html"
+			},
+			".py":
+			{
+				"Cgi": true,
+				"Cgi-Handla": "/usr/bin/python3"
 			}
 		}
   	},
