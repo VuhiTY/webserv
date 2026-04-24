@@ -90,7 +90,8 @@ if (loginForm)
 	fetch("/login", {
 		method: "POST",
 		headers: { "Content-Type": "application/x-www-form-urlencoded" },
-		body: params.toString()
+		body: params.toString(),
+		credentials: "include"
 	})
 	.then(res => res.json())
 	.then(data => {
@@ -115,21 +116,24 @@ if (signupForm) {
     fetch("/signup", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: params.toString()
+        body: params.toString(),
+		credentials: "include"
     })
     .then(res => res.json())
     .then(data => {
         document.getElementById("signupMessage").innerText = data.success ? "Account created!" : data.error;
+		if (data.success) {
 			fetch("/login", {
 			method: "POST",
 			headers: { "Content-Type": "application/x-www-form-urlencoded" },
-			body: params.toString()
+			body: params.toString(),
+			credentials: "include"
 		})
 		.then(res => res.json())
 		.then(data => {
 			document.getElementById("loginMessage").innerText = data.success ? "" : data.error;
 			if (data.success) window.location.href = "/";
-		})
+		})}
     })
     .catch(() => {
         document.getElementById("signupMessage").innerText = "Server error";

@@ -95,6 +95,23 @@ bool User::operator!=(const User& o)
 	return (false);
 }
 
+string    User::getPfp()
+{
+    if (info.find("pfp"))
+        return (info["pfp"].getStr());
+    return ("");
+}
+
+int    User::delPfp()
+{
+    if (info.find("pfp"))
+    {
+        info.getMap().erase("pfp");
+        return (0);
+    }
+    return (1);
+}
+
 void	User::parse(string body)
 {
 	size_t i = 0;
@@ -149,4 +166,30 @@ int	User::save(string dir)
 	if (dir[dir.size() - 1] != '/')
 		dir.push_back('/');
 	return (info.toJson(dir + file));
+}
+
+string	User::ppMaker()
+{
+	string					ret = "<img id=\"pfp\" class=\"pfp\" src=\"/";
+	map<string, ConfigC>	mama = info.getMap();
+
+	if (mama.find("pfp") == mama.end())
+		ret += "favicon.ico";
+	else
+	{
+		std::ifstream	file(info["pfp"].getStr().c_str());
+		if (!file)
+			ret += "favicon.ico";
+		else
+			ret += info["pfp"].getStr();
+	}
+	ret += "\">";
+	// ret += "<div class=\"locked\">\n<div class=\"private\">\n<table class=\"methods\"><tr>\\n<td><form method=\"POST\" action=\"./Pfp\" enctype=\"multipart/form-data\" class=\"post-form\">\n<label for=\"file2\" class=\"post\">POST</label>\n<input type=\"file\" id=\"file2\" name=\"file\" hidden accept=\"image/*\">\n<button type=\"submit\" class=\"post-submit\">Send</button>\n</form></td>\n<td><div class=\"get\">\n<a href=\"./Pfp\" id=\"listing_method_get2\" />\n<label for=\"listing_method_get2\">GET</label>\n</div></td>\n<td><div class=\"delete\">\n<button action=\"./Pfp\" id=\"listing_method_del2\" />\n<label for=\"listing_method_del2\">DELETE</label>\n</div></td>\n</tr></table>\n</div>\n</div>\n<script>\ndocument.getElementById(\"listing_method_del2\").addEventListener(\"click\", function() {\nfetch(\"./Pfp\", {\nmethod: \"DELETE\"\n})\n.then(response => {\nif (!response.ok) {\nthrow new Error(\"Erreur HTTP \" + response.status);\n}\n})\n.then(data => {\nconsole.log(\"Réponse serveur :\", data);\nwindow.location.reload();\n})\n.catch(error => {\nconsole.error(\"Erreur :\", error);\nwindow.location.href = \"/Login\"\n});\n});\n</script>";
+	return (ret);
+}
+
+void	User::addToInfo(string s1, string s2) //i knoW im supposed to put a configc instead of s2 but UUUUUUUUUUGHHHHHHHHHHH
+{
+	info[s1].setType(ConfigC::STR);
+	info[s1].getStr() = s2;
 }

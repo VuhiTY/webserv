@@ -19,27 +19,40 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
 				"Cgi-Path": "whatever",
-				"ClientMaxBodySize": 2048,
-				"Listing": false,
+				"ClientMaxBodySize": 1000000000,
+				"Listing": true,
 				"Upload": false
 			},
 			"/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "Data/based.html"
+				"root": "/Data/database/",
+				"index": "/Data/based.html",
+				"redirect": "/Home/"
 			},
-			"/Home":
+			"/Home/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
-				"redirect": "Data/based.html"
+				"root": "/Data/database/",
+				"index": "/Data/based.html",
+				"Upload": true
 			},
-			"/Title":
+			"/Title/":
 			{
-				"Method": ["GET"]
+				"Method": ["GET"],
+				"root": "/Data/",
+				"index": "/Data/Title.html"
+			},
+			"/Pfp":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"root": "/Data/users/pfp/",
+                "index": "/Data/based.html"
 			},
 			"/Cgi":
 			{
-				"Cgi": true
+				"Cgi": true,
+				"redirect": "/Data/tab.html"
 			},
 			"/ztest":
 			{
@@ -47,13 +60,10 @@
 				"ClientMaxBodySize": 70000,
 				"Method": ["GET"]
 			},
-			"/Title":
-			{
-				"redirect": "Data/Title.html"
-			},
 			"/Login":
 			{
-				"redirect": "Data/Login.html"
+				"root": "/Data/",
+				"index": "/Data/Login.html"
 			}
 		}
   	},

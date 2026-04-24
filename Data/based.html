@@ -11,46 +11,99 @@
     <div class="switch-knob"></div>
 	</button>
 </div>
-<a href="/Login" class="miniprofile">miniprofile</a>
+{{PFP}}
+{{USER}}
+<div class="locked">
+    <div class="private">
+        <table class="methods"><tr>
+            <td><form method="POST" action="./Pfp" enctype="multipart/form-data" class="post-form">
+                <label for="file2" class="post">POST</label>
+                <input type="file" id="file2" name="file" hidden accept="image/*">
+                <button type="submit" class="post-submit">Send</button>
+            </form></td>
+            <td><div class="get">
+                <a href="./Pfp" id="listing_method_get2" />
+                <label for="listing_method_get2">GET</label>
+            </div></td>
+            <td><div class="delete">
+                <button action="./Pfp" id="listing_method_del2" />
+                <label for="listing_method_del2">DELETE</label>
+            </div></td>
+        </tr></table>
+    </div>
+</div>
+<script>
+document.getElementById("listing_method_del2").addEventListener("click", function() {
+    fetch("./Pfp", {
+        method: "DELETE"
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Erreur HTTP " + response.status);
+        }
+    })
+    .then(data => {
+        console.log("Réponse serveur :", data);
+        window.location.reload();
+    })
+    .catch(error => {
+        console.error("Erreur :", error);
+        window.location.href = "/Login"
+    });
+});
+</script>
+{{END_USER}}
+{{END_PFP}}
+{{MINIPROFILE}}
+{{END_MINIPROFILE}}
 <div class="public">
 	<table class="methods"><tr>
-		<td><form method="POST" enctype="multipart/form-data">
+		<td><form method="POST" action="./" enctype="multipart/form-data" class="post-form">
 			<label for="file1" class="post">POST</label>
 			<input type="file" id="file1" name="file" hidden>
-			<button type="submit">Send</button>
+			<button type="submit" class="post-submit">Send</button>
 		</form></td>
-		<td><div class="get">GET</div></td>
-		<td><div class="delete">DELETE</div></td>
+		<td><div class="get">
+			<input type="radio" id="listing_method_get" name="listing_method" value="GET" checked />
+			<label for="listing_method_get">GET</label>
+		</div></td>
+		<td><div class="delete">
+			<input type="radio" id="listing_method_del" name="listing_method" value="DEL" />
+			<label for="listing_method_del">DELETE</label>
+		</div></td>
 	</tr></table>
 </div>
-{{USER}}
-<div class="private">
-	<table class="methods"><tr>
-		<td><form method="POST" enctype="multipart/form-data">
-			<label for="file2" class="post">POST</label>
-			<input type="file" id="file2" name="file" hidden>
-			<button type="submit">Send</button>
-		</form></td>
-		<td><div class="get">GET</div></td>
-		<td><div class="delete">DELETE</div></td>
-	</tr></table>
-</div>
-{{END_USER}}
 {{LISTING}}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const table = document.querySelector(".listingTEMPLATE");
+  if (!table) return;
+  table.addEventListener("click", function (e) {
+    const link = e.target.closest("a");
+    if (!link) return;
+    const method_value = document.querySelector('input[name="listing_method"]:checked').value;
+    if (method_value !== "DEL") return; // normal GET
+    e.preventDefault();
+    const url = link.getAttribute("href");
+    if (url === "../" || url === "./") {
+      alert("Cannot delete this entry");
+      return;
+    }
+    if (!confirm(`Delete ${url}?`)) return;
+    fetch(url, { method: "DELETE" })
+      .then(res => {
+        if (!res.ok) throw new Error(`Error ${res.status}`);
+        alert(`Deleted ${url}`);
+        location.reload();
+      })
+      .catch(err => alert(err.message));
+  });
+});
+</script>
 {{END_LISTING}}
 {{DEFAULT}}
-<div class="locked">
-	<div class="private">
-	<table class="methods"><tr>
-		<td><div class="post">POST</div></td>
-		<td><div class="get">GET</div></td>
-		<td><div class="delete">DELETE</div></td>
-	</tr></table>
-	locked
-</div>
-</div>
 {{END_DEFAULT}}
-<a href="/Title" class="link">Title</a>
+<a href="./Title/" class="link">Title</a>
 <form method="POST" enctype="multipart/form-data">
 	<input type="file" name="multi">
 	<input type="submit">
@@ -64,6 +117,33 @@
 	<input type="submit">
 </form>
 <script>
+document.addEventListener("change", (e) => {
+  const input = e.target;
+
+  // ✅ Only react to file inputs
+  if (!input.matches('input[type="file"]')) return;
+
+  // ✅ Find associated .post label safely
+  const form = input.closest("form");
+  if (!form) return;
+
+  const postLabel = form.querySelector(".post");
+  if (!postLabel) return;
+
+  postLabel.classList.toggle("has-file", input.files && input.files.length > 0);
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  const input = form.querySelector('input[type="file"]');
+  const postLabel = form.querySelector(".post");
+
+  if (!input || !postLabel) return;
+
+  setTimeout(() => {
+    input.value = "";
+    postLabel.classList.remove("has-file");
+  }, 0);
+});
 	document.querySelector(".theme-switch").onclick = function () {
     	document.body.classList.toggle("dark");
 		fetch("/theme-toggle", { method: "POST" }); };

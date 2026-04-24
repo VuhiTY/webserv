@@ -10,22 +10,37 @@ class Request
 		string _path;
 		string _HTTPVersion;
 
-		map<string, string> _headers;
-		map<string, string> _cookies;
-		string _body;
+		map<string, string>	_headers;
+		map<string, string>	_cookies;
+		string				_body;
 
-		bool _isComplete;
-		string _toSend;
-		size_t _sentSize;
-		string _buff;
+		bool				_isComplete;
+		bool				_chunked;
+		string				_toSend;
+		size_t				_sentSize;
+		string				_buff;
+		int					_code;
 
-		pollfd _sock;
+		size_t				_headerEnd;
+		size_t				_curBodySize;
+		size_t				_bodySize;
+		string				_fullheader;
+		string				_id;
+		pollfd 				_sock;
+
+		int					_fd;
+		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
 		void 	_addHeader(string header);
 
 	public:
+		//quick use chunk tracker
+		bool _end;
+		int _mode;
+		string 				_hex;
+		size_t				_lastChunkSaid;
 		// getters
 		const string& getMethod();
 		const string& getPath();
@@ -35,12 +50,20 @@ class Request
 		const string& getBody();
 		string& getToSend();
 		size_t getSentSize();
+		size_t getHeaderEnd();
+		size_t getBodySize();
+		size_t getCurBodySize();
 		string& getBuff();
 		pollfd& getSock();
+		int getCode();
+		bool isChunk();
 
 		// setters
 		void setToSend(string);
 		void sizeSent(int);
+		void setCode(int);
+		void foundChunk();
+		void setHeaderEnd(size_t);
 	
 		// member functions
 		int printRequest();
@@ -48,6 +71,10 @@ class Request
 		bool isComplete();
 		void complete();
 		void HTTParse();
+		string& append(char *, size_t);
+		//void	parseContentLengthBody(const char* buf, size_t size);
+		//void	parseChunkedBody(const char* buf, size_t size);
+		int parseChunked();
 		// int handleGET();
 		// int	handlePOST();
 		// int	handlePOSTlogin(string filename);
@@ -55,7 +82,8 @@ class Request
 		// int handleDELETE();
 		// int handleLOGIN();
 		// int	handlePOSTsignup();
-		pid_t execPy(int socket, string path);
+		pid_t execPy(int, string&);
+		char **envpmaker();
 
 		// constructors
 		Request();

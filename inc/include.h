@@ -27,6 +27,7 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/select.h>
+#include "../Color/Color.hpp"
 
 using std::cout;
 using std::cerr;
@@ -40,6 +41,7 @@ using std::time_t;
 using std::stringstream;
 
 int		ft_strlen(char *s);
+bool	isHex(char);
 string	encodeming(string s);
 string	desencodeming(string s);
 string	percentDecoder(string);
