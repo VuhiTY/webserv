@@ -91,7 +91,7 @@ webserv::webserv(ConfigC config) : c(config)
 	} //missing default/special config
 	if (pl.empty())
 		throw ExInvalidConfig();
-	c.toJson("test.json");
+	//c.toJson("test.json");
 }
 
 int	webserv::init(string p)//implement multiple ports pls
@@ -233,27 +233,6 @@ void webserv::timeout()
 	}
 }
 
-/*static int	ConLen(string buff)
-{
-	stringstream ss;
-	string	cl = "Content-Length:";
-	int		d = -1;
-	size_t	pos = buff.find(cl);
-	if (pos != string::npos)
-	{
-		pos += cl.length();
-		if (buff[pos] == ' ' || (buff[pos] <= '9' && buff[pos] >= '0'))
-		{
-			if (buff[pos] == ' ')
-				pos++;
-			for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
-				ss << buff[l];
-			ss >> d;
-		}
-	}
-	return (d);
-}*/
-
 int webserv::onReceive(Request& req) // read message and put it into request
 {
 	char buffer[4096];
@@ -263,17 +242,13 @@ int webserv::onReceive(Request& req) // read message and put it into request
 			return 1;
 	if (len == 0)
 		onDisconnect();
-	//size_t oldsize = req.getBuff().size();
 	req.getBuff().append(buffer, len);
-	//cout << "'" << req.getBuff() << "'" << endl;
 
 	if (req.getHeaderEnd() == string::npos)
 	{
 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-		//cout << "'" << req.getBuff() << "'" << endl;
 		if (req.getHeaderEnd() != string::npos)
-			req.HTTParse();
-		//parse headers pls
+			req.HTTParse();// parse headers pls
 	}
 	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)// Header is complete, parse body progressively

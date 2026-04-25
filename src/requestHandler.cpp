@@ -371,10 +371,9 @@ int webserv::handlePOST(Request req, string& creation)
 	if (print)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
 	int code = 415; // default to unsupported media type
-	if (cl > 0 && type == "multipart/form-data")
+	/*if (cl > 0 && type == "multipart/form-data")
 		code = handlePOSTmultipart(fulltype, bd, creation);
-	//else if (cl > 0 && (type == "application/x-www-form-urlencoded" || type == "text/plain"))
-	else if (cl > 0 && !type.empty())
+	else*/ if (cl > 0 && !type.empty())
 		code = handlePOSTwrite("", ext, bd, creation);
 	else
 		return (415);
