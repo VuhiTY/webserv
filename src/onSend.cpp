@@ -3,7 +3,6 @@
 
 void	webserv::html_template(string &content, Request req)
 {
-	//req.printRequest();
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = map_find(gotCookies, "theme", "light");
@@ -144,12 +143,6 @@ string webserv::contentGenErr(string filename, string c, int retbody, Request re
 
 string webserv::contentGen(string file, string c, int retbody, Request req)
 {
-	/*if (req.isCgi())
-	{
-		int fd = 1;
-		pi(fd);
-		return ();
-	}*/
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
 	string content;
@@ -162,13 +155,10 @@ string webserv::contentGen(string file, string c, int retbody, Request req)
 			html_template(content, req);
 	}	// Convert to string
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
-
 	ostringstream oss;
     oss << headerMaker(file, c, ext, content.size(), req);
-
 	if (retbody == true && !content.empty())
 		oss << content;
-
 	return (oss.str());
 }
 
@@ -178,7 +168,6 @@ int	webserv::onSend(string file, string c, int retbody, Request& req)
 	{
 		req.setToSend(contentGen(file, c, retbody, req));
 	}
-
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)

@@ -178,10 +178,6 @@ string	creaType(string x) // most boring function known to man
 		ret = "audio/";
 	else if (x == ".json" || x == ".js" || x == ".pdf" || x == ".xml")
 		ret = "application/";
-	// else if (x == ".")
-		// 	ret = "multipart/"; // idk who you are but you're maybe useful (probably not lmao)
-	// else if (x == ".")
-		// 	ret = "application/vnd"; // 99% useless but idk
 	else
 		return ("application/octet-stream"); // if extension not found
 	if (x == ".htm")
@@ -204,7 +200,6 @@ string	creaType(string x) // most boring function known to man
 		ret += "quicktime";
 	else
 		ret += x.substr(1, x.size());
-	// cout << "LALALALALA = " << ret << endl << endl;
 	return (ret);
 }
 
@@ -217,13 +212,3 @@ string	map_find(map<string, string> m, string tofind, string todef)
 		return (todef);
 	return (it->second);
 }
-
-/*ConfigC	map_find(map<string, ConfigC> m, string tofind, ConfigC todef)
-{
-	if (m.empty())
-		return (todef);
-	map<string, ConfigC>::iterator it = m.find(tofind);
-	if (it == m.end())
-		return (todef);
-	return (it->second);
-}*/

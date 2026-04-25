@@ -8,9 +8,9 @@ bool cgi::timeout()
 	time_t now = std::time(NULL);
 
 	if (std::difftime(now, _startTime) > _lifeTime)
-		return true;
+		return (true);
 	
-	return false;
+	return (false);
 }
 
 int webserv::cgiCheck()
@@ -47,7 +47,7 @@ int webserv::cgiCheck()
 			cerr << "CGI monitoring failed (T_T)" << endl;
 		it++;
 	}
-	return 0;
+	return (0);
 }
 
 // ------------- GETTERS & SETTERS -------------
@@ -69,17 +69,17 @@ void cgi::setStart()
 
 pid_t cgi::getPid()
 {
-	return _pid;
+	return (_pid);
 }
 
 pollfd cgi::getSock()
 {
-	return _sock;
+	return (_sock);
 }
 
 time_t cgi::getStart()
 {
-	return _startTime;
+	return (_startTime);
 }
 
 // ------------- CONSTRUCTOR -------------

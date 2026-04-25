@@ -1,5 +1,7 @@
 #include "../inc/webserv.hpp"// RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAh (???)
 
+static int l = -1;
+
 void	webserv::config_override(ConfigC& base, ConfigC& add)
 {
 	map<string, ConfigC>	add_map;
@@ -43,18 +45,10 @@ void	webserv::check_default(ConfigC& dc)
 		d.at("PageNotFound").get<string>();
 		d.at("Database").get<string>();
 		d.at("Home").get<string>();
+		d.at("Save").get<string>();
 		map<string, ConfigC> l = d.at("Location").get<map<string, ConfigC> >();
 			l.at("default").get<map<string, ConfigC> >();
 			check_default_local(l["default"]);
-			/*for (map<string, ConfigC>::iterator it = l.begin(); it != l.end(); it++)
-			{
-				if (it->first == "default")
-					continue ;
-				ConfigC newc = l["default"];
-				config_override(newc, l[it->first]);
-				check_default_local(newc);
-				l[it->first] = newc;
-			}*/
 		d["Location"].getMap() = l;
 }
 
@@ -138,7 +132,7 @@ int	webserv::init(string p)//implement multiple ports pls
 webserv::~webserv()
 {
 	for (size_t l = 0; l < _usr.size(); l++)
-		_usr[l].save("Data/users/");
+		_usr[l].save();
 	for (size_t k = 0; k < m.size(); k++)
 	{
 		if (m[k].fd > 0)
@@ -197,36 +191,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 void webserv::timeout()
 {
-	// return ;
-	// map<int, time_t>::iterator it = _timeout.begin();
-	// time_t time = std::time(NULL);
-	// while (it != _timeout.end())
-	// {
-	// 	//time_t time = std::time(NULL);
-	// 	if (time - it->second > FD_TIMEOUT)
-	// 	{
-	// 		for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); it2++)
-	// 		{
-	// 			if (it2->fd == it->first)
-	// 			{
-	// 				//cout << C::y << "wanna time out" << C::e << endl;
-	// 				vector<Request>::iterator reqit = _req.begin();
-	// 				while (reqit != _req.end())
-	// 				{
-	// 					if (reqit->getSock().fd == it2->fd)
-	// 						break;
-	// 					reqit++;
-	// 				}
-	// 				if (reqit != _req.end())
-	// 					break;
-
-	// 				cout << C::y1 << "TIMED OUT" << C::e << endl;
-	// 				Request req(*it2);
-	// 				req.setCode(408);
-	// 				req.getSock().events |= POLLOUT;
-	// 				_req.push_back(req);
-    time_t now = std::time(NULL); // ← calculé UNE fois, pas à chaque itération
-
+    time_t now = std::time(NULL);
     map<int, time_t>::iterator it = _timeout.begin();
     while (it != _timeout.end())
     {
@@ -235,9 +200,7 @@ void webserv::timeout()
             ++it;
             continue;
         }
-
         int fd = it->first;
-
         // Vérifie si ce fd a déjà une Request active → skip (fix faux positifs keep-alive CGI)
         bool already_handled = false;
         for (vector<Request>::iterator reqit = _req.begin(); reqit != _req.end(); ++reqit)
@@ -248,7 +211,6 @@ void webserv::timeout()
                 break;
             }
         }
-
         if (!already_handled)
         {
             for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); ++it2)
@@ -269,27 +231,6 @@ void webserv::timeout()
     }
 }
 
-/*static int	ConLen(string buff)
-{
-	stringstream ss;
-	string	cl = "Content-Length:";
-	int		d = -1;
-	size_t	pos = buff.find(cl);
-	if (pos != string::npos)
-	{
-		pos += cl.length();
-		if (buff[pos] == ' ' || (buff[pos] <= '9' && buff[pos] >= '0'))
-		{
-			if (buff[pos] == ' ')
-				pos++;
-			for (size_t l = pos; l < buff.size() && (buff[l] <= '9' && buff[l] >= '0'); l++)
-				ss << buff[l];
-			ss >> d;
-		}
-	}
-	return (d);
-}*/
-
 int webserv::onReceive(Request& req) // read message and put it into request
 {
 	char buffer[4096];
@@ -299,14 +240,11 @@ int webserv::onReceive(Request& req) // read message and put it into request
 			return 1;
 	if (len == 0)
 		onDisconnect();
-	//size_t oldsize = req.getBuff().size();
 	req.getBuff().append(buffer, len);
-	//cout << "'" << req.getBuff() << "'" << endl;
 
 	if (req.getHeaderEnd() == string::npos)
 	{
 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-		//cout << "'" << req.getBuff() << "'" << endl;
 		if (req.getHeaderEnd() != string::npos)
 			req.HTTParse();
 		//parse headers pls
@@ -314,7 +252,6 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)// Header is complete, parse body progressively
 	{
-		//cout << "Request keeps still: " << req.getBuff().size() << endl;
 		if (req.getBodySize() != string::npos && req.getBodySize() == 0)
 			return (req.complete(), 0);
 		return(req.parseChunked());
@@ -339,6 +276,7 @@ string webserv::getSp()
 
 int webserv::handleRequests(Request& req)
 {
+	bool print = true;
 	_cookie.clear();// Reset cookies
 	sessionId.clear();
 	int retbody = true;
@@ -385,17 +323,19 @@ int webserv::handleRequests(Request& req)
 	//cout << C::y << "Execution of method returned '" << redirect << "' : " << req.getCode() << C::e << endl;
 	if (req.getCode() == 2)
 	{
-		//_cgi.push_back(req.execPy(m[isock].fd, redirect));
-		//onDisconnect();
 		if (req.getSentSize() == 0)
 		{
-			//string ext = getExtension(file);
 			string file = "tempo.bin";
 			std::ifstream f(file.c_str(), std::ios::binary);
 			string content;
 			if (f)
 			{
 				ostringstream ss;
+				if (_settings.find("Cgi-Code"))
+				{
+					if (_settings["Cgi-Code"].getNum() == true)
+						ss << "HTTP/1.1 200 OK\r\n";
+				}
 				ss << f.rdbuf();
 				content = ss.str().data();
 				string target = "Status:";
@@ -408,19 +348,20 @@ int webserv::handleRequests(Request& req)
 				{
 					ostringstream    oss;
 					oss << "Content-Length: " << content.size() - (found + target.size()) << "\r\n";
-					cout << "cgi sendback = " << oss.str() << endl;
+					if (print)
+						cout << "cgi sendback = " << oss.str() << endl;
 					content.insert(found + 2, oss.str());
 				}
-				/*std::ofstream conthing("yaya", std::ios::binary);
-				conthing << content;*/
-			}// Convert to string
+			}
+			// Convert to string
 			req.setToSend(content);
 		}
 		// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 		int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 		if (wr < 0)
 			cerr << "write error" << endl;
-		cout << "again " << wr << "/" << req.getToSend().size() << endl;
+		if (print)
+			cout << C::b << "again " << wr << "/" << req.getToSend().size() << C::rgb(147, 255, 255) << " (" << ++l << ")" << C::e << endl;
 		if (wr < static_cast<int>(req.getToSend().size()))
 		{
 			req.sizeSent(wr);
@@ -464,7 +405,6 @@ int webserv::run_execution()
 		{
 			co = true;
 			onConnect(*it);
-			//_timeout[it->getSock().fd] = std::time(NULL);
 		}
 	}
 	if (co == false) //receive msg
@@ -494,7 +434,6 @@ int webserv::run_execution()
 			{
 				m[isock].events |= POLLOUT;
 				it->getSock().events |= POLLOUT;
-				//it->HTTParse();
 			}
 		}
 		if (newreq == false && (it->getSock().events & POLLOUT) && handleRequests(*it) == 0)
@@ -507,7 +446,6 @@ int webserv::run_execution()
 			{
 				if (it->getHeaders().find("Connection")->second == "close")
 					onDisconnect();
-				//_timeout[it->getSock().fd] = std::time(NULL);
 			}
 			else if (it->getCode() == 408)
 				onDisconnect();

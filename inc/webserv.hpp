@@ -82,8 +82,6 @@ class webserv
 		Session*	session_exist();
 		User*		session_user_exist();
 		string		headerMaker(string, string, string, size_t, Request);
-		// string		headerMaker(string code, size_t l);
-		// string		pathing(string path, string name, bool dih);
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		// Configs

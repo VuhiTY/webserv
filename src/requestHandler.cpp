@@ -36,10 +36,8 @@ static string abs_rel(string ogpath, string newpath)
 			entry = newpath.erase(0, 1);// ../* -> ./*
 		else
 			entry = newpath.erase(0, 3);// ../ -> *
-		//entry = newpath.substr(0, starting_point);
 		if (entry != "./" && entry != "../")
 			newpath = "./" + newpath;
-		// newpath = newpath.substr(2, newpath.size());
 		size_t toback = ogpath.find_last_of('/', ogpath.size() - 2);
 		// "../" "../../" "../abc/"
 		if (toback != string::npos)
@@ -79,7 +77,7 @@ static void	freeCharArray(char** arr)
     delete[] arr;
 }
 
-static char	*toEnv(string s1, string s2)
+static char	*toEnv(string s1, string s2, bool handla)
 {
 	for (size_t l = 0; l < s1.size(); l++)
 	{
@@ -89,32 +87,40 @@ static char	*toEnv(string s1, string s2)
 			s1[l] = toupper(s1[l]);
 	}
 	string s;
-	if (s1[0] == 'X')
-		s += "HTTP_";
-	s += s1 + "=" + s2;
+	if (handla == true)
+		s = "HTTP_" + s1 + "=" + s2;
+	else
+		s = s1 + "=" + s2;
     char *result = new char[s.size() + 1];
     std::strcpy(result, s.c_str());
     return result;
 }
 
-char	**Request::envpmaker()
+char	**Request::envpmaker(string retpath, bool handla)
 {
-	char **arr = new char*[_headers.size() + 5];
+	(void)handla;
+	char **arr;
+	if (handla == true)
+		arr = new char*[_headers.size() + 8];
+	else
+		arr = new char*[_headers.size() + 5];
 	size_t l = 0;
 	for (std::map<std::string, std::string>::iterator it = _headers.begin(); it != _headers.end(); it++)
 	{
-		arr[l] = toEnv(it->first, it->second);
+		arr[l] = toEnv(it->first, it->second, true);
 		l++;
 	}
-	arr[l] = toEnv("REQUEST_METHOD", getMethod());
-	l++;
-	arr[l] = toEnv("QUERY_STRING", "");
-	l++;
-	arr[l] = toEnv("PATH_INFO", getPath());
-	l++;
-	arr[l] = toEnv("SERVER_PROTOCOL", getHTTPVersion());
-	l++;
-	arr[l] = NULL;
+	if (handla == true)
+	{
+		arr[l++] = toEnv("SCRIPT_FILENAME", retpath, handla);
+		arr[l++] = toEnv("SCRIPT_NAME", getPath(), handla);
+		arr[l++] = toEnv("REDIRECT_STATUS", "200", handla);
+	}
+	arr[l++] = toEnv("REQUEST_METHOD", getMethod(), handla);
+	arr[l++] = toEnv("QUERY_STRING", "", handla);
+	arr[l++] = toEnv("PATH_INFO", getPath(), handla);
+	arr[l++] = toEnv("SERVER_PROTOCOL", getHTTPVersion(), handla);
+	arr[l++] = NULL;
 	return (arr);
 }
 
@@ -126,12 +132,8 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 	string path = retpath;
 	string tempfile = "tempo.bin";
 	retpath = tempfile;
-
 	pipe(in_pipe);
-
-	// size_t sizebd = _body.size();
 	pid_t pid = fork();
-
 	if (pid == 0)
 	{
 		std::string().swap(_body);
@@ -140,9 +142,7 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 		dup2(fd, STDOUT_FILENO);
 		close(fd);
 		close(in_pipe[1]);
-		char **envp = envpmaker();
-
-
+		char **envp = envpmaker(path, handla != "");
 		if (handla != "")
 		{
 			char *argv[] = {
@@ -160,7 +160,7 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 			};
 			execve(path.c_str(), argv, envp);
 		}
-		perror("execve failed");
+		strerror(errno);
 		freeCharArray(envp);
 		exit(1);
 	}
@@ -388,13 +388,10 @@ int webserv::handlePOST(Request req, string& creation)
 	int code = 415; // default to unsupported media type
 	if (cl > 0 && type == "multipart/form-data")
 		code = handlePOSTmultipart(fulltype, bd, creation);
-	//else if (cl > 0 && (type == "application/x-www-form-urlencoded" || type == "text/plain"))
 	else if (cl > 0 && !type.empty())
 		code = handlePOSTwrite("", ext, bd, creation);
 	else
 		return (415);
-	/*else if (cl == 0)
-		code = 200;*/
 	if (thrust && code < 300)
 		return (206);
 	return (code);
@@ -422,7 +419,6 @@ int webserv::handleGET(int red)
 		else if (finder == 0)
 			truepath = "." + truepath;
 		redirect = truepath;
-		// cout << "Dir will open '" << _dir << "'\nredirect will open '" << truepath << "'" << endl;
 	}
 	// checking if file exists
 	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
@@ -438,12 +434,14 @@ int webserv::handleGET(int red)
 int webserv::handleDELETE()
 {
 	string	_path = redirect;
-	// cout << "Attempt DELETE '" << _path << "'" << endl;
 	string safety = "Data/database";
 	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
-	if ((mama.find(safety) == string::npos && mama.find("Data/users/pfp") == string::npos) || filename.find_last_of("/") == filename.size() - 1)
-		return (401); // Block non database deletions and directory deletions
+	if (_settings.find("Dirlete"))
+	{
+		if (_settings["Dirlete"].getNum() == false)
+			return (401); // Block non database deletions and directory deletions
+	}
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
 	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
@@ -541,8 +539,6 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 		code = handleGET(red); // onSend() << code << file(path);
 	else if (method == "POST")
 	{
-		/*string toshow = creation;
-		creation.clear();*/
 		code = handlePOST(req, creation); // file(path) << req.body(); onSend() << code << file(redirect);
 		//redirect = toshow;
 		if (code >= 400)
@@ -570,30 +566,31 @@ int webserv::handlePATH(Request req, int &retbody)
 	if (method == "HEAD")
 		retbody = false;
 
-	//req.printRequest();
+	// req.printRequest();
 	// cout << "\n\n";
 	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	bool red = handlePATH_cutting(location, _path, key);
-	//cout << "KEY FOUND: '" << key << "'" << endl;
-
-	if (!handleMETHOD(method, _settings["Method"]))
-		return (500);
-
-	//_settings.toJson("test.json");
 	// hardcoded methods
 	string creation;
 	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true)
 	{
-		cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
-		// return (405);
-		if (location[key].find("Cgi-Path") == true)
-			redirect = location[key]["Cgi-Path"].getStr();
-		if (location[key].find("Cgi-Handla") == true)
-			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, location[key]["Cgi-Handla"].getStr()), m[isock]));
+		if (!handleMETHOD(method, _settings["Method"]))
+			return (500);
+		// cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
+		if (_settings.find("Cgi-Path") == true)
+		{
+			redirect = abs_rel(redirect, _settings["Cgi-Path"].getStr());
+			size_t finder = redirect.find('/');
+			if (finder == string::npos || finder > 1 || (finder == 1 && redirect[0] != '.'))
+				redirect = "./" + redirect;
+			else if (finder == 0)
+				redirect = "." + redirect;
+		}
+		if (_settings.find("Cgi-Handla") == true)
+			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, _settings["Cgi-Handla"].getStr()), m[isock]));
 		else
-			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, ""), m[isock]));		
-		// cout << redirect << "\n";
+			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, ""), m[isock]));
 		return (1);
 	}
 	else if (_path == "/signup" && handleMETHOD(method, "POST"))
@@ -626,7 +623,7 @@ int webserv::handlePATH(Request req, int &retbody)
             if (!creation.empty() && my_user)
             {
                 my_user->addToInfo("pfp", creation);
-                my_user->save("Data/users/");
+                my_user->save();
             }
             if (code >= 400)
                 return (code); // error
@@ -653,11 +650,14 @@ int webserv::handlePATH(Request req, int &retbody)
                 handleMETHOD(method, "DELETE");
                 if (my_user->delPfp() == 1)
                     return (200);
-                my_user->save("Data/users/");
+                my_user->save();
             }
         }
     }
-	
+
+	if (!handleMETHOD(method, _settings["Method"]))
+		return (500);
+
 	code = executeMETHOD(req, method, creation, red);
 	return (code);
 }

@@ -7,6 +7,7 @@
 		"Database": "Data/database",
 		"Home": "Data/based.html",
 		"Page": "Data/Pages",
+		"Save" : "Data/users",
 		"Listing": true,
 		"Upload": true,
 		"ClientMaxBodySize": 2048,
@@ -62,13 +63,31 @@
 			},
 			"/Login":
 			{
+				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/",
 				"index": "/Data/Login.html"
+			},
+			"/signout":
+			{
+				"Method": ["DELETE"],
+				"root": "/Data/",
+				"index": "/Data/Login.html"
+			},
+			"/lalala/":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"Dirlete": false
 			},
 			".py":
 			{
 				"Cgi": true,
 				"Cgi-Handla": "/usr/bin/python3"
+			},
+			".php":
+			{
+				"Cgi": true,
+				"Cgi-Handla": "/usr/bin/php-cgi",
+				"Cgi-Code": true
 			}
 		}
   	},
