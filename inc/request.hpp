@@ -16,6 +16,7 @@ class Request
 
 		bool				_isComplete;
 		bool				_chunked;
+		bool				_multipart;
 		string				_toSend;
 		size_t				_sentSize;
 		string				_buff;
@@ -41,6 +42,21 @@ class Request
 		int _mode;
 		string 				_hex;
 		size_t				_lastChunkSaid;
+
+		//quick use miniparse
+
+		int header;
+		int mode;
+		map<string, string> headers;
+		string key;
+		string zo;//zero, one
+		string tt;//two, three
+
+		bool multipar;
+		bool multiparseend;
+		string bdend, tocmp;
+		string boundary, boundary_end;
+
 		// getters
 		const string& getMethod();
 		const string& getPath();
@@ -71,9 +87,12 @@ class Request
 		bool isComplete();
 		void complete();
 		void HTTParse();
-		string& append(char *, size_t);
+		void append(char);
+		void append(string , size_t, size_t);
 		//void	parseContentLengthBody(const char* buf, size_t size);
 		//void	parseChunkedBody(const char* buf, size_t size);
+		int miniparse(char c);
+		int multiparse(char c);
 		int parseChunked();
 		// int handleGET();
 		// int	handlePOST();
@@ -82,8 +101,8 @@ class Request
 		// int handleDELETE();
 		// int handleLOGIN();
 		// int	handlePOSTsignup();
-		pid_t execPy(int, string&);
-		char **envpmaker();
+		pid_t execPy(int, string&, string);
+		char **envpmaker(string, bool);
 
 		// constructors
 		Request();

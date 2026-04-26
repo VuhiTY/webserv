@@ -1,5 +1,8 @@
 compile_commands.json
+tempo*
+test.json
 *.o
 *.a
 *.out
 test.json
+./test.json

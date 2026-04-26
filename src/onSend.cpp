@@ -3,7 +3,6 @@
 
 void	webserv::html_template(string &content, Request req)
 {
-	//req.printRequest();
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = map_find(gotCookies, "theme", "light");
@@ -42,7 +41,7 @@ void	webserv::html_template(string &content, Request req)
 		toadd.push_back(my_user->ppMaker());
 	else
 		toadd.push_back("<img id=\"pfp\" class=\"pfp\" src=\"/favicon.ico\">");
-                                                                                                                                                                    
+																																									
 	for (size_t it = 0; it < templ.size(); it++)
 	{
 		size_t start = 0;
@@ -70,88 +69,70 @@ void	webserv::html_template(string &content, Request req)
 	}
 }
 
-string    webserv::headerMaker(string file, string c, string x, size_t l, Request req)
+string    webserv::headerMaker(string x, size_t l, Request req)
 {
-    (void)file;
-    int                code = 0;
-    stringstream    ss(c);
-    ostringstream    oss;
-    ss >> code;
-    if (codes.getMap().find(c) == codes.getMap().end())
-        return (cout << "wrong code (not in the html_codes.json file)" << endl, onSendErr("500", 0, req), oss.str());
-    oss << "HTTP/1.1 " << c << " " << codes[c].getStr() << "\r\n";
-    oss << "Cache-Control: no-cache, private\r\n";
-    if (code >= 300 && code < 400)
-         oss << "Location: " << _location << "\r\n";
-    if (l > 0)
-        oss << "Content-Type: " << creaType(x) << "\r\n";
-    oss << "Content-Length: " << l << "\r\n";
+	stringstream	ss;
+	ostringstream	oss;
+	ss << req.getCode();
+	if (codes.getMap().find(ss.str()) == codes.getMap().end())
+	{
+		req.setCode(500);
+		cout << "wrong code (not in the html_codes.json file)" << endl;
+		return (onSendErr(0, req), oss.str());
+	}
+	oss << "HTTP/1.1 " << req.getCode() << " " << codes[ss.str()].getStr() << "\r\n";
+	oss << "Cache-Control: no-cache, private\r\n";
+	if (req.getCode() >= 300 && req.getCode() < 400)
+		 oss << "Location: " << _location << "\r\n";
+	if (l > 0)
+		oss << "Content-Type: " << creaType(x) << "\r\n";
+	oss << "Content-Length: " << l << "\r\n";
 	if (req.getHeaders().find("Connection") != req.getHeaders().end())
 		oss << "Connection: " << req.getHeaders().find("Connection")->second << "\r\n";
 	else
 		oss << "Connection: keep-alive\r\n";
-    // NEED SETCOOKIE PER SETTING; UPDATE
-    for (size_t i = 0; i < _cookie.size(); i++)
-        oss << _cookie[i] << "\r\n";
-    oss << "\r\n";
-    return (oss.str());
+	// NEED SETCOOKIE PER SETTING; UPDATE
+	for (size_t i = 0; i < _cookie.size(); i++)
+		oss << _cookie[i] << "\r\n";
+	oss << "\r\n";
+	return (oss.str());
 }
 
-int    webserv::onSendErr(string c, int retbody, Request& req) // cuz nilde is crying
+int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 {
-	if (c == "408")
-		cout << C::y1 << c << C::e << "\n\n";
-    string filename = "Data/errors_html/" + c + ".html";
-    std::ifstream f(filename.c_str());
-    if (f.fail())
-        return (cerr << "no error.html found !!!" << endl, onSendErr("500", retbody, req));
-    if (req.getSentSize() == 0)
+	// if (c == "408")
+	// 	cout << C::y1 << c << C::e << "\n\n";
+	stringstream	ss;
+	ss << req.getCode();
+	string filename = "Data/errors_html/" + ss.str() + ".html";
+	std::ifstream f(filename.c_str());
+	if (f.fail())
 	{
-        req.setToSend(contentGenErr(filename, c, retbody, req));
+		req.setCode(500);
+		cerr << "no error.html found !!!" << endl;
+		return (onSendErr(retbody, req));
 	}
-
+	if (req.getSentSize() == 0)
+		req.setToSend(contentGen(filename, retbody, req));
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
-    int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
-    if (wr < 0)
-        cerr << "write error" << endl;
-    if (wr < static_cast<int>(req.getToSend().size()))
-    {
-        req.sizeSent(wr);
-		req.getToSend().erase(0, req.getSentSize());
-        return 1;
-    }
-    req.sizeSent(wr);
-    return (0);
-}
-
-string webserv::contentGenErr(string filename, string c, int retbody, Request req)
-{
-    ostringstream oss;
-    string content;
-    std::ifstream f(filename.c_str());
-    if (f)
-    {
-        ostringstream ss;
-        ss << f.rdbuf();
-        content = ss.str();
-    }
-    oss << headerMaker(filename, c, ".html", content.size(), req);
-    if (retbody == true && !content.empty())
-        oss << content;
-    // cout << oss.str() << endl;
-    return (oss.str());
-}
-
-string webserv::contentGen(string file, string c, int retbody, Request req)
-{
-	/*if (req.isCgi())
+	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
+	if (wr < 0)
+		cerr << "write error" << endl;
+	if (wr < static_cast<int>(req.getToSend().size()))
 	{
-		int fd = 1;
-		pi(fd);
-		return ();
-	}*/
+		req.sizeSent(wr);
+		req.getToSend().erase(0, req.getSentSize());
+		return (1);
+	}
+	req.sizeSent(wr);
+	return (0);
+}
+
+string webserv::contentGen(string file, int retbody, Request req)
+{
 	string ext = getExtension(file);
 	std::ifstream f(file.c_str());
+	ostringstream oss;
 	string content;
 	if (f)
 	{
@@ -160,25 +141,20 @@ string webserv::contentGen(string file, string c, int retbody, Request req)
 		content = ss.str();
 		if (ext == ".html")
 			html_template(content, req);
-	}	// Convert to string
+	}
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
-
-	ostringstream oss;
-    oss << headerMaker(file, c, ext, content.size(), req);
-
+	oss << headerMaker(ext, content.size(), req);
 	if (retbody == true && !content.empty())
 		oss << content;
-
 	return (oss.str());
 }
 
-int	webserv::onSend(string file, string c, int retbody, Request& req)
+int	webserv::onSend(string file, int retbody, Request& req)
 {
 	if (req.getSentSize() == 0)
 	{
-		req.setToSend(contentGen(file, c, retbody, req));
+		req.setToSend(contentGen(file, retbody, req));
 	}
-
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)

@@ -13,9 +13,6 @@
     <input class="box" type="text" placeholder="Enter Username" name="uname" required>
     <label for="psw"><b>Password</b></label>
     <input class="box" type="password" placeholder="Enter Password" name="psw" required>
-    <label>
-      <input type="checkbox" checked="checked" name="remember"> Remember me
-    </label>
 
 	<div id="loginMessage" style="color:red; margin-top:11px;"></div>
 	<div class="theme">
@@ -30,9 +27,6 @@
     <input class="box" type="text" placeholder="Enter Username" name="uname" required>
     <label for="psw"><b>Password</b></label>
     <input class="box" type="password" placeholder="Enter Password" name="psw" required>
-	<label>
-      <input class="chck" type="checkbox" checked="checked" name="remember"> Remember me
-    </label>
 
 	<div id="signupMessage" style="color:red; margin-top:11px;"></div>
 	<div class="theme">
@@ -85,7 +79,6 @@ if (loginForm)
 	const params = new URLSearchParams();
 	params.append("uname", this.uname.value);
 	params.append("psw", this.psw.value);
-	params.append("remember", this.remember.checked ? "y" : "n");
 
 	fetch("/login", {
 		method: "POST",
@@ -111,7 +104,6 @@ if (signupForm) {
     const params = new URLSearchParams();
     params.append("uname", this.uname.value);
     params.append("psw", this.psw.value);
-    params.append("remember", this.remember.checked ? "y" : "n");
 
     fetch("/signup", {
         method: "POST",

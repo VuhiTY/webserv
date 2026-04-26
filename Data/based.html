@@ -12,6 +12,7 @@
 	</button>
 </div>
 {{PFP}}
+{{END_PFP}}
 {{USER}}
 <div class="locked">
     <div class="private">
@@ -22,11 +23,11 @@
                 <button type="submit" class="post-submit">Send</button>
             </form></td>
             <td><div class="get">
-                <a href="./Pfp" id="listing_method_get2" />
+                <a href="./Pfp" id="listing_method_get2">
                 <label for="listing_method_get2">GET</label>
             </div></td>
             <td><div class="delete">
-                <button action="./Pfp" id="listing_method_del2" />
+                <button action="./Pfp" id="listing_method_del2">
                 <label for="listing_method_del2">DELETE</label>
             </div></td>
         </tr></table>
@@ -39,21 +40,20 @@ document.getElementById("listing_method_del2").addEventListener("click", functio
     })
     .then(response => {
         if (!response.ok) {
-            throw new Error("Erreur HTTP " + response.status);
+            throw new Error("HTTP Error " + response.status);
         }
     })
     .then(data => {
-        console.log("Réponse serveur :", data);
+        console.log("Server response :", data);
         window.location.reload();
     })
     .catch(error => {
-        console.error("Erreur :", error);
+        console.error("Error :", error);
         window.location.href = "/Login"
     });
 });
 </script>
 {{END_USER}}
-{{END_PFP}}
 {{MINIPROFILE}}
 {{END_MINIPROFILE}}
 <div class="public">
@@ -104,18 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
 {{DEFAULT}}
 {{END_DEFAULT}}
 <a href="./Title/" class="link">Title</a>
-<form method="POST" enctype="multipart/form-data">
-	<input type="file" name="multi">
-	<input type="submit">
-</form>
-<form method="POST" enctype="application/x-www-form-urlencoded">
-	<input type="file" name="appli">
-	<input type="submit">
-</form>
-<form method="POST" enctype="text/plain">
-	<input type="file" name="plain">
-	<input type="submit">
-</form>
 <script>
 document.addEventListener("change", (e) => {
   const input = e.target;

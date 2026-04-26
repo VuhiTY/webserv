@@ -19,8 +19,6 @@ ConfigC::~ConfigC() {}
 
 ConfigC&	ConfigC::operator[](string key)	{ return (m[key]); } //quick use can segfault
 ConfigC&	ConfigC::operator[](int key)	{ return (a[key]); }
-/*const ConfigC	ConfigC::operator[](string key) const	{ return (m[key]); }
-ConfigC	ConfigC::operator[](int key) const	{ return (a[key]); }*/
 bool		ConfigC::operator==(const ConfigC& o) const
 {
 	if (type != o.type)
@@ -226,7 +224,7 @@ string	webconfig::is_str(string::iterator& it, string::iterator& end)
 	if (ret.empty())
 	{
 		it = end;
-		throw ExEmpty();//emptychar
+		throw ExEmpty(); //emptychar
 	}
 
 	return (ret);
@@ -277,7 +275,7 @@ ConfigC webconfig::is_val(string::iterator& it, string::iterator& end)
 		if (!string_to_double(num, val.getNum()))
 		{
 			it = end;
-			throw ExEmpty();//limit really
+			throw ExEmpty(); //limit really
 		}
 	}
 	return (val);
@@ -335,7 +333,7 @@ ConfigC	webconfig::parse(int* ret)
 	string content;
 	string::iterator	it = content.begin();
 	string::iterator	end = content.end();
-	//verify acces, open file, read all, store in map, sufficient info?
+	//verify access, open file, read all, store in map, sufficient info?
 	try
 	{
 		if (0 > access(def_path.c_str(), R_OK))
@@ -344,7 +342,6 @@ ConfigC	webconfig::parse(int* ret)
 		if (0 > fd)
 			throw ExAccess();
 		std::ifstream f(def_path.c_str()); 
-		//string content;
 		if (f)
 		{
 			ostringstream ss;
@@ -355,7 +352,6 @@ ConfigC	webconfig::parse(int* ret)
 		it = content.begin();
 		end = content.end();
 		data = is_arr(it, end);
-		// cout << "Successful config file" << endl;
 		if (ret)
 			*ret = 0;
 	}

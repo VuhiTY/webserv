@@ -24,7 +24,6 @@ class ConfigC //Config Class
 	bool		operator==(const ConfigC&) const;
 
 	int			toJson(string);
-	// string		map_find_first(map<string, ConfigC> m, string tofind, string todef);
 
 	template<typename T>
 	T& 						get(); // primary template

@@ -48,4 +48,6 @@ string	percentDecoder(string);
 string	getExtension(string file);
 string	creaType(string x);
 string	creaExt(string type);
+string	find_attribute(string list, string tofind);
+string	abs_rel(string ogpath, string newpath);
 string	map_find(map<string, string>, string tofind, string todef);// quick find with default

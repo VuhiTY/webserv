@@ -2,9 +2,9 @@
 #include "webserv.hpp"
 #include "request.hpp"
 
-int	main(int ac, char **av) // D:< *stab stab*
+int	main(int ac, char **av) // D:< *stab stab* shush bitch
 {
-	webconfig	parser; //.json => map<string, string>
+	webconfig	parser; //.json => map<string, ConfigC>
 
 	if (ac < 2)
 		cout << "No config file -> default path" << endl;
@@ -15,7 +15,6 @@ int	main(int ac, char **av) // D:< *stab stab*
 	ConfigC config = parser.parse(&err);
 	if (err)
 		return (err);
-	//return (0);
 	(void)config;
 
 	try
