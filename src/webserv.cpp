@@ -191,7 +191,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 void webserv::timeout()
 {
-	return ;
+	//return ;
     time_t now = std::time(NULL);
     map<int, time_t>::iterator it = _timeout.begin();
     while (it != _timeout.end())
@@ -497,8 +497,9 @@ int webserv::run()
                 return (1);
             if (st == 1 || run_execution() == 1)
                 continue;
-			timeout();
+		//	timeout();
 		}
+		timeout();
 	}
 	return (0);
 }

@@ -489,55 +489,6 @@ void Request::append(string str, size_t start, size_t len)
 		append(str[i]);
 }
 
-/*void write_all(int fd, const char* data, size_t len)
-{
-	size_t total = 0;
-
-	while (total < len)
-	{
-		ssize_t n = write(fd, data + total, len - total);
-
-		if (n <= 0)
-			throw std::runtime_error("write failed");
-
-		total += n;
-	}
-}
-
-string& Request::append(char *buff, size_t len)
-{
-	if (!buff || len == 0)
-		return _buff;
-
-	// Always ensure buffer has headroom (your "len * 2 idea")
-	// NOTE: this should be used at recv level, not storage level
-	_buff.reserve(_buff.size() + len * 2);
-
-	// If we are still in memory mode
-	if (_fd == -1)
-	{
-		if (_headerEnd == string::npos || _buff.size() + len <= MAX_IN_MEMORY)
-		{
-			_buff.append(buff, len);
-			return _buff;
-		}
-
-		// Switch to file mode ONCE
-		_fd = open(_id.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-		if (_fd < 0)
-			throw std::runtime_error("open failed");
-
-		// Flush existing buffer safely
-		write_all(_fd, _buff.data(), _buff.size());
-		_buff.clear();
-	}
-
-	// File mode: stream directly
-	write_all(_fd, buff, len);
-
-	return _buff;
-}*/
-
 /// GETTERS
 const string& Request::getMethod()
 {
