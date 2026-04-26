@@ -50,6 +50,7 @@ string find_attribute(string list, string tofind)
 
 int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
 {
+	ext = ".png";
     if (filename.empty())
     {
         ostringstream timestamp;

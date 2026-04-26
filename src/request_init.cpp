@@ -68,7 +68,13 @@ const map<string, string>& Request::getCookies()
 
 const string& Request::getBody()
 {
-	return _body;
+	if (_mnreq.empty())
+	{
+		cout << "bigreq" << endl;
+		return _body;
+	}
+	cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
+	return _mnreq[0].getBody();
 }
 
 pollfd& Request::getSock()

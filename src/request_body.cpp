@@ -98,84 +98,42 @@
 	return (200 + wrote);
 }*/
 
-int Request::miniparse(char c)
-{
-	//string body;
-	if (header == 1)
-	{
-		_body += c;
-		return (0);
-	}
-	tt += c;
-	if (tt.size() > 2)
-	{
-		zo += tt[0];
-		tt.erase(0, 1);
-	}
-	if (zo.size() > 2)
-		zo.erase(0, 1);
-	if (tt == "\r\n")
-	{
-		mode = 0;
-		key.clear();
-		if (zo == "\r\n")
-			header = 1;//header end
-		return (0);
-	}
-	cout << c;
-	if (c == ':')
-		mode = 1;
-	if (std::isspace(c) || c == ':')
-		return (0);
-	if (mode == 0)
-		key += c;
-	else if (!key.empty())
-		headers[key] += c;
-	return (0);
-}
-
 int Request::multiparse(char c)
 {
-	bool print = false;
 	if (multiparseend == true)
 		return (0);
-	if (print && std::isprint(c))
-		cout << C::r << c << C::e;
-	tocmp += c;
-	if (tocmp.size() > boundary.size())
-	{
-		if (print)
-			cout << "'" << tocmp << "'\n'" << boundary << "'" << endl;
-		bdend += tocmp[0];
-		tocmp.erase(0, 1);
-	}
+	bdend += c;
 	if (bdend.size() > 2)
+	{
+		tocmp += bdend[0];
 		bdend.erase(0, 1);
-	if (bdend == "--" && tocmp == boundary_end)//ignore whatever follows
+	}
+	if (tocmp.size() > boundary.size())
+		tocmp.erase(0, 1);
+	else
+		return (0);
+	if (bdend == "--" && tocmp == boundary)//ignore whatever follows
 	{
 		multiparseend = true;
 		return (0);
 	}
 	if (tocmp == boundary)
 	{
-		header = 0;
-		mode = 0;
-		headers.clear();
-		key.clear();
-		zo.clear();//zero, one
-		tt.clear();//two, three
+		tocmp.erase(0, boundary.size() - 1);
+		tocmp += bdend;
+		bdend.clear();
+
 		//activate new minireq
 		multipar = true ;
-		cout << "multiactivate" << endl;
+		Minireq a;
+		_mnreq.push_back(a);
 		return (0);
 	}
-	//if no active minireq
-	if (multipar)
+	if (multipar && !_mnreq.empty())
 	{
-		miniparse(c);
+		_mnreq[0].miniparse(tocmp[0]);
 	}
 	return (0);
-	//minireq.parse(c);
 }
 
 int Request::parseChunked()
