@@ -49,8 +49,7 @@ int		webserv::switch_theme(map<string, string> gotCookies)
 	{
 		if (found_user->toggleTheme() == 0)
 			theme_value = "light";
-		// cout << "User says: " << found_user->getTheme() << endl;
-		found_user->save("Data/users/");
+		found_user->save();
 	}
 	if (!gotCookies.empty() && !found_user)
 	{
@@ -61,7 +60,6 @@ int		webserv::switch_theme(map<string, string> gotCookies)
 				theme_value = "light";
 		}
 	}
-	// cout << "Cookie says: " << theme_value << endl;
 	string	content = "Set-Cookie: ";
 	content += "theme=" + theme_value;
 	_cookie.push_back(content);
@@ -76,25 +74,17 @@ int webserv::handleLOGOUT(Request req)
 	User*	found = session_user_exist();
 	if (!found)
 		return (204);
-	found->save("Data/users/");
-	vector<Session>	new_ses;
-	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
-	{
-		if (it->getId() != sesId)
-			new_ses.push_back(*it);
-	}
+	found->save();
 	map<string, string>	cook = req.getCookies();
 	_cookie.clear();
 	for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
 	{
-		// cout << "Cookie: '" << it->first << "' = '" << it->second << "'" << endl;
 		string	content = "Set-Cookie: ";
 		content += it->first;
 		content += "=";
 		content += it->second;
 		content += "; Max-Age=0; Path=/";
 		_cookie.push_back(content);
-		// cout << content << endl;
 	}
 	_location = "/";
 	return (303);
@@ -103,11 +93,9 @@ int webserv::handleLOGOUT(Request req)
 int webserv::handleLOGIN(string _body)
 {
 	User usr(_body);
-	(void)usr;
 
 	if (session_user_exist())
 		return (200);
-	// _location = "Data/sys/scss.json";
 	string path("Data/users/" + encodeming(usr.getName()) + ".json");
 	std::ifstream file(path.c_str());
 	if (!file)
@@ -134,8 +122,9 @@ int webserv::handleLOGIN(string _body)
 	}
 	catch (...)	{}
 	User nusr(info);
-	nusr.setRemember(usr.getRemember());
-	nusr.save("Data/users/");
+	if (c[getSp()].find("Save"))
+		nusr.addToInfo("save", c[getSp()]["Save"].getStr());
+	nusr.save();
 
 	redirect = "Data/sys/scss.json";
 	_location = "Data/sys/scss.json";
@@ -144,7 +133,6 @@ int webserv::handleLOGIN(string _body)
 	{
 		if (_usr[i] == nusr)
 		{
-			_usr[i].setRemember(nusr.getRemember());
 			_ses.push_back(Session(&_usr[i]));
 			string	content = "Set-Cookie: sessionId=";
 			content += _ses.back().getId();
@@ -180,10 +168,11 @@ int	webserv::handleSIGNUP(string filename, string path, string b)
 		redirect = "Data/sys/usr_taken.json";
 		return (200);
 	}
-	if (name.save("Data/users"))
+	if (c[getSp()].find("Save"))
+		name.addToInfo("save", c[getSp()]["Save"].getStr());
+	if (name.save())
 		return (500);
 	redirect = "Data/sys/scss.json";
-	//_location = "/";
 	return (201);
 }
 
@@ -199,7 +188,29 @@ int	webserv::handleSIGNOUT(Request req)
 	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
 		return (403);
 	int code = handleLOGOUT(req);
+	if (!usr->getPfp().empty())
+	{
+		if (std::remove(usr->getPfp().c_str()))
+			return (cout << "getPfp " << endl, 500);
+	}
 	if (std::remove(filename.c_str()))
-		return (500);
+		return (cout << "filename " << endl, 500);
+	for (vector<User>::iterator it = _usr.begin(); it != _usr.end(); ++it)
+	{
+		if (*it == *usr)
+		{
+			_usr.erase(it);
+			break ;
+		}
+	}
+	string sesId = sessionId;
+	for (vector<Session>::iterator it = _ses.begin(); it != _ses.end(); it++)
+	{
+		if (it->getId() == sesId)
+		{
+			_ses.erase(it);
+			break ;
+		}
+	}
 	return (code);
 }

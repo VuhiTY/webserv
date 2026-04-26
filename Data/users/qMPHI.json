@@ -2,6 +2,6 @@
 	"id" : "ENPZ6LdMgP",
 	"name" : "Nilde",
 	"psw" : "1234567890",
-	"remember" : 1,
+	"save" : "Data/users",
 	"theme" : 0
 }

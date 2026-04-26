@@ -1,7 +1,5 @@
 #include "webserv.hpp"
 
-//vector<fileInfos>	f = fileInfosFinder("/Data"); 
-
 map<string, fileInfos>	webserv::fileInfosFinder(string path) // change void by the correct thingie
 {
 	DIR					*dir;
@@ -64,7 +62,6 @@ static string pathing(string dirpath, string file, bool dih, bool rel)
 string	webserv::listing(string path)
 {
 	bool rel = true;// relative pathing is recommended
-	// cout << "DIR=" << path;
 	stringstream				ss;
 	map<string, fileInfos>		fn;
 	try { fn = fileInfosFinder(path); }

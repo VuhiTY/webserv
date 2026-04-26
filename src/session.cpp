@@ -36,7 +36,6 @@ Session& Session::operator=(const Session& o)
 		cookie = o.cookie;
 		setc = o.setc;
 	}
-	//cout << id << " : " << usr << endl;
 	return (*this);
 }
 // destructor

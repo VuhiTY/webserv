@@ -12,6 +12,7 @@
 	</button>
 </div>
 {{PFP}}
+{{USER}}
 <div class="locked">
     <div class="private">
         <table class="methods"><tr>
@@ -51,6 +52,7 @@ document.getElementById("listing_method_del2").addEventListener("click", functio
     });
 });
 </script>
+{{END_USER}}
 {{END_PFP}}
 {{MINIPROFILE}}
 {{END_MINIPROFILE}}
@@ -71,8 +73,6 @@ document.getElementById("listing_method_del2").addEventListener("click", functio
 		</div></td>
 	</tr></table>
 </div>
-{{USER}}
-{{END_USER}}
 {{LISTING}}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const link = e.target.closest("a");
     if (!link) return;
     const method_value = document.querySelector('input[name="listing_method"]:checked').value;
-    if (method_value !== "DEL") return; // normal GET
+    if (method_value !== "DEL") return;
     e.preventDefault();
     const url = link.getAttribute("href");
     if (url === "../" || url === "./") {
@@ -104,49 +104,5 @@ document.addEventListener("DOMContentLoaded", () => {
 {{DEFAULT}}
 {{END_DEFAULT}}
 <a href="./Title/" class="link">Title</a>
-<form method="POST" enctype="multipart/form-data">
-	<input type="file" name="multi">
-	<input type="submit">
-</form>
-<form method="POST" enctype="application/x-www-form-urlencoded">
-	<input type="file" name="appli">
-	<input type="submit">
-</form>
-<form method="POST" enctype="text/plain">
-	<input type="file" name="plain">
-	<input type="submit">
-</form>
-<script>
-document.addEventListener("change", (e) => {
-  const input = e.target;
-
-  // ✅ Only react to file inputs
-  if (!input.matches('input[type="file"]')) return;
-
-  // ✅ Find associated .post label safely
-  const form = input.closest("form");
-  if (!form) return;
-
-  const postLabel = form.querySelector(".post");
-  if (!postLabel) return;
-
-  postLabel.classList.toggle("has-file", input.files && input.files.length > 0);
-});
-document.addEventListener("submit", (e) => {
-  const form = e.target;
-  const input = form.querySelector('input[type="file"]');
-  const postLabel = form.querySelector(".post");
-
-  if (!input || !postLabel) return;
-
-  setTimeout(() => {
-    input.value = "";
-    postLabel.classList.remove("has-file");
-  }, 0);
-});
-	document.querySelector(".theme-switch").onclick = function () {
-    	document.body.classList.toggle("dark");
-		fetch("/theme-toggle", { method: "POST" }); };
-</script>
 </body>
 </html>

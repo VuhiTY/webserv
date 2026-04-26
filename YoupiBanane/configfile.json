@@ -7,6 +7,7 @@
 		"Database": "Data/database",
 		"Home": "Data/based.html",
 		"Page": "Data/Pages",
+		"Save" : "Data/users/",
 		"Listing": true,
 		"Upload": true,
 		"ClientMaxBodySize": 2048,
@@ -34,7 +35,7 @@
 			{
 				"Method": ["GET", "POST"],
 				"Cgi": true,
-				"Cgi-Path": "cgi/cgi_tester"
+				"Cgi-Path": "/cgi/cgi_tester"
 			},
 			"/post_body":
 			{

@@ -23,7 +23,6 @@ User::User(string body)
 	theme.getNum() = 0;
 	info["theme"] = theme;
 	parse(body);
-	// cout << (int)info["remember"].getNum() << " " << info["name"].getStr() << " : " << info["psw"].getStr() << endl;
 }
 User::User(ConfigC ninfo) : info(ninfo) {}
 // copy constructor
@@ -39,10 +38,6 @@ User& User::operator=(const User& o)
 User::~User() {}
 
 // Setter
-void	User::setRemember(bool r)
-{
-	info["remember"].getNum() = r;
-}
 
 bool	User::toggleTheme()
 {
@@ -64,11 +59,6 @@ string	User::getName()
 string	User::getPsw()
 {
 	return (info["psw"].getStr());
-}
-
-bool	User::getRemember()
-{
-	return (info["remember"].getNum());
 }
 
 bool	User::getTheme()
@@ -151,17 +141,13 @@ void	User::parse(string body)
 	info["psw"].getStr() = psw;
 
 	// setting remember mode
-	ConfigC remember(ConfigC::VAL);
-	i = body.find("remember=");
-	if (body[i + 9] == 'n')
-		remember.getNum() = false;
-	else
-		remember.getNum() = true;
-	info["remember"] = remember;
 }
 
-int	User::save(string dir)
+int	User::save()
 {
+	if (info.find("save") == false)
+		return (1);
+	string dir = info["save"].getStr();
 	string file = encodeming(info["name"].getStr()) + ".json";
 	if (dir[dir.size() - 1] != '/')
 		dir.push_back('/');
@@ -184,11 +170,14 @@ string	User::ppMaker()
 			ret += info["pfp"].getStr();
 	}
 	ret += "\">";
+	// ret += "<div class=\"locked\">\n<div class=\"private\">\n<table class=\"methods\"><tr>\\n<td><form method=\"POST\" action=\"./Pfp\" enctype=\"multipart/form-data\" class=\"post-form\">\n<label for=\"file2\" class=\"post\">POST</label>\n<input type=\"file\" id=\"file2\" name=\"file\" hidden accept=\"image/*\">\n<button type=\"submit\" class=\"post-submit\">Send</button>\n</form></td>\n<td><div class=\"get\">\n<a href=\"./Pfp\" id=\"listing_method_get2\" />\n<label for=\"listing_method_get2\">GET</label>\n</div></td>\n<td><div class=\"delete\">\n<button action=\"./Pfp\" id=\"listing_method_del2\" />\n<label for=\"listing_method_del2\">DELETE</label>\n</div></td>\n</tr></table>\n</div>\n</div>\n<script>\ndocument.getElementById(\"listing_method_del2\").addEventListener(\"click\", function() {\nfetch(\"./Pfp\", {\nmethod: \"DELETE\"\n})\n.then(response => {\nif (!response.ok) {\nthrow new Error(\"Erreur HTTP \" + response.status);\n}\n})\n.then(data => {\nconsole.log(\"Réponse serveur :\", data);\nwindow.location.reload();\n})\n.catch(error => {\nconsole.error(\"Erreur :\", error);\nwindow.location.href = \"/Login\"\n});\n});\n</script>";
 	return (ret);
 }
 
-void	User::addToInfo(string s1, string s2) //i knoW im supposed to put a configc instead of s2 but UUUUUUUUUUGHHHHHHHHHHH
+void	User::addToInfo(string s1, string s2)
 {
+	if (s1.empty() || s2.empty())
+		return ;
 	info[s1].setType(ConfigC::STR);
 	info[s1].getStr() = s2;
 }

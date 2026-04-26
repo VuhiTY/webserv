@@ -11,7 +11,6 @@ class User
 	/*string	id;// Based64 name really
 	string	name;
 	string	psw;
-	bool	remember;
 	bool	theme;*/
 	ConfigC	info;// Info
 //
@@ -24,17 +23,14 @@ class User
 	~User();
 
 	// Setter
-	void	setRemember(bool);
 	bool	toggleTheme();
 	// Getter
 	string	getId();
 	string	getName();
 	string	getPsw();
-	bool	getRemember();
 	bool	getTheme();
 
 	// Over
-	// void operator*=(const User&);
 	bool operator==(const User&);
 	bool operator!=(const User&);
 
@@ -42,7 +38,7 @@ class User
 	string	getPfp();
 	int		delPfp();
 	void	parse(string);
-	int		save(string);
+	int		save();
 	string	ppMaker();
 	void	addToInfo(string s1, string s2);
 //
