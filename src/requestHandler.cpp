@@ -1,4 +1,4 @@
-#include "include.h"
+/*#include "include.h"
 #include "webserv.hpp"
 #include "request.hpp"
 
@@ -386,9 +386,7 @@ int webserv::handlePOST(Request req, string& creation)
 	if (print)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
 	int code = 415; // default to unsupported media type
-	/*if (cl > 0 && type == "multipart/form-data")
-		code = handlePOSTmultipart(fulltype, bd, creation);
-	else*/ if (cl > 0 && !type.empty())
+	if (cl > 0 && !type.empty())
 		code = handlePOSTwrite("", ext, bd, creation);
 	else
 		return (415);
@@ -660,4 +658,4 @@ int webserv::handlePATH(Request req, int &retbody)
 
 	code = executeMETHOD(req, method, creation, red);
 	return (code);
-}
+}*/

@@ -1,7 +1,8 @@
 {
 	"id" : "ENPZ6LdMgP",
 	"name" : "Nilde",
+	"pfp" : "Data/users/pfp/Nilde.bin",
 	"psw" : "1234567890",
 	"save" : "Data/users",
-	"theme" : 0
+	"theme" : 1
 }

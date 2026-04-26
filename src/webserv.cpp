@@ -1,6 +1,6 @@
 #include "../inc/webserv.hpp"// RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAh (???)
 
-static int l = -1;
+/*static int l = -1;
 
 void	webserv::config_override(ConfigC& base, ConfigC& add)
 {
@@ -508,4 +508,4 @@ int webserv::run()
 vector<Request> webserv::getRequest()
 {
 	return _req;
-}
+}*/
