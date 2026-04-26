@@ -40,7 +40,6 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request&);
-		string 	contentGenErr(string, string, int, Request);
 		string 	contentGen(string, string, int, Request);
 		void	timeout();
 
@@ -81,7 +80,7 @@ class webserv
 		string		getSp();
 		Session*	session_exist();
 		User*		session_user_exist();
-		string		headerMaker(string, string, string, size_t, Request);
+		string		headerMaker(string, string, size_t, Request);
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		// Configs

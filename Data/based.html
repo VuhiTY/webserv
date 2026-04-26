@@ -12,6 +12,7 @@
 	</button>
 </div>
 {{PFP}}
+{{END_PFP}}
 {{USER}}
 <div class="locked">
     <div class="private">
@@ -22,11 +23,11 @@
                 <button type="submit" class="post-submit">Send</button>
             </form></td>
             <td><div class="get">
-                <a href="./Pfp" id="listing_method_get2" />
+                <a href="./Pfp" id="listing_method_get2">
                 <label for="listing_method_get2">GET</label>
             </div></td>
             <td><div class="delete">
-                <button action="./Pfp" id="listing_method_del2" />
+                <button action="./Pfp" id="listing_method_del2">
                 <label for="listing_method_del2">DELETE</label>
             </div></td>
         </tr></table>
@@ -39,21 +40,20 @@ document.getElementById("listing_method_del2").addEventListener("click", functio
     })
     .then(response => {
         if (!response.ok) {
-            throw new Error("Erreur HTTP " + response.status);
+            throw new Error("HTTP Error " + response.status);
         }
     })
     .then(data => {
-        console.log("Réponse serveur :", data);
+        console.log("Server response :", data);
         window.location.reload();
     })
     .catch(error => {
-        console.error("Erreur :", error);
+        console.error("Error :", error);
         window.location.href = "/Login"
     });
 });
 </script>
 {{END_USER}}
-{{END_PFP}}
 {{MINIPROFILE}}
 {{END_MINIPROFILE}}
 <div class="public">
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const link = e.target.closest("a");
     if (!link) return;
     const method_value = document.querySelector('input[name="listing_method"]:checked').value;
-    if (method_value !== "DEL") return;
+    if (method_value !== "DEL") return; // normal GET
     e.preventDefault();
     const url = link.getAttribute("href");
     if (url === "../" || url === "./") {
@@ -104,5 +104,37 @@ document.addEventListener("DOMContentLoaded", () => {
 {{DEFAULT}}
 {{END_DEFAULT}}
 <a href="./Title/" class="link">Title</a>
+<script>
+document.addEventListener("change", (e) => {
+  const input = e.target;
+
+  // ✅ Only react to file inputs
+  if (!input.matches('input[type="file"]')) return;
+
+  // ✅ Find associated .post label safely
+  const form = input.closest("form");
+  if (!form) return;
+
+  const postLabel = form.querySelector(".post");
+  if (!postLabel) return;
+
+  postLabel.classList.toggle("has-file", input.files && input.files.length > 0);
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  const input = form.querySelector('input[type="file"]');
+  const postLabel = form.querySelector(".post");
+
+  if (!input || !postLabel) return;
+
+  setTimeout(() => {
+    input.value = "";
+    postLabel.classList.remove("has-file");
+  }, 0);
+});
+	document.querySelector(".theme-switch").onclick = function () {
+    	document.body.classList.toggle("dark");
+		fetch("/theme-toggle", { method: "POST" }); };
+</script>
 </body>
 </html>

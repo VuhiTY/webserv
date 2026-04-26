@@ -191,6 +191,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 
 void webserv::timeout()
 {
+	//return ;
     time_t now = std::time(NULL);
     map<int, time_t>::iterator it = _timeout.begin();
     while (it != _timeout.end())
@@ -246,8 +247,7 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	{
 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
 		if (req.getHeaderEnd() != string::npos)
-			req.HTTParse();
-		//parse headers pls
+			req.HTTParse();// parse headers pls
 	}
 	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)// Header is complete, parse body progressively
@@ -497,8 +497,9 @@ int webserv::run()
                 return (1);
             if (st == 1 || run_execution() == 1)
                 continue;
-			timeout();
+		//	timeout();
 		}
+		timeout();
 	}
 	return (0);
 }
