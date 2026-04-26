@@ -40,8 +40,7 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request&);
-		string 	contentGenErr(string, string, int, Request);
-		string 	contentGen(string, string, int, Request);
+		string 	contentGen(string, int, Request);
 		void	timeout();
 
 	public:
@@ -57,8 +56,8 @@ class webserv
 		int		onConnect(int &); //listening socket
 		int		onDisconnect(); //int is client index
 		int		onReceive(Request&);
-		int		onSendErr(string c, int, Request&);
-		int 	onSend(string file, string c, int, Request&);
+		int		onSendErr(int, Request&);
+		int 	onSend(string, int, Request&);
 		// Request Handling
 		int		handlePATH(Request, int&);
 		int		handlePATH_cutting(map<string, ConfigC>, string&, string&);
@@ -81,7 +80,7 @@ class webserv
 		string		getSp();
 		Session*	session_exist();
 		User*		session_user_exist();
-		string		headerMaker(string, string, string, size_t, Request);
+		string		headerMaker(string, size_t, Request);
 		string		listing(string path);
 		void		html_template(string &content, Request);
 		// Configs

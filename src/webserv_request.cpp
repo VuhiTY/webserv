@@ -112,11 +112,14 @@ int webserv::handleRequests(Request& req)
 		return (0);
 	}
 	if (req.getCode() >= 400)
-		return (onSendErr(oss.str(), retbody, req));
+		return (onSendErr(retbody, req));
 	else if (req.getCode() >= 200)
-		return (onSend(redirect, oss.str(), retbody, req));
+		return (onSend(redirect, retbody, req));
 	else
-		return (onSendErr("500", retbody, req));
+	{
+		req.setCode(500);
+		return (onSendErr(retbody, req));
+	}
 }
 
 int webserv::onReceive(Request& req) // read message and put it into request
