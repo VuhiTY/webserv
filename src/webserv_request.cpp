@@ -153,6 +153,34 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	return (1);
 }
 
+
+int webserv::cgiRead(Request& req) // read message and put it into request
+{
+	char buffer[4096];
+
+	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
+	if (len < 0)
+			return 1;
+	if (len == 0)
+		onDisconnect();
+	req.getBuff().append(buffer, len);
+
+	if (req.getHeaderEnd() == string::npos)
+	{
+		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
+		if (req.getHeaderEnd() != string::npos)
+			req.HTTParse();// parse headers pls
+	}
+	size_t headerEnd = req.getHeaderEnd();
+	if (headerEnd != string::npos)// Header is complete, parse body progressively
+	{
+		if (req.getBodySize() != string::npos && req.getBodySize() == 0)
+			return (req.complete(), 0);
+		return(req.parseChunked());
+	}
+	return (1);
+}
+
 // GETTERS
 vector<Request> webserv::getRequest()
 {
