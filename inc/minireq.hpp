@@ -11,12 +11,14 @@ class Minireq
 		bool				_header;
 		bool				_mode;
 		map<string, string>	_headers;
+		string				_filename;
 		string				_ext;
 		string				_body;
 		string				_zo;
 		string				_tt;
 		string				_key;
 		size_t				_mem;
+		size_t				_bodysize;
 		int					_fd;
 
 		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
@@ -27,7 +29,10 @@ class Minireq
 		map<string, string> getHeaders() const;
 		string&				getBody();
 		bool				getState() const;
-		string				getKey() const;
+		string				getFilename() const;
+		string				getExt() const;
+		string				getId() const;
+		size_t				size() const;
 		int					getFd() const;
 
 		// setters

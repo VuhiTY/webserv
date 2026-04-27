@@ -228,11 +228,6 @@ void Request::append(char c)
 		return ;
 	}
 	_body += c;
-	return ;
-	if (_fd > 1)
-		write(_fd, &c, 1);
-	else
-		_body += c;
 	//into file or body
 }
 

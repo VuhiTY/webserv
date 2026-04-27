@@ -18,7 +18,7 @@ int Request::printRequest()
 
 int Request::isvalid() const
 {
-	// cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
+	//cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
 	// hard code
 	/*if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
 		return 1;*/
@@ -70,10 +70,10 @@ const string& Request::getBody()
 {
 	if (_mnreq.empty())
 	{
-		cout << "bigreq = " << _body.size() << endl;
+		//cout << "bigreq = " << _body.size() << endl;
 		return (_body);
 	}
-	cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
+	//cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
 	return (_mnreq[0].getBody());
 }
 
@@ -122,9 +122,19 @@ bool Request::isChunk()
 	return (_chunked);
 }
 
+bool Request::isMultipart()
+{
+	return (_multipart);
+}
+
 int Request::getCode()
 {
 	return (_code);
+}
+
+vector<Minireq>& Request::getMinireq()
+{
+	return (_mnreq);
 }
 
 int Request::getFd()
