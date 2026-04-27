@@ -59,12 +59,13 @@ int webserv::handleRequestsCgi(Request& req)
 		cerr << "write error" << endl;
 	if (print)
 		cout << C::b << "again " << wr << "/" << req.getToSend().size() << C::rgb(147, 255, 255) << " (" << ++l << ")" << C::e << endl;
-	if (wr < static_cast<int>(req.getToSend().size()))
+	if (wr < static_cast<int>(req.getToSend().size())) // change bool
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, req.getSentSize());
 		return (1);
 	}
+	req.killtmp();
 	req.sizeSent(wr);
 	return (0);
 }
@@ -75,6 +76,7 @@ int webserv::handleRequestsCode(Request& req, int retbody)
 		return (1);
 	if (req.getCode() == 2)
 		return (handleRequestsCgi(req));
+	req.killtmp();
 	if (req.getCode() >= 400)
 		return (onSendErr(retbody, req));
 	else if (req.getCode() >= 200)
