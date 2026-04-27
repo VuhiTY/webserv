@@ -92,34 +92,49 @@ string& Request::getToSend()
 	return (_toSend);
 }
 
-size_t Request::getSentSize()
+string& Request::getIdin()
+{
+	return (_idin);
+}
+
+string&	Request::getIdout()
+{
+	return (_idout);
+}
+
+size_t	Request::getSentSize()
 {
 	return (_sentSize);
 }
 
-size_t Request::getBodySize()
+size_t	Request::getBodySize()
 {
 	return (_bodySize);
 }
 
-size_t Request::getCurBodySize()
+size_t	Request::getCurBodySize()
 {
 	return (_curBodySize);
 }
 
-size_t Request::getHeaderEnd()
+size_t	Request::getHeaderEnd()
 {
 	return (_headerEnd);
 }
 
-bool Request::isComplete()
+bool	Request::isComplete()
 {
 	return (_isComplete);
 }
 
-bool Request::isChunk()
+bool	Request::isChunk()
 {
 	return (_chunked);
+}
+
+bool	Request::isCgiComplete()
+{
+	return (_cgiComplete);
 }
 
 int Request::getCode()
@@ -127,16 +142,26 @@ int Request::getCode()
 	return (_code);
 }
 
+int Request::getFdin()
+{
+	return (_fdin);
+}
+
+int Request::getFdout()
+{
+	return (_fdout);
+}
+
 int Request::getFd()
 {
-	if (_fd > 1)
+	if (_fdin > 1)
 	{
-		write(_fd, _body.c_str(), _body.size());
+		write(_fdin, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());
-		close(_fd);
-		_fd = open(_id.c_str(), O_RDONLY);
+		close(_fdin);
+		_fdin = open(_idin.c_str(), O_RDONLY);
 	}
-	return _fd;
+	return _fdin;
 }
 
 void Request::setToSend(string str)
@@ -172,10 +197,12 @@ void Request::setHeaderEnd(size_t headerEnd)
 
 void Request::killtmp()
 {
-	if (_fd > 1)
+	if (_fdin > 1)
 	{
-		std::remove(_id.c_str());
+		std::remove(_idin.c_str());
 	}
+	if (access(_idout.c_str(), F_OK) == 0)
+		std::remove(_idout.c_str());
 }
 
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
@@ -195,18 +222,22 @@ Request::Request(pollfd sock)
 	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0), _headerEnd(string::npos), _curBodySize(0), _bodySize(string::npos)
 {
 	_sock = sock;
-	_fd = -1;
+	_fdin = -1;
+	_fdout = -1;
 	_multipart = false;
 	_end = false;
 	_mode = 0;
+	_cgiComplete = false;
 
 	multipar = false;
 	multiparseend = false;
 
-	_id = "Data/database/";
+	_idin = "Data/database/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
-		_id.push_back(characters[roulette() % characters.size()]);
+		_idin.push_back(characters[roulette() % characters.size()]);
+	_idout = _idin + "_1";
+	_idin += "_0";
 }
 
 Request::~Request() {}

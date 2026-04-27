@@ -22,7 +22,7 @@ int webserv::handleRequestsCgi(Request& req)
 	bool print = true;
 	if (req.getSentSize() == 0)
 	{
-		string file = "tempo.bin";
+		string file = req.getIdout();
 		std::ifstream f(file.c_str(), std::ios::binary);
 		string content;
 		if (f)
@@ -59,7 +59,7 @@ int webserv::handleRequestsCgi(Request& req)
 		cerr << "write error" << endl;
 	if (print)
 		cout << C::b << "again " << wr << "/" << req.getToSend().size() << C::rgb(147, 255, 255) << " (" << ++l << ")" << C::e << endl;
-	if (wr < static_cast<int>(req.getToSend().size())) // change bool
+	if (req.isCgiComplete() == true/*wr < static_cast<int>(req.getToSend().size())*/) // change bool
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, req.getSentSize());
@@ -130,7 +130,7 @@ int webserv::handleRequests(Request& req)
 
 int webserv::onReceive(Request& req) // read message and put it into request
 {
-	char buffer[4096];
+	char buffer[MAX_IN_MEMORY];
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
 	if (len < 0)
@@ -155,57 +155,32 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	return (1);
 }
 
-// int webserv::cgiRead(Request& req) // read message and put it into request
-// {
-// 	char buffer[4096];
+int webserv::cgiRead(Request& req) // read message and put it into request
+{
+	char buffer[MAX_IN_MEMORY];
 
-// 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
-// 	if (len < 0)
-// 			return 1;
-// 	if (len == 0)
-// 		onDisconnect();
-// 	req.getBuff().append(buffer, len);
+	int len = read(m[isock].fd, buffer, sizeof(buffer));
+	if (len < 0)
+			return 1;
+	if (len == 0)
+		onDisconnect();
+	req.getBuff().append(buffer, len);
 
-// 	if (req.getHeaderEnd() == string::npos)
-// 	{
-// 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-// 		if (req.getHeaderEnd() != string::npos)
-// 			req.HTTParse();// parse headers pls
-// 	}
-// 	size_t headerEnd = req.getHeaderEnd();
-// 	if (headerEnd != string::npos)// Header is complete, parse body progressively
-// 	{
-// 		if (req.getBodySize() != string::npos && req.getBodySize() == 0)erv::cgiRead(Request& req) // read message and put it into request
-// {
-// 	char buffer[4096];
-
-// 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
-// 	if (len < 0)
-// 			return 1;
-// 	if (len == 0)
-// 		onDisconnect();
-// 	req.getBuff().append(buffer, len);
-
-// 	if (req.getHeaderEnd() == string::npos)
-// 	{
-// 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-// 		if (req.getHeaderEnd() != string::npos)
-// 			req.HTTParse();// parse headers pls
-// 	}
-// 	size_t headerEnd = req.getHeaderEnd();
-// 	if (headerEnd != string::npos)// Header is complete, parse body progressively
-// 	{
-// 		if (req.getBodySize() != string::npos && req.getBodySize() == 0)
-// 			return (req.complete(), 0);
-// 		return(req.parseChunked());
-// 	}
-// 	return (1);
-// }
-// 			return (req.complete(), 0);
-// 		return(req.parseChunked());
-// 	}
-// 	return (1);
-// }
+	if (req.getHeaderEnd() == string::npos)
+	{
+		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
+		if (req.getHeaderEnd() != string::npos)
+			req.HTTParse();// parse headers pls
+	}
+	size_t headerEnd = req.getHeaderEnd();
+	if (headerEnd != string::npos)// Header is complete, parse body progressively
+	{
+		if (req.getBodySize() != string::npos && req.getBodySize() == 0)
+			return (req.complete(), 0);
+		return(req.parseChunked());
+	}
+	return (1);
+}
 
 // GETTERS
 vector<Request> webserv::getRequest()

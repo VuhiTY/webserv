@@ -218,19 +218,19 @@ void Request::append(char c)
 		return ;
 	}
 	//check for total body size
-	if (_fd <= 1 && _body.size() > MAX_IN_MEMORY)
-		_fd = open(_id.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (_fd > 0 && _body.size() > MAX_IN_MEMORY)
+	if (_fdin <= 1 && _body.size() > MAX_IN_MEMORY)
+		_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (_fdin > 0 && _body.size() > MAX_IN_MEMORY)
 	{
-		write(_fd, _body.c_str(), _body.size());
+		write(_fdin, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());
 		_body += c;
 		return ;
 	}
 	_body += c;
 	return ;
-	if (_fd > 1)
-		write(_fd, &c, 1);
+	if (_fdin > 1)
+		write(_fdin, &c, 1);
 	else
 		_body += c;
 	//into file or body

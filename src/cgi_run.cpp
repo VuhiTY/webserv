@@ -61,10 +61,10 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 	(void)socket;
 	int fd_out = 1;
 	string path = retpath;
-	string tempfile = "tempo.bin";
+	string tempfile = _idout;
 	retpath = tempfile;
 	int in_pipe[2];
-	if (_fd > 1)
+	if (_fdin > 1)
 	{
 		cout << "used tempbody0" << endl;
 		in_pipe[0] = getFd();

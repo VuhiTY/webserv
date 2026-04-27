@@ -42,6 +42,7 @@ class webserv
 		int 	handleRequests(Request&);
 		int		handleRequestsCgi(Request& req);
 		int		handleRequestsCode(Request& req, int retbody);
+		int		cgiRead(Request& req);
 		string 	contentGen(string, int, Request);
 		void	timeout();
 
