@@ -8,49 +8,49 @@
 <body>
 <div class="theme">
 	<button class="theme-switch" onclick="toggleTheme()">
-    <div class="switch-knob"></div>
+	<div class="switch-knob"></div>
 	</button>
 </div>
 {{PFP}}
 {{END_PFP}}
 {{USER}}
 <div class="locked">
-    <div class="private">
-        <table class="methods"><tr>
-            <td><form method="POST" action="./Pfp" enctype="multipart/form-data" class="post-form">
-                <label for="file2" class="post">POST</label>
-                <input type="file" id="file2" name="file" hidden accept="image/*">
-                <button type="submit" class="post-submit">Send</button>
-            </form></td>
-            <td><div class="get">
-                <a href="./Pfp" id="listing_method_get2">
-                <label for="listing_method_get2">GET</label>
-            </div></td>
-            <td><div class="delete">
-                <button action="./Pfp" id="listing_method_del2">
-                <label for="listing_method_del2">DELETE</label>
-            </div></td>
-        </tr></table>
-    </div>
+	<div class="private">
+		<table class="methods"><tr>
+			<td><form method="POST" action="./Pfp" enctype="multipart/form-data" class="post-form">
+				<label for="file2" class="post">POST</label>
+				<input type="file" id="file2" name="file" hidden accept="image/*">
+				<button type="submit" class="post-submit">Send</button>
+			</form></td>
+			<td><div class="get">
+				<a href="./Pfp" id="listing_method_get2">
+				<label for="listing_method_get2">GET</label>
+			</div></td>
+			<td><div class="delete">
+				<button action="./Pfp" id="listing_method_del2">
+				<label for="listing_method_del2">DELETE</label>
+			</div></td>
+		</tr></table>
+	</div>
 </div>
 <script>
 document.getElementById("listing_method_del2").addEventListener("click", function() {
-    fetch("./Pfp", {
-        method: "DELETE"
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("HTTP Error " + response.status);
-        }
-    })
-    .then(data => {
-        console.log("Server response :", data);
-        window.location.reload();
-    })
-    .catch(error => {
-        console.error("Error :", error);
-        window.location.href = "/Login"
-    });
+	fetch("./Pfp", {
+		method: "DELETE"
+	})
+	.then(response => {
+		if (!response.ok) {
+			throw new Error("HTTP Error " + response.status);
+		}
+	})
+	.then(data => {
+		console.log("Server response :", data);
+		window.location.reload();
+	})
+	.catch(error => {
+		console.error("Error :", error);
+		window.location.href = "/Login"
+	});
 });
 </script>
 {{END_USER}}
@@ -79,24 +79,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const table = document.querySelector(".listingTEMPLATE");
   if (!table) return;
   table.addEventListener("click", function (e) {
-    const link = e.target.closest("a");
-    if (!link) return;
-    const method_value = document.querySelector('input[name="listing_method"]:checked').value;
-    if (method_value !== "DEL") return; // normal GET
-    e.preventDefault();
-    const url = link.getAttribute("href");
-    if (url === "../" || url === "./") {
-      alert("Cannot delete this entry");
-      return;
-    }
-    if (!confirm(`Delete ${url}?`)) return;
-    fetch(url, { method: "DELETE" })
-      .then(res => {
-        if (!res.ok) throw new Error(`Error ${res.status}`);
-        alert(`Deleted ${url}`);
-        location.reload();
-      })
-      .catch(err => alert(err.message));
+	const link = e.target.closest("a");
+	if (!link) return;
+	const method_value = document.querySelector('input[name="listing_method"]:checked').value;
+	if (method_value !== "DEL") return; // normal GET
+	e.preventDefault();
+	const url = link.getAttribute("href");
+	if (url === "../" || url === "./") {
+	  alert("Cannot delete this entry");
+	  return;
+	}
+	if (!confirm(`Delete ${url}?`)) return;
+	fetch(url, { method: "DELETE" })
+	  .then(res => {
+		if (!res.ok) throw new Error(`Error ${res.status}`);
+		alert(`Deleted ${url}`);
+		location.reload();
+	  })
+	  .catch(err => alert(err.message));
   });
 });
 </script>
@@ -128,12 +128,12 @@ document.addEventListener("submit", (e) => {
   if (!input || !postLabel) return;
 
   setTimeout(() => {
-    input.value = "";
-    postLabel.classList.remove("has-file");
+	input.value = "";
+	postLabel.classList.remove("has-file");
   }, 0);
 });
 	document.querySelector(".theme-switch").onclick = function () {
-    	document.body.classList.toggle("dark");
+		document.body.classList.toggle("dark");
 		fetch("/theme-toggle", { method: "POST" }); };
 </script>
 </body>

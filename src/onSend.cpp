@@ -69,7 +69,7 @@ void	webserv::html_template(string &content, Request req)
 	}
 }
 
-string    webserv::headerMaker(string x, size_t l, Request req)
+string	webserv::headerMaker(string x, size_t l, Request req)
 {
 	stringstream	ss;
 	ostringstream	oss;

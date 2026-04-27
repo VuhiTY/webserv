@@ -3,8 +3,8 @@
 static int	roulette(void)
 {
 	int	static	hehe = 0;
-    srand(static_cast<unsigned>(time(0) + hehe));
-    hehe += 1;
+	srand(static_cast<unsigned>(time(0) + hehe));
+	hehe += 1;
 	if (hehe >= 10000)
 		hehe = 0;
 	return ((rand()));
@@ -87,19 +87,19 @@ bool User::operator!=(const User& o)
 
 string    User::getPfp()
 {
-    if (info.find("pfp"))
-        return (info["pfp"].getStr());
-    return ("");
+	if (info.find("pfp"))
+		return (info["pfp"].getStr());
+	return ("");
 }
 
 int    User::delPfp()
 {
-    if (info.find("pfp"))
-    {
-        info.getMap().erase("pfp");
-        return (0);
-    }
-    return (1);
+	if (info.find("pfp"))
+	{
+		info.getMap().erase("pfp");
+		return (0);
+	}
+	return (1);
 }
 
 void	User::parse(string body)

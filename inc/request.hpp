@@ -2,6 +2,7 @@
 
 #include "include.h"
 #include "webconfig.hpp"
+#include "minireq.hpp"
 
 class Request
 {
@@ -28,6 +29,7 @@ class Request
 		string				_fullheader;
 		string				_id;
 		pollfd 				_sock;
+		vector<Minireq>		_mnreq;
 
 		int					_fd;
 		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
@@ -54,6 +56,7 @@ class Request
 
 		bool multipar;
 		bool multiparseend;
+		string towrite;
 		string bdend, tocmp;
 		string boundary, boundary_end;
 
@@ -72,6 +75,7 @@ class Request
 		string& getBuff();
 		pollfd& getSock();
 		int getCode();
+		int getFd();
 		bool isChunk();
 
 		// setters
@@ -82,6 +86,7 @@ class Request
 		void setHeaderEnd(size_t);
 	
 		// member functions
+		void killtmp();
 		int printRequest();
 		int isvalid() const;
 		bool isComplete();
@@ -107,4 +112,5 @@ class Request
 		// constructors
 		Request();
 		Request(pollfd sock);
+		~Request();
 };

@@ -91,7 +91,7 @@ int webserv::run_error_handling(short ev)
 		return (1);
 	if (ev & (POLLERR | POLLNVAL))
 	{
-        cerr << "revents failed in run" << endl;
+		cerr << "revents failed in run" << endl;
 		onDisconnect();
 		return (1);
 	}

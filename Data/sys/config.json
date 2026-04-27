@@ -90,11 +90,11 @@
 				"Cgi-Code": true
 			}
 		}
-  	},
+	},
 	"55000" :
 	{
 		"Home" : "Data/login.html"
-  	},
+	},
 	"56000" :
 	{
 		"Home" : "Data/Title.html"
