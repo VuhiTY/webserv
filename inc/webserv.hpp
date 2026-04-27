@@ -42,7 +42,7 @@ class webserv
 		int 	handleRequests(Request&);
 		int		handleRequestsCgi(Request& req);
 		int		handleRequestsCode(Request& req, int retbody);
-		int		cgiRead(Request& req);
+		int		cgiRead(Request& req, string& c);
 		string 	contentGen(string, int, Request);
 		void	timeout();
 
@@ -96,4 +96,7 @@ class webserv
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()
 		{ return ("Error: config file is incompatible"); } };
+		class ExCgi : public std::exception { public :
+		const char *what() const throw()
+		{ return ("Error: invalid read on cgi"); } };
 };

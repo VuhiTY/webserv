@@ -179,6 +179,11 @@ void Request::setCode(int code)
 	_code = code;
 }
 
+void Request::setCgiComplete(bool cc)
+{
+	_cgiComplete = cc;
+}
+
 void Request::foundChunk()
 {
 	_chunked = true;
@@ -195,14 +200,24 @@ void Request::setHeaderEnd(size_t headerEnd)
 	_headerEnd = headerEnd;
 }
 
+void	Request::setFdout(int fd)
+{
+	_fdout = fd;
+}
+
 void Request::killtmp()
 {
 	if (_fdin > 1)
 	{
 		std::remove(_idin.c_str());
 	}
-	if (access(_idout.c_str(), F_OK) == 0)
-		std::remove(_idout.c_str());
+	if (_fdout > 1)
+	{
+		close(_fdout);
+		_fdout = -1;
+		if (access(_idout.c_str(), F_OK) == 0)
+			std::remove(_idout.c_str());
+	}
 }
 
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------

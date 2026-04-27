@@ -141,6 +141,6 @@ webserv::~webserv()
 		if (it->second)
 			freeaddrinfo(it->second);
 	}
-	if (access("tempo.bin", F_OK) == 0)
-		std::remove("tempo.bin");
+	for (vector<Request>::iterator it = _req.begin(); it != _req.end(); it++)
+		it->killtmp();
 }

@@ -4,7 +4,7 @@
 #include "webconfig.hpp"
 #include "minireq.hpp"
 
-#define MAX_IN_MEMORY 10 * 1024 * 1024
+// #define MAX_IN_MEMORY 10 * 1024 * 1024
 
 class Request
 {
@@ -37,7 +37,7 @@ class Request
 
 		int					_fdin;
 		int					_fdout;
-		// static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
+		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
@@ -91,6 +91,8 @@ class Request
 		void setToSend(string);
 		void sizeSent(int);
 		void setCode(int);
+		void setFdout(int fd);
+		void setCgiComplete(bool cc);
 		void foundChunk();
 		void setHeaderEnd(size_t);
 	
