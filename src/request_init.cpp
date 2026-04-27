@@ -13,7 +13,7 @@ int Request::printRequest()
 		it++;
 	}
 	// cout << _body << endl << endl;
-	return 0;
+	return (0);
 }
 
 int Request::isvalid() const
@@ -32,7 +32,7 @@ int Request::isvalid() const
 	if (_HTTPVersion != "HTTP/1.0" && _HTTPVersion != "HTTP/1.1")
 		return (cout << "VERSION ERROR\n", 400);
 
-	return 0;
+	return (0);
 }
 
 void Request::complete()
@@ -43,27 +43,27 @@ void Request::complete()
 /// GETTERS
 const string& Request::getMethod()
 {
-	return _method;
+	return (_method);
 }
 
 const string& Request::getPath()
 {
-	return _path;
+	return (_path);
 }
 
 const string& Request::getHTTPVersion()
 {
-	return _HTTPVersion;
+	return (_HTTPVersion);
 }
 
 const map<string, string>& Request::getHeaders()
 {
-	return _headers;
+	return (_headers);
 }
 
 const map<string, string>& Request::getCookies()
 {
-	return _cookies;
+	return (_cookies);
 }
 
 const string& Request::getBody()
@@ -71,40 +71,40 @@ const string& Request::getBody()
 	if (_mnreq.empty())
 	{
 		cout << "bigreq = " << _body.size() << endl;
-		return _body;
+		return (_body);
 	}
 	cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
-	return _mnreq[0].getBody();
+	return (_mnreq[0].getBody());
 }
 
 pollfd& Request::getSock()
 {
-	return _sock;
+	return (_sock);
 }
 
 string& Request::getBuff()
 {
-	return _buff;
+	return (_buff);
 }
 
 string& Request::getToSend()
 {
-	return _toSend;
+	return (_toSend);
 }
 
 size_t Request::getSentSize()
 {
-	return _sentSize;
+	return (_sentSize);
 }
 
 size_t Request::getBodySize()
 {
-	return _bodySize;
+	return (_bodySize);
 }
 
 size_t Request::getCurBodySize()
 {
-	return _curBodySize;
+	return (_curBodySize);
 }
 
 size_t Request::getHeaderEnd()
@@ -114,17 +114,17 @@ size_t Request::getHeaderEnd()
 
 bool Request::isComplete()
 {
-	return _isComplete;
+	return (_isComplete);
 }
 
 bool Request::isChunk()
 {
-	return _chunked;
+	return (_chunked);
 }
 
 int Request::getCode()
 {
-	return _code;
+	return (_code);
 }
 
 int Request::getFd()
@@ -184,8 +184,8 @@ void Request::killtmp()
 static int	roulette(void)
 {
 	int	static	hehe = 0;
-    srand(static_cast<unsigned>(time(0) + hehe));
-    hehe += 1;
+	srand(static_cast<unsigned>(time(0) + hehe));
+	hehe += 1;
 	if (hehe >= 10000)
 		hehe = 0;
 	return ((rand()));

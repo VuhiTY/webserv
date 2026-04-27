@@ -51,33 +51,33 @@ string find_attribute(string list, string tofind)
 int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
 {
 	ext = ".png";
-    if (filename.empty())
-    {
-        ostringstream timestamp;
-        timestamp << static_cast<unsigned>(time(0));
-        filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
-    }
-    string path;
-    if (!creation.empty())
-        filename = creation;
-    path = filename + ext;
-    int i = 1;
-    while (!access(path.c_str(), F_OK) && creation.empty())
-    {
-        path.clear();
-        ostringstream num;
-        num << "(" << i++ << ")";
-        path = filename + num.str() + ext;
-    } // if upload name already exist, adds a (copie++) and tries again
+	if (filename.empty())
+	{
+		ostringstream timestamp;
+		timestamp << static_cast<unsigned>(time(0));
+		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
+	}
+	string path;
+	if (!creation.empty())
+		filename = creation;
+	path = filename + ext;
+	int i = 1;
+	while (!access(path.c_str(), F_OK) && creation.empty())
+	{
+		path.clear();
+		ostringstream num;
+		num << "(" << i++ << ")";
+		path = filename + num.str() + ext;
+	} // if upload name already exist, adds a (copie++) and tries again
 
-    cout << "writing POST in " << path << endl;
-    std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
-    if (!new_file.is_open())
-        return 500;
-    new_file.write(file_data.data(), file_data.size());
-    new_file.close();
-    creation = path;
-    return (201);
+	cout << "writing POST in " << path << endl;
+	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
+	if (!new_file.is_open())
+		return 500;
+	new_file.write(file_data.data(), file_data.size());
+	new_file.close();
+	creation = path;
+	return (201);
 }
 
 int webserv::handlePOSTmultipart(string type, string body, string& creation)

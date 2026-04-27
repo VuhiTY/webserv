@@ -4,9 +4,9 @@
 
 static void	freeCharArray(char** arr)
 {
-    for (size_t i = 0; arr[i] != NULL; i++)
-        delete[] arr[i];
-    delete[] arr;
+	for (size_t i = 0; arr[i] != NULL; i++)
+		delete[] arr[i];
+	delete[] arr;
 }
 
 static char	*toEnv(string s1, string s2, bool handla)
@@ -23,9 +23,9 @@ static char	*toEnv(string s1, string s2, bool handla)
 		s = "HTTP_" + s1 + "=" + s2;
 	else
 		s = s1 + "=" + s2;
-    char *result = new char[s.size() + 1];
-    std::strcpy(result, s.c_str());
-    return result;
+	char *result = new char[s.size() + 1];
+	std::strcpy(result, s.c_str());
+	return result;
 }
 
 char	**Request::envpmaker(string retpath, bool handla)

@@ -3,7 +3,7 @@
 Minireq::Minireq() : _state(0), _header(0), _mode(0), _mem(0), _fd(-1)
 {
 	/*string file = "Data/database/sus.png";
-    _fd = open(file.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);*/
+	_fd = open(file.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);*/
 }
 Minireq::Minireq(const Minireq& m) : _state(m._state), _header(m._header), _mode(m._mode), _headers(m._headers), _id(m._id), _body(m._body), _zo(m._zo), _tt(m._tt), _key(m._key), _mem(m._mem), _fd(m._fd) {}
 Minireq::~Minireq()

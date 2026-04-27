@@ -40,6 +40,8 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request&);
+		int		handleRequestsCgi(Request& req);
+		int		handleRequestsCode(Request& req, int retbody);
 		string 	contentGen(string, int, Request);
 		void	timeout();
 
