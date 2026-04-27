@@ -6,17 +6,20 @@ class Minireq
 {
 	private:
 
+		string				_id;
 		bool				_state;
 		bool				_header;
 		bool				_mode;
 		map<string, string>	_headers;
-		string				_id;
+		string				_ext;
 		string				_body;
 		string				_zo;
 		string				_tt;
 		string				_key;
 		size_t				_mem;
 		int					_fd;
+
+		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 	public:
 
@@ -38,7 +41,7 @@ class Minireq
 		void				append(char);
 
 		// constructors
-		Minireq();
+		Minireq(string);
 		Minireq(const Minireq&);
 		~Minireq();
 

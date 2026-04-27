@@ -125,7 +125,7 @@ int Request::multiparse(char c)
 
 		//activate new minireq
 		multipar = true ;
-		Minireq a;
+		Minireq a(_id);
 		_mnreq.push_back(a);
 		return (0);
 	}
