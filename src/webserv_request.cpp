@@ -95,6 +95,7 @@ int webserv::handleRequests(Request& req)
 			}
 			// Convert to string
 			req.setToSend(content);
+			req.killtmp();
 		}
 		// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 		int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
@@ -111,6 +112,7 @@ int webserv::handleRequests(Request& req)
 		req.sizeSent(wr);
 		return (0);
 	}
+	req.killtmp();
 	if (req.getCode() >= 400)
 		return (onSendErr(retbody, req));
 	else if (req.getCode() >= 200)

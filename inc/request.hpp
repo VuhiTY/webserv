@@ -75,6 +75,7 @@ class Request
 		string& getBuff();
 		pollfd& getSock();
 		int getCode();
+		int getFd();
 		bool isChunk();
 
 		// setters
@@ -85,6 +86,7 @@ class Request
 		void setHeaderEnd(size_t);
 	
 		// member functions
+		void killtmp();
 		int printRequest();
 		int isvalid() const;
 		bool isComplete();
@@ -110,4 +112,5 @@ class Request
 		// constructors
 		Request();
 		Request(pollfd sock);
+		~Request();
 };

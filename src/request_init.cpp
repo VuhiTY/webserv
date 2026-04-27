@@ -70,7 +70,7 @@ const string& Request::getBody()
 {
 	if (_mnreq.empty())
 	{
-		cout << "bigreq" << endl;
+		cout << "bigreq = " << _body.size() << endl;
 		return _body;
 	}
 	cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
@@ -127,6 +127,18 @@ int Request::getCode()
 	return _code;
 }
 
+int Request::getFd()
+{
+	if (_fd > 1)
+	{
+		write(_fd, _body.c_str(), _body.size());
+		_body.erase(0, _body.size());
+		close(_fd);
+		_fd = open(_id.c_str(), O_RDONLY);
+	}
+	return _fd;
+}
+
 void Request::setToSend(string str)
 {
 	_toSend = str;
@@ -158,6 +170,14 @@ void Request::setHeaderEnd(size_t headerEnd)
 	_headerEnd = headerEnd;
 }
 
+void Request::killtmp()
+{
+	if (_fd > 1)
+	{
+		std::remove(_id.c_str());
+	}
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 // Request::Request() {}
@@ -183,7 +203,10 @@ Request::Request(pollfd sock)
 	multipar = false;
 	multiparseend = false;
 
+	_id = "Data/database/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		_id.push_back(characters[roulette() % characters.size()]);
 }
+
+Request::~Request() {}
