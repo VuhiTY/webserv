@@ -19,7 +19,7 @@ static int l = -1;
 
 int webserv::handleRequestsCgi(Request& req)
 {
-	bool print = true;
+	bool print = false;
 	string content;
 	if (req.getSentSize() == 0)
 		req.setFdout(open(req.getIdout().c_str(), O_RDONLY));

@@ -18,7 +18,7 @@ int Request::printRequest()
 
 int Request::isvalid() const
 {
-	// cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
+	//cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
 	// hard code
 	/*if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
 		return 1;*/
@@ -70,10 +70,10 @@ const string& Request::getBody()
 {
 	if (_mnreq.empty())
 	{
-		cout << "bigreq = " << _body.size() << endl;
+		//cout << "bigreq = " << _body.size() << endl;
 		return (_body);
 	}
-	cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
+	//cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
 	return (_mnreq[0].getBody());
 }
 
@@ -137,6 +137,11 @@ bool	Request::isCgiComplete()
 	return (_cgiComplete);
 }
 
+bool Request::isMultipart()
+{
+	return (_multipart);
+}
+
 int Request::getCode()
 {
 	return (_code);
@@ -150,6 +155,11 @@ int Request::getFdin()
 int Request::getFdout()
 {
 	return (_fdout);
+}
+
+vector<Minireq>& Request::getMinireq()
+{
+	return (_mnreq);
 }
 
 int Request::getFd()
@@ -247,7 +257,7 @@ Request::Request(pollfd sock)
 	multipar = false;
 	multiparseend = false;
 
-	_idin = "Data/database/";
+	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		_idin.push_back(characters[roulette() % characters.size()]);

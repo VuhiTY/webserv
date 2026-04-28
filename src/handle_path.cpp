@@ -190,7 +190,7 @@ int webserv::handlePATH(Request req, int &retbody)
 			_location = abs_rel(_location, "../");
 			creation = "Data/users/pfp/" + my_user->getName();
 			code = handlePOST(req, creation);
-			if (!creation.empty() && my_user)
+			if (code == 201 && my_user)
 			{
 				my_user->addToInfo("pfp", creation);
 				my_user->save();

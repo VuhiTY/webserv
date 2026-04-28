@@ -24,6 +24,10 @@
 				"Listing": true,
 				"Upload": false
 			},
+			"/stay_here":
+			{
+				"Method": ["NONELOL"]
+			},
 			"/":
 			{
 				"Method": ["GET", "POST", "DELETE"],

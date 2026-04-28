@@ -62,6 +62,7 @@ void Request::HTTParse()
 	{
 		if (find_attribute(fulltype, "") == "multipart/form-data")
 			_multipart = true;
+		//_multipart = false;
 	}
 	if (_multipart)
 	{

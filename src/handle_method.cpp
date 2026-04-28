@@ -48,9 +48,10 @@ string find_attribute(string list, string tofind)
 	return (ret);
 }
 
-int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
+int webserv::handlePOSTwrite(Minireq& mnr, string& creation)
 {
-	ext = ".png";
+	string filename = abs_rel(redirect, "./" + mnr.getFilename());
+	string ext = mnr.getExt();
 	if (filename.empty())
 	{
 		ostringstream timestamp;
@@ -70,7 +71,37 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 		path = filename + num.str() + ext;
 	} // if upload name already exist, adds a (copie++) and tries again
 
-	cout << "writing POST in " << path << endl;
+	//cout << "writing POST in " << path << endl;
+	int err = std::rename(mnr.getId().c_str(), path.c_str());
+	if (err != 0)
+		return (500);
+	creation = path;
+	return (201);
+}
+
+int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
+{
+	//ext = ".png";
+	if (filename.empty())
+	{
+		ostringstream timestamp;
+		timestamp << static_cast<unsigned>(time(0));
+		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
+	}
+	string path;
+	if (!creation.empty())
+		filename = creation;
+	path = filename + ext;
+	int i = 1;
+	while (!access(path.c_str(), F_OK) && creation.empty())
+	{
+		path.clear();
+		ostringstream num;
+		num << "(" << i++ << ")";
+		path = filename + num.str() + ext;
+	} // if upload name already exist, adds a (copie++) and tries again
+
+	//cout << "writing POST in " << path << endl;
 	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
 	if (!new_file.is_open())
 		return 500;
@@ -80,130 +111,13 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 	return (201);
 }
 
-int webserv::handlePOSTmultipart(string type, string body, string& creation)
-{
-	bool print = false;
-	if (type.empty() || body.empty())
-		return (cout << "emptybody" << endl, 400);
-
-	// finds the boundary for a multipart form data
-	string key = "boundary=";
-	size_t boundary_start = type.find(key);
-	if (boundary_start == string::npos)
-		return (401);
-	boundary_start += key.size();
-	size_t boundary_end = type.find(";", boundary_start);
-	if (boundary_end == string::npos)
-		boundary_end = type.size();
-	if (boundary_end - boundary_start < 1)
-		return (400);
-	string boundary = "--" + type.substr(boundary_start, boundary_end - boundary_start);
-	if (print)
-		cout << "'" << boundary << "'" << endl;
-	string creasave = creation;
-
-	// read through all subrequests
-	boundary_start = body.find(boundary);
-	size_t boundary_last = body.find(boundary + "--", boundary_start + 1);
-	if (boundary_start == string::npos || boundary_last == string::npos)
-		return (400);
-	boundary_end = body.find(boundary, boundary_start + 1);
-	int wrote = 0;
-	while (boundary_end != string::npos)
-	{
-		// extract subrequest headers
-		if (print)
-			cout << "SUBREQUEST" << endl;
-		string sub = body.substr(boundary_start + boundary.size(), boundary_end - (boundary_start + boundary.size()));
-		size_t header_end = sub.find("\r\n\r\n");
-		if (header_end == string::npos)
-			continue;
-		string subheader = sub.substr(0, header_end);
-		if (subheader.size() >= 2 && subheader.substr(0, 2) == "\r\n")
-			subheader.erase(0, 2);
-		map<string, string> headers;
-		string key;
-		int mode = 0;
-		for (size_t i = 0; i < subheader.size(); i++)
-		{
-			if (i + 1 < subheader.size() && subheader[i] == '\r' && subheader[i + 1] == '\n')
-			{
-				if (print && !key.empty())
-					cout << "'" << key << "' : '" << headers[key] << "'" << endl;
-				mode = 0;
-				key.clear();
-				i++;
-			}
-			if (subheader[i] == ':')
-				mode = 1;
-			if (subheader[i] == ':' || std::isspace(subheader[i]))
-				continue;
-			if (!mode)
-				key.push_back(subheader[i]);
-			else if (!key.empty())
-				headers[key].push_back(subheader[i]);
-		}
-
-		// parse subrequest headers -> filename + extension
-		string filename;
-		string extension = creaExt(headers["Content-Type"]); // default to .bin
-		string holder = headers["Content-Disposition"];
-		if (!holder.empty())
-		{
-			filename = find_attribute(holder, "filename");
-			string found_ext = getExtension(filename);
-			if (found_ext != "noext")
-			{
-				filename = filename.substr(0, filename.find(found_ext));
-				extension = found_ext;
-			}
-			if (!filename.empty())
-				filename = abs_rel(redirect, "./" + filename);
-		}
-		if (print)
-			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
-
-		// upload subrequest
-		creation = creasave;
-		string subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
-		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
-			subbody.erase(subbody.size() - 2, 2);
-		if (!subbody.empty() && handlePOSTwrite(filename, extension, subbody, creation) == 201)
-			wrote = 1;
-
-		// repeat
-		boundary_start = boundary_end;
-		boundary_end = body.find(boundary, boundary_start + 1);
-	}
-	return (200 + wrote);
-}
-
 int webserv::handlePOST(Request req, string& creation)
 {
 	bool print = false;
 	if (print)
 		req.printRequest();
-	string type, fulltype, contentlength, bd(req.getBody());
 	map<string, string>	gotHeads = req.getHeaders();
-	stringstream ss;
-	size_t	cl = bd.size();
-	contentlength = map_find(gotHeads, "Content-Length", "");
-	if (!contentlength.empty())
-	{
-		ss << contentlength;
-		ss >> cl;
-	}
-	bool thrust = false;
-	if (_settings.find("ClientMaxBodySize") && _settings["ClientMaxBodySize"].getNum() < cl)
-	{
-		return (413);
-		thrust = true;
-		cl = _settings["ClientMaxBodySize"].getNum();
-	}
-	if (!bd.empty() && cl < bd.size())
-		bd = bd.substr(0, cl);
-	if (bd.empty() || cl == 0)
-		return (204);
+	string type, fulltype, contentlength;
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
 		return (cout << "fulltype" << endl, 415);
@@ -214,14 +128,41 @@ int webserv::handlePOST(Request req, string& creation)
 	if (print)
 		cout << "type found -> '" << type << "' -> " << ext << endl;
 	int code = 415; // default to unsupported media type
-	/*if (cl > 0 && type == "multipart/form-data")
-		code = handlePOSTmultipart(fulltype, bd, creation);
-	else*/ if (cl > 0 && !type.empty())
-		code = handlePOSTwrite("", ext, bd, creation);
-	else
+	if (req.isMultipart())
+	{
+		//cycle through minireq and print each
+		string save = creation;
+		vector<Minireq> mnr = req.getMinireq();
+		for (vector<Minireq>::iterator it = mnr.begin(); it != mnr.end(); it++)
+		{
+			creation = save;
+			//code = handlePOSTmultipart(fulltype, bd, creation);
+			if (_settings.find("ClientMaxBodySize") && it->size() > _settings["ClientMaxBodySize"].getNum())
+			{
+				code = 413;
+				continue ;
+			}
+			if (it->size() == 0)
+			{
+				code = 204;
+				continue ;
+			}
+			string bd(it->getBody());
+			if (bd.empty())
+				code = handlePOSTwrite(*it, creation);
+			else
+				code = handlePOSTwrite(abs_rel(redirect, "./" + it->getFilename()), it->getExt(), it->getBody(), creation);
+		}
+		return (code);
+	}
+	if (req.getFdin() != -1)// ADD BACK AFTER MERGE PLS
 		return (415);
-	if (thrust && code < 300)
-		return (206);
+	string bd(req.getBody());
+	if (_settings.find("ClientMaxBodySize") && bd.size() > _settings["ClientMaxBodySize"].getNum())
+		return (413);
+	if (bd.empty())
+		return (204);
+	code = handlePOSTwrite("", ext, bd, creation);
 	return (code);
 }
 

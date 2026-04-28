@@ -72,6 +72,7 @@ class Request
 		const map<string, string>& getHeaders();
 		const map<string, string>& getCookies();
 		const string& getBody();
+		vector<Minireq>& getMinireq();
 		string& getToSend();
 		size_t	getSentSize();
 		size_t	getHeaderEnd();
@@ -86,6 +87,7 @@ class Request
 		string&	getIdin();
 		string&	getIdout();
 		bool	isChunk();
+		bool	isMultipart();
 		bool	isCgiComplete();
 		// setters
 		void setToSend(string);
@@ -107,7 +109,7 @@ class Request
 		void append(string , size_t, size_t);
 		//void	parseContentLengthBody(const char* buf, size_t size);
 		//void	parseChunkedBody(const char* buf, size_t size);
-		int miniparse(char c);
+		//int miniparse(char c);
 		int multiparse(char c);
 		int parseChunked();
 		// int handleGET();

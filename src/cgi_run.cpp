@@ -66,7 +66,6 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 	int in_pipe[2];
 	if (_fdin > 1)
 	{
-		cout << "used tempbody0" << endl;
 		in_pipe[0] = getFd();
 		in_pipe[1] = -1;
 	}

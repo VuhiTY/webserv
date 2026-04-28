@@ -109,30 +109,36 @@ int Request::multiparse(char c)
 		bdend.erase(0, 1);
 	}
 	if (tocmp.size() > boundary.size())
+	{
+		zo += tocmp[0];
 		tocmp.erase(0, 1);
+		if (zo.size() > 4)
+			zo.erase(0,1);
+	}
 	else
 		return (0);
 	if (bdend == "--" && tocmp == boundary)//ignore whatever follows
 	{
 		multiparseend = true;
+		//cout << "hit";
 		return (0);
 	}
 	if (tocmp == boundary)
 	{
-		tocmp.erase(0, boundary.size() - 1);
-		tocmp += bdend;
-		bdend.clear();
+		tocmp.erase(0, boundary.size());
+		/*tocmp += bdend;
+		bdend.clear();*/
 
 		//activate new minireq
 		multipar = true ;
-		Minireq a;
+		std::stringstream ss(_hex);
+		ss << "_" << _mnreq.size();
+		Minireq a(ss.str());
 		_mnreq.push_back(a);
 		return (0);
 	}
 	if (multipar && !_mnreq.empty())
-	{
-		_mnreq[0].miniparse(tocmp[0]);
-	}
+		_mnreq[0].miniparse(zo[0]);
 	return (0);
 }
 
