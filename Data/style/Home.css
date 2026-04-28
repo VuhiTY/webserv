@@ -1,10 +1,10 @@
 :root {
-    --post-color: #4CAF50;
+	--post-color: #4CAF50;
 	--submit-color: #27672a;
-    --get-color: #2196F3;
-    --delete-color: #E53935;
+	--get-color: #2196F3;
+	--delete-color: #E53935;
 
-    --text-color: white;
+	--text-color: white;
 	--bg-color:  rgb(255, 221, 161);
 	--bgbg-color:  rgb(255, 241, 181);
 	--mode-color: rgb(255, 100, 144);
@@ -12,12 +12,12 @@
 }
 
 body.dark {
-    --post-color: #27672a;
-    --submit-color: #4CAF50;
-    --get-color: #0f5099;
-    --delete-color: #981818;
+	--post-color: #27672a;
+	--submit-color: #4CAF50;
+	--get-color: #0f5099;
+	--delete-color: #981818;
 
-    --text-color: #f5f5f5;
+	--text-color: #f5f5f5;
 	--bg-color:  rgb(47, 0, 81);
 	--bgbg-color:  rgb(67, 20, 101);
 	--mode-color: rgb(166, 117, 173);
@@ -26,11 +26,11 @@ body.dark {
 
 body {
 	background-color: var(--bg-color);
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* vertical center */
-    align-items: center;     /* horizontal center */
-    min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: center; /* vertical center */
+	align-items: center;     /* horizontal center */
+	min-height: 100vh;
 	transition: background 0.3s, color 0.3s;
 }
 
@@ -41,33 +41,33 @@ body {
 }
 
 .theme-switch {
-    width: 60px;
-    height: 30px;
-    background: #ccc;
-    border-radius: 30px;
-    position: relative;
-    cursor: pointer;
-    transition: background 0.3s;
+	width: 60px;
+	height: 30px;
+	background: #ccc;
+	border-radius: 30px;
+	position: relative;
+	cursor: pointer;
+	transition: background 0.3s;
 }
 
 .switch-knob {
-    width: 30px;
-    height: 30px;
-    background: white;
-    border-radius: 50%;
-    position: absolute;
-    left: 0;
-    top: 0;
-    transition: transform 0.3s;
+	width: 30px;
+	height: 30px;
+	background: white;
+	border-radius: 50%;
+	position: absolute;
+	left: 0;
+	top: 0;
+	transition: transform 0.3s;
 }
 
 /* Dark mode */
 body.dark .theme-switch {
-    background: #444;
+	background: #444;
 }
 
 body.dark .switch-knob {
-    transform: translateX(30px);
+	transform: translateX(30px);
 }
 
 .miniprofile {
@@ -78,11 +78,11 @@ body.dark .switch-knob {
 .methods, .locked {
 	text-align: center;
 	margin: 5px auto;
-    border-collapse: collapse;
+	border-collapse: collapse;
 }
 
 .methods td {
-    padding: 20px;
+	padding: 20px;
 }
 
 .post-form {
@@ -268,89 +268,89 @@ a:hover {
 /* ===== SECTION PFP (locked) ===== */
 
 .locked {
-    margin: 20px auto;
-    text-align: center;
+	margin: 20px auto;
+	text-align: center;
 }
 
 .private {
-    display: inline-block;
-    background: var(--bgbg-color);
-    border-radius: 16px;
-    padding: 20px 30px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-    transition: background 0.3s;
+	display: inline-block;
+	background: var(--bgbg-color);
+	border-radius: 16px;
+	padding: 20px 30px;
+	box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+	transition: background 0.3s;
 }
 
 .private .methods {
-    background: transparent;
-    box-shadow: none;
-    margin: 0;
+	background: transparent;
+	box-shadow: none;
+	margin: 0;
 }
 
 .private .methods td {
-    padding: 12px;
+	padding: 12px;
 }
 
 /* Les trois boutons PFP : plus petits que les boutons publics */
 .private .post-form {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%; /* cercle, cohérent avec la .pfp ronde */
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+	width: 100px;
+	height: 100px;
+	border-radius: 50%; /* cercle, cohérent avec la .pfp ronde */
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .private .post {
-    border-radius: 50%;
-    font-size: 18px;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+	border-radius: 50%;
+	font-size: 18px;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .private .post-submit {
-    width: 100%;
-    height: 36px;
-    font-size: 12px;
-    border-bottom-left-radius: 50px;
-    border-bottom-right-radius: 50px;
+	width: 100%;
+	height: 36px;
+	font-size: 12px;
+	border-bottom-left-radius: 50px;
+	border-bottom-right-radius: 50px;
 }
 
 .private .get,
 .private .delete {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    font-size: 18px;
-    filter: none;
-    opacity: 1;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+	width: 100px;
+	height: 100px;
+	border-radius: 50%;
+	font-size: 18px;
+	filter: none;
+	opacity: 1;
+	cursor: pointer;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .private .post:hover,
 .private .post-form:hover,
 .private .get:hover,
 .private .delete:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+	transform: scale(1.05);
+	box-shadow: 0 0 15px rgba(0,0,0,0.3);
 }
 
 .private .delete:active {
-    transform: scale(0.97);
+	transform: scale(0.97);
 }
 
 .private .get a,
 .private .get label {
-    color: var(--text-color);
-    text-decoration: none;
+	color: var(--text-color);
+	text-decoration: none;
 }
 
 /* Label/titre au-dessus de la section */
 .private::before {
-    content: "Profil picture";
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--mode-color);
-    margin-bottom: 14px;
+	content: "Profil picture";
+	display: block;
+	font-size: 13px;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--mode-color);
+	margin-bottom: 14px;
 }
