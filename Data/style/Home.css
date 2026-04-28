@@ -264,3 +264,93 @@ a:hover {
 
 	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
+
+/* ===== SECTION PFP (locked) ===== */
+
+.locked {
+    margin: 20px auto;
+    text-align: center;
+}
+
+.private {
+    display: inline-block;
+    background: var(--bgbg-color);
+    border-radius: 16px;
+    padding: 20px 30px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    transition: background 0.3s;
+}
+
+.private .methods {
+    background: transparent;
+    box-shadow: none;
+    margin: 0;
+}
+
+.private .methods td {
+    padding: 12px;
+}
+
+/* Les trois boutons PFP : plus petits que les boutons publics */
+.private .post-form {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%; /* cercle, cohérent avec la .pfp ronde */
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.private .post {
+    border-radius: 50%;
+    font-size: 18px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.private .post-submit {
+    width: 100%;
+    height: 36px;
+    font-size: 12px;
+    border-bottom-left-radius: 50px;
+    border-bottom-right-radius: 50px;
+}
+
+.private .get,
+.private .delete {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    font-size: 18px;
+    filter: none;
+    opacity: 1;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.private .post:hover,
+.private .post-form:hover,
+.private .get:hover,
+.private .delete:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+}
+
+.private .delete:active {
+    transform: scale(0.97);
+}
+
+.private .get a,
+.private .get label {
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+/* Label/titre au-dessus de la section */
+.private::before {
+    content: "Profil picture";
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mode-color);
+    margin-bottom: 14px;
+}
