@@ -4,9 +4,9 @@
 
 static void	freeCharArray(char** arr)
 {
-    for (size_t i = 0; arr[i] != NULL; i++)
-        delete[] arr[i];
-    delete[] arr;
+	for (size_t i = 0; arr[i] != NULL; i++)
+		delete[] arr[i];
+	delete[] arr;
 }
 
 static char	*toEnv(string s1, string s2, bool handla)
@@ -23,9 +23,9 @@ static char	*toEnv(string s1, string s2, bool handla)
 		s = "HTTP_" + s1 + "=" + s2;
 	else
 		s = s1 + "=" + s2;
-    char *result = new char[s.size() + 1];
-    std::strcpy(result, s.c_str());
-    return result;
+	char *result = new char[s.size() + 1];
+	std::strcpy(result, s.c_str());
+	return result;
 }
 
 char	**Request::envpmaker(string retpath, bool handla)
@@ -59,21 +59,29 @@ char	**Request::envpmaker(string retpath, bool handla)
 pid_t	Request::execPy(int socket, string& retpath, string handla)
 {
 	(void)socket;
-	int in_pipe[2];
-	int fd = 1;
+	int fd_out = 1;
 	string path = retpath;
-	string tempfile = "tempo.bin";
+	string tempfile = _idout;
 	retpath = tempfile;
-	pipe(in_pipe);
+	int in_pipe[2];
+	if (_fdin > 1)
+	{
+		in_pipe[0] = getFd();
+		in_pipe[1] = -1;
+	}
+	else
+		pipe(in_pipe);
+
 	pid_t pid = fork();
 	if (pid == 0)
 	{
 		std::string().swap(_body);
-		fd = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		fd_out = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
-		dup2(fd, STDOUT_FILENO);
-		close(fd);
-		close(in_pipe[1]);
+		dup2(fd_out, STDOUT_FILENO);
+		close(fd_out);
+		if (in_pipe[1] > 1)
+			close(in_pipe[1]);
 		char **envp = envpmaker(path, handla != "");
 		if (handla != "")
 		{
@@ -92,16 +100,19 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 			};
 			execve(path.c_str(), argv, envp);
 		}
-		strerror(errno);
+		std::cerr << strerror(errno) << std::endl;
 		freeCharArray(envp);
 		exit(1);
 	}
 	else
 	{
 		close(in_pipe[0]);
-		write(in_pipe[1], _body.c_str(), _body.size());
-		std::string().swap(_body);
-		close(in_pipe[1]);
+		if (in_pipe[1] > 1)
+		{
+			write(in_pipe[1], _body.c_str(), _body.size());
+			std::string().swap(_body);
+			close(in_pipe[1]);
+		}
 	}
 
 	return pid;

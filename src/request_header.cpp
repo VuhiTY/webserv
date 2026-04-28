@@ -62,6 +62,7 @@ void Request::HTTParse()
 	{
 		if (find_attribute(fulltype, "") == "multipart/form-data")
 			_multipart = true;
+		//_multipart = false;
 	}
 	if (_multipart)
 	{
@@ -75,8 +76,9 @@ void Request::HTTParse()
 		size_t fboundary_end = fulltype.find(";", fboundary_start);
 		if (fboundary_end == string::npos)
 			fboundary_end = fulltype.size();
-		boundary = "--" + fulltype.substr(fboundary_start, fboundary_end - fboundary_start);
-		boundary_end = boundary;
+		boundary = fulltype.substr(fboundary_start, fboundary_end - fboundary_start);
+		boundary_end = boundary + "--";
+		boundary = boundary;
 	}
 }
 

@@ -174,56 +174,56 @@ int webserv::handlePATH(Request req, int &retbody)
 	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
 	else if (_path == "/Pfp")
-    {
-        if (method == "POST")
-        {
-            handleMETHOD(method, "POST");
-            User* my_user = session_user_exist();
-            if (my_user == NULL)
-            {
-                redirect = "Data/Login.html";
-                _location = "/Login";
-                return (handleGET(true));
-            }
-            if (!access(my_user->getPfp().c_str(), F_OK))
-                std::remove(my_user->getPfp().c_str());
-            _location = abs_rel(_location, "../");
-            creation = "Data/users/pfp/" + my_user->getName();
-            code = handlePOST(req, creation);
-            if (!creation.empty() && my_user)
-            {
-                my_user->addToInfo("pfp", creation);
-                my_user->save();
-            }
-            if (code >= 400)
-                return (code); // error
-            return (303);
-        }
-        else
-        {
-            User* my_user = session_user_exist();
-            if (my_user == NULL)
-            {
-                redirect = "Data/Login.html";
-                _location = "/Login";
-                return (handleGET(true));
-            }
-            if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
-                redirect = my_user->getPfp();
-            else
-            {
-                _location = abs_rel(_location, "../");
-                red = true;
-            }
-            if (method == "DELETE")
-            {
-                handleMETHOD(method, "DELETE");
-                if (my_user->delPfp() == 1)
-                    return (200);
-                my_user->save();
-            }
-        }
-    }
+	{
+		if (method == "POST")
+		{
+			handleMETHOD(method, "POST");
+			User* my_user = session_user_exist();
+			if (my_user == NULL)
+			{
+				redirect = "Data/Login.html";
+				_location = "/Login";
+				return (handleGET(true));
+			}
+			if (!access(my_user->getPfp().c_str(), F_OK))
+				std::remove(my_user->getPfp().c_str());
+			_location = abs_rel(_location, "../");
+			creation = "Data/users/pfp/" + my_user->getName();
+			code = handlePOST(req, creation);
+			if (code == 201 && my_user)
+			{
+				my_user->addToInfo("pfp", creation);
+				my_user->save();
+			}
+			if (code >= 400)
+				return (code); // error
+			return (303);
+		}
+		else
+		{
+			User* my_user = session_user_exist();
+			if (my_user == NULL)
+			{
+				redirect = "Data/Login.html";
+				_location = "/Login";
+				return (handleGET(true));
+			}
+			if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
+				redirect = my_user->getPfp();
+			else
+			{
+				_location = abs_rel(_location, "../");
+				red = true;
+			}
+			if (method == "DELETE")
+			{
+				handleMETHOD(method, "DELETE");
+				if (my_user->delPfp() == 1)
+					return (200);
+				my_user->save();
+			}
+		}
+	}
 
 	if (!handleMETHOD(method, _settings["Method"]))
 		return (500);

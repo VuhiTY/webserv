@@ -13,12 +13,12 @@ int Request::printRequest()
 		it++;
 	}
 	// cout << _body << endl << endl;
-	return 0;
+	return (0);
 }
 
 int Request::isvalid() const
 {
-	// cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
+	//cout << "'" << _method << "'\n'" << _path << "'\n'" << _HTTPVersion << "'" << endl;
 	// hard code
 	/*if (_method == "0" && (_path.empty() || _path == ".") && _HTTPVersion.empty())
 		return 1;*/
@@ -32,7 +32,7 @@ int Request::isvalid() const
 	if (_HTTPVersion != "HTTP/1.0" && _HTTPVersion != "HTTP/1.1")
 		return (cout << "VERSION ERROR\n", 400);
 
-	return 0;
+	return (0);
 }
 
 void Request::complete()
@@ -43,82 +43,135 @@ void Request::complete()
 /// GETTERS
 const string& Request::getMethod()
 {
-	return _method;
+	return (_method);
 }
 
 const string& Request::getPath()
 {
-	return _path;
+	return (_path);
 }
 
 const string& Request::getHTTPVersion()
 {
-	return _HTTPVersion;
+	return (_HTTPVersion);
 }
 
 const map<string, string>& Request::getHeaders()
 {
-	return _headers;
+	return (_headers);
 }
 
 const map<string, string>& Request::getCookies()
 {
-	return _cookies;
+	return (_cookies);
 }
 
 const string& Request::getBody()
 {
-	return _body;
+	if (_mnreq.empty())
+	{
+		//cout << "bigreq = " << _body.size() << endl;
+		return (_body);
+	}
+	//cout << _body.size() << " / minireq(" << _mnreq.size() << ")" << endl;
+	return (_mnreq[0].getBody());
 }
 
 pollfd& Request::getSock()
 {
-	return _sock;
+	return (_sock);
 }
 
 string& Request::getBuff()
 {
-	return _buff;
+	return (_buff);
 }
 
 string& Request::getToSend()
 {
-	return _toSend;
+	return (_toSend);
 }
 
-size_t Request::getSentSize()
+string& Request::getIdin()
 {
-	return _sentSize;
+	return (_idin);
 }
 
-size_t Request::getBodySize()
+string&	Request::getIdout()
 {
-	return _bodySize;
+	return (_idout);
 }
 
-size_t Request::getCurBodySize()
+size_t	Request::getSentSize()
 {
-	return _curBodySize;
+	return (_sentSize);
 }
 
-size_t Request::getHeaderEnd()
+size_t	Request::getBodySize()
+{
+	return (_bodySize);
+}
+
+size_t	Request::getCurBodySize()
+{
+	return (_curBodySize);
+}
+
+size_t	Request::getHeaderEnd()
 {
 	return (_headerEnd);
 }
 
-bool Request::isComplete()
+bool	Request::isComplete()
 {
-	return _isComplete;
+	return (_isComplete);
 }
 
-bool Request::isChunk()
+bool	Request::isChunk()
 {
-	return _chunked;
+	return (_chunked);
+}
+
+bool	Request::isCgiComplete()
+{
+	return (_cgiComplete);
+}
+
+bool Request::isMultipart()
+{
+	return (_multipart);
 }
 
 int Request::getCode()
 {
-	return _code;
+	return (_code);
+}
+
+int Request::getFdin()
+{
+	return (_fdin);
+}
+
+int Request::getFdout()
+{
+	return (_fdout);
+}
+
+vector<Minireq>& Request::getMinireq()
+{
+	return (_mnreq);
+}
+
+int Request::getFd()
+{
+	if (_fdin > 1)
+	{
+		write(_fdin, _body.c_str(), _body.size());
+		_body.erase(0, _body.size());
+		close(_fdin);
+		_fdin = open(_idin.c_str(), O_RDONLY);
+	}
+	return _fdin;
 }
 
 void Request::setToSend(string str)
@@ -134,6 +187,11 @@ void Request::sizeSent(int size)
 void Request::setCode(int code)
 {
 	_code = code;
+}
+
+void Request::setCgiComplete(bool cc)
+{
+	_cgiComplete = cc;
 }
 
 void Request::foundChunk()
@@ -152,14 +210,34 @@ void Request::setHeaderEnd(size_t headerEnd)
 	_headerEnd = headerEnd;
 }
 
+void	Request::setFdout(int fd)
+{
+	_fdout = fd;
+}
+
+void Request::killtmp()
+{
+	if (_fdin > 1)
+	{
+		std::remove(_idin.c_str());
+	}
+	if (_fdout > 1)
+	{
+		close(_fdout);
+		_fdout = -1;
+		if (access(_idout.c_str(), F_OK) == 0)
+			std::remove(_idout.c_str());
+	}
+}
+
 // ------------- CONSTRUCTORS & DESTRUCTORS ------------
 
 // Request::Request() {}
 static int	roulette(void)
 {
 	int	static	hehe = 0;
-    srand(static_cast<unsigned>(time(0) + hehe));
-    hehe += 1;
+	srand(static_cast<unsigned>(time(0) + hehe));
+	hehe += 1;
 	if (hehe >= 10000)
 		hehe = 0;
 	return ((rand()));
@@ -169,15 +247,22 @@ Request::Request(pollfd sock)
 	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0), _headerEnd(string::npos), _curBodySize(0), _bodySize(string::npos)
 {
 	_sock = sock;
-	_fd = -1;
+	_fdin = -1;
+	_fdout = -1;
 	_multipart = false;
 	_end = false;
 	_mode = 0;
+	_cgiComplete = false;
 
 	multipar = false;
 	multiparseend = false;
 
+	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
-		_id.push_back(characters[roulette() % characters.size()]);
+		_idin.push_back(characters[roulette() % characters.size()]);
+	_idout = _idin + "_1";
+	_idin += "_0";
 }
+
+Request::~Request() {}

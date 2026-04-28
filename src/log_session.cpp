@@ -3,8 +3,8 @@
 static int	roulette(void)
 {
 	int	static	hehe = 0;
-    srand(static_cast<unsigned>(time(0) + hehe));
-    hehe += 1;
+	srand(static_cast<unsigned>(time(0) + hehe));
+	hehe += 1;
 	if (hehe >= 10000)
 		hehe = 0;
 	return ((rand()));

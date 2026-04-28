@@ -200,11 +200,11 @@ static int accept(string::iterator& it, string::iterator& end, char c)
 static bool string_to_double(const string& s, double& value)
 {
 	errno = 0;
-    stringstream ss(s);
-    ss >> value;
-    if (errno == ERANGE || std::isinf(value))
-        return (0);
-    return (!ss.fail() && ss.eof());
+	stringstream ss(s);
+	ss >> value;
+	if (errno == ERANGE || std::isinf(value))
+		return (0);
+	return (!ss.fail() && ss.eof());
 }
 
 string	webconfig::is_str(string::iterator& it, string::iterator& end)

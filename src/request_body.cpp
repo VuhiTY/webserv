@@ -98,84 +98,48 @@
 	return (200 + wrote);
 }*/
 
-int Request::miniparse(char c)
-{
-	//string body;
-	if (header == 1)
-	{
-		_body += c;
-		return (0);
-	}
-	tt += c;
-	if (tt.size() > 2)
-	{
-		zo += tt[0];
-		tt.erase(0, 1);
-	}
-	if (zo.size() > 2)
-		zo.erase(0, 1);
-	if (tt == "\r\n")
-	{
-		mode = 0;
-		key.clear();
-		if (zo == "\r\n")
-			header = 1;//header end
-		return (0);
-	}
-	cout << c;
-	if (c == ':')
-		mode = 1;
-	if (std::isspace(c) || c == ':')
-		return (0);
-	if (mode == 0)
-		key += c;
-	else if (!key.empty())
-		headers[key] += c;
-	return (0);
-}
-
 int Request::multiparse(char c)
 {
-	bool print = false;
 	if (multiparseend == true)
 		return (0);
-	if (print && std::isprint(c))
-		cout << C::r << c << C::e;
-	tocmp += c;
+	bdend += c;
+	if (bdend.size() > 2)
+	{
+		tocmp += bdend[0];
+		bdend.erase(0, 1);
+	}
 	if (tocmp.size() > boundary.size())
 	{
-		if (print)
-			cout << "'" << tocmp << "'\n'" << boundary << "'" << endl;
-		bdend += tocmp[0];
+		zo += tocmp[0];
 		tocmp.erase(0, 1);
+		if (zo.size() > 4)
+			zo.erase(0,1);
 	}
-	if (bdend.size() > 2)
-		bdend.erase(0, 1);
-	if (bdend == "--" && tocmp == boundary_end)//ignore whatever follows
+	else
+		return (0);
+	if (bdend == "--" && tocmp == boundary)//ignore whatever follows
 	{
 		multiparseend = true;
+		//cout << "hit";
 		return (0);
 	}
 	if (tocmp == boundary)
 	{
-		header = 0;
-		mode = 0;
-		headers.clear();
-		key.clear();
-		zo.clear();//zero, one
-		tt.clear();//two, three
+		tocmp.erase(0, boundary.size());
+		/*tocmp += bdend;
+		bdend.clear();*/
+
 		//activate new minireq
 		multipar = true ;
-		cout << "multiactivate" << endl;
+		std::stringstream ss(_hex);
+		ss << "_" << _mnreq.size();
+		Minireq a(ss.str());
+		_mnreq.push_back(a);
 		return (0);
 	}
-	//if no active minireq
-	if (multipar)
-	{
-		miniparse(c);
-	}
+	if (multipar && !_mnreq.empty())
+		_mnreq[0].miniparse(zo[0]);
 	return (0);
-	//minireq.parse(c);
 }
 
 int Request::parseChunked()
@@ -253,18 +217,28 @@ void Request::append(char c)
 {
 	//receive string/char
 	//parse it for multipart-form-data
+	//_multipart = false;
 	if (_multipart)
 	{
 		multiparse(c);
 		return ;
 	}
 	//check for total body size
-	/*if (_body.size() > MAX_IN_MEMORY)
-		_fd = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (_fd > 1)
-		write(_fd, &c, 1);
-	else*/
+	if (_fdin <= 1 && _body.size() > MAX_IN_MEMORY)
+		_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (_fdin > 0 && _body.size() > MAX_IN_MEMORY)
+	{
+		write(_fdin, _body.c_str(), _body.size());
+		_body.erase(0, _body.size());
+		_body += c;
+		return ;
+	}
 	_body += c;
+	return ;
+	if (_fdin > 1)
+		write(_fdin, &c, 1);
+	else
+		_body += c;
 	//into file or body
 }
 

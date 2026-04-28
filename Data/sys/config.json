@@ -24,6 +24,10 @@
 				"Listing": true,
 				"Upload": false
 			},
+			"/stay_here":
+			{
+				"Method": ["NONELOL"]
+			},
 			"/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
@@ -90,11 +94,11 @@
 				"Cgi-Code": true
 			}
 		}
-  	},
+	},
 	"55000" :
 	{
 		"Home" : "Data/login.html"
-  	},
+	},
 	"56000" :
 	{
 		"Home" : "Data/Title.html"

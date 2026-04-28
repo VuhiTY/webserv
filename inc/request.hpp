@@ -2,13 +2,16 @@
 
 #include "include.h"
 #include "webconfig.hpp"
+#include "minireq.hpp"
+
+// #define MAX_IN_MEMORY 10 * 1024 * 1024
 
 class Request
 {
 	private:
-		string _method;
-		string _path;
-		string _HTTPVersion;
+		string				_method;
+		string				_path;
+		string				_HTTPVersion;
 
 		map<string, string>	_headers;
 		map<string, string>	_cookies;
@@ -17,6 +20,7 @@ class Request
 		bool				_isComplete;
 		bool				_chunked;
 		bool				_multipart;
+		bool				_cgiComplete;
 		string				_toSend;
 		size_t				_sentSize;
 		string				_buff;
@@ -26,10 +30,13 @@ class Request
 		size_t				_curBodySize;
 		size_t				_bodySize;
 		string				_fullheader;
-		string				_id;
+		string				_idin;
+		string				_idout;
 		pollfd 				_sock;
+		vector<Minireq>		_mnreq;
 
-		int					_fd;
+		int					_fdin;
+		int					_fdout;
 		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
@@ -54,6 +61,7 @@ class Request
 
 		bool multipar;
 		bool multiparseend;
+		string towrite;
 		string bdend, tocmp;
 		string boundary, boundary_end;
 
@@ -64,24 +72,34 @@ class Request
 		const map<string, string>& getHeaders();
 		const map<string, string>& getCookies();
 		const string& getBody();
+		vector<Minireq>& getMinireq();
 		string& getToSend();
-		size_t getSentSize();
-		size_t getHeaderEnd();
-		size_t getBodySize();
-		size_t getCurBodySize();
+		size_t	getSentSize();
+		size_t	getHeaderEnd();
+		size_t	getBodySize();
+		size_t	getCurBodySize();
 		string& getBuff();
 		pollfd& getSock();
-		int getCode();
-		bool isChunk();
-
+		int 	getCode();
+		int 	getFd();
+		int 	getFdin();
+		int 	getFdout();
+		string&	getIdin();
+		string&	getIdout();
+		bool	isChunk();
+		bool	isMultipart();
+		bool	isCgiComplete();
 		// setters
 		void setToSend(string);
 		void sizeSent(int);
 		void setCode(int);
+		void setFdout(int fd);
+		void setCgiComplete(bool cc);
 		void foundChunk();
 		void setHeaderEnd(size_t);
 	
 		// member functions
+		void killtmp();
 		int printRequest();
 		int isvalid() const;
 		bool isComplete();
@@ -91,7 +109,7 @@ class Request
 		void append(string , size_t, size_t);
 		//void	parseContentLengthBody(const char* buf, size_t size);
 		//void	parseChunkedBody(const char* buf, size_t size);
-		int miniparse(char c);
+		//int miniparse(char c);
 		int multiparse(char c);
 		int parseChunked();
 		// int handleGET();
@@ -107,4 +125,5 @@ class Request
 		// constructors
 		Request();
 		Request(pollfd sock);
+		~Request();
 };

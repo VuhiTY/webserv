@@ -45,61 +45,62 @@ int	webserv::onDisconnect() //remove socket from master[]
 void webserv::timeout()
 {
 	//return ;
-    time_t now = std::time(NULL);
-    map<int, time_t>::iterator it = _timeout.begin();
-    while (it != _timeout.end())
-    {
-        if (now - it->second <= FD_TIMEOUT)
-        {
-            ++it;
-            continue;
-        }
-        int fd = it->first;
-        // Vérifie si ce fd a déjà une Request active → skip (fix faux positifs keep-alive CGI)
-        bool already_handled = false;
-        for (vector<Request>::iterator reqit = _req.begin(); reqit != _req.end(); ++reqit)
-        {
-            if (reqit->getSock().fd == fd)
-            {
-                already_handled = true;
-                break;
-            }
-        }
-        if (!already_handled)
-        {
-            for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); ++it2)
-            {
-                if (it2->fd == fd)
-                {
-                    Request req(*it2);
-                    req.setCode(408);
-                    req.getSock().events |= POLLOUT;
-                    _req.push_back(req);
-                    it2->events |= POLLOUT;
-                    break;
-                }
-            }
-        }
+	time_t now = std::time(NULL);
+	map<int, time_t>::iterator it = _timeout.begin();
+	while (it != _timeout.end())
+	{
+		if (now - it->second <= FD_TIMEOUT)
+		{
+			++it;
+			continue;
+		}
+		int fd = it->first;
+		// Vérifie si ce fd a déjà une Request active → skip (fix faux positifs keep-alive CGI)
+		bool already_handled = false;
+		for (vector<Request>::iterator reqit = _req.begin(); reqit != _req.end(); ++reqit)
+		{
+			if (reqit->getSock().fd == fd)
+			{
+				already_handled = true;
+				break;
+			}
+		}
+		if (!already_handled)
+		{
+			for (vector<pollfd>::iterator it2 = m.begin(); it2 != m.end(); ++it2)
+			{
+				if (it2->fd == fd)
+				{
+					Request req(*it2);
+					req.setCode(408);
+					req.getSock().events |= POLLOUT;
+					_req.push_back(req);
+					it2->events |= POLLOUT;
+					break;
+				}
+			}
+		}
 
-        ++it;
-    }
+		++it;
+	}
 }
 
 int webserv::run_error_handling(short ev)
 {
-    if (ev == 0) //not me
-        return (1);
-    if (ev & (POLLERR | POLLNVAL))
-    {
-        cerr << "revents failed in run" << endl;
-        return (2);
-    }
-    if (ev & POLLHUP)
-    {
-        onDisconnect();
-        return (1);
-    }
-    return (0);
+	if (ev == 0) //not me
+		return (1);
+	if (ev & (POLLERR | POLLNVAL))
+	{
+		cerr << "revents failed in run" << endl;
+		onDisconnect();
+		return (1);
+	}
+	if (ev & POLLHUP)
+	{
+		onDisconnect();
+		return (1);
+	}
+	return (0);
 }
 
 int webserv::run_execution()
@@ -199,10 +200,10 @@ int webserv::run()
 			if (!_cgi.empty())
 				cgiCheck();
 			int st = run_error_handling(m[isock].revents);
-            if (st == 2)
-                return (1);
-            if (st == 1 || run_execution() == 1)
-                continue;
+			if (st == 2)
+				return (1);
+			if (st == 1 || run_execution() == 1)
+				continue;
 		//	timeout();
 		}
 		timeout();

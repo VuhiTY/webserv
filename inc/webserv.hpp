@@ -40,6 +40,9 @@ class webserv
 		int isock;
 
 		int 	handleRequests(Request&);
+		int		handleRequestsCgi(Request& req);
+		int		handleRequestsCode(Request& req, int retbody);
+		int		cgiRead(Request& req, string& c);
 		string 	contentGen(string, int, Request);
 		void	timeout();
 
@@ -66,8 +69,9 @@ class webserv
 		int 	executeMETHOD(Request, string, string&, bool);
 		int		handleGET(int);
 		int		handlePOST(Request, string&);
-		int 	handlePOSTmultipart(string, string, string&);
+		//int 	handlePOSTmultipart(string, string, string&);
 		int 	handlePOSTwrite(string, string, string, string&);
+		int		handlePOSTwrite(Minireq&, string&);
 		int		handleDELETE();
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
@@ -93,4 +97,7 @@ class webserv
 		class ExInvalidConfig : public std::exception { public :
 		const char *what() const throw()
 		{ return ("Error: config file is incompatible"); } };
+		class ExCgi : public std::exception { public :
+		const char *what() const throw()
+		{ return ("Error: invalid read on cgi"); } };
 };
