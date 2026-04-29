@@ -76,7 +76,7 @@ int webserv::handleRequestsCgi(Request& req)
 		cerr << "write error" << endl;
 	if (req.getSentSize() == 0 && print)
 		cout << C::b << "again " << wr << "/" << req.getToSend().size() << C::rgb(147, 255, 255) << " (" << l << ")\n" << C::e << endl;
-	if (req.isCgiComplete() == false/*wr < static_cast<int>(req.getToSend().size())*/) // change bool
+	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, req.getSentSize());
@@ -89,16 +89,24 @@ int webserv::handleRequestsCgi(Request& req)
 
 int webserv::handleRequestsCode(Request& req, int retbody)
 {
-	if (req.getCode() == 1)
-		return (1);
-	if (req.getCode() == 2)
-		return (handleRequestsCgi(req));
-	req.killtmp();
-	if (req.getCode() >= 400)
-		return (onSendErr(retbody, req));
-	else if (req.getCode() >= 200)
-		return (onSend(redirect, retbody, req));
-	else
+	try
+	{
+		if (req.getCode() == 1)
+			return (1);
+		if (req.getCode() == 2)
+			return (handleRequestsCgi(req));
+		req.killtmp();
+		if (req.getCode() >= 400)
+			return (onSendErr(retbody, req));
+		else if (req.getCode() >= 200)
+			return (onSend(redirect, retbody, req));
+		else
+		{
+			req.setCode(500);
+			return (onSendErr(retbody, req));
+		}
+	}
+	catch (...)
 	{
 		req.setCode(500);
 		return (onSendErr(retbody, req));
@@ -185,20 +193,6 @@ int	webserv::cgiRead(Request& req, string& c)
 	if (len < 16384)
 		req.setCgiComplete(true);
 	c.append(buffer, len);
-
-	// if (req.getHeaderEnd() == string::npos)
-	// {
-	// 	req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-	// 	if (req.getHeaderEnd() != string::npos)
-	// 		req.HTTParse();// parse headers pls
-	// }
-	// size_t headerEnd = req.getHeaderEnd();
-	// if (headerEnd != string::npos)// Header is complete, parse body progressively
-	// {
-	// 	if (req.getBodySize() != string::npos && req.getBodySize() == 0)
-	// 		return (req.complete(), 0);
-	// 	return(req.parseChunked());
-	// }
 	return (0);
 }
 
