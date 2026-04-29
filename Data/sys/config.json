@@ -92,6 +92,10 @@
 				"Cgi": true,
 				"Cgi-Handla": "/usr/bin/php-cgi",
 				"Cgi-Code": true
+			},
+			"/BigBomb":
+			{
+				"Method": ["GET", "HEAD"]
 			}
 		}
 	},

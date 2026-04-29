@@ -33,6 +33,7 @@ fclean:	clean
 sclean:	fclean
 	@$(RM) ./Data/database/upload_*
 	@find ./Data/database/ -mindepth 1 ! -name 'stay_here' -exec rm -rf {} +
+	@find ./Data/sys/memory/ -mindepth 1 ! -name 'stay_here' -exec rm -rf {} +
 	@echo "\033[1;31m🤠Even the baby uploads !!!!!!!!👶​\033[0m"
 
 leak: re

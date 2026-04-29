@@ -100,7 +100,7 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 			};
 			execve(path.c_str(), argv, envp);
 		}
-		std::cerr << strerror(errno) << std::endl;
+		std::cerr << "execve said:" << strerror(errno) << std::endl;
 		freeCharArray(envp);
 		exit(1);
 	}

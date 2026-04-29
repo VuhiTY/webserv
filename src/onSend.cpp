@@ -104,7 +104,7 @@ string	webserv::headerMaker(string x, size_t l, Request req)
 int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 {
 	// if (c == "408")
-	// 	cout << C::y1 << c << C::e << "\n\n";
+		cout << C::y1 << req.getCode() << C::e << "\n\n";
 	stringstream	ss;
 	ss << req.getCode();
 	string filename = "Data/errors_html/" + ss.str() + ".html";
@@ -117,6 +117,21 @@ int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 	}
 	if (req.getSentSize() == 0)
 		req.setToSend(contentGen(filename, retbody, req));
+	else
+	{
+		string content;
+		cout << C::v;
+		cgiRead(req, content);
+		cout << C::x;
+		std::stringstream ss;
+		ss << std::hex << content.size();
+		ss << "\r\n";
+		content.insert(0, ss.str());
+		content += "\r\n";
+		if (req.isCgiComplete() == true)
+			content += "0\r\n\r\n";
+		req.setToSend(req.getToSend() + content);
+	}
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
@@ -127,6 +142,7 @@ int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 		req.getToSend().erase(0, req.getSentSize());
 		return (1);
 	}
+	req.killtmp();
 	req.sizeSent(wr);
 	return (0);
 }
@@ -152,12 +168,14 @@ int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 	return (oss.str());
 }*/
 
-string webserv::contentGen(string file, int retbody, Request req)
+string webserv::contentGen(string file, int retbody, Request& req)
 {
 	size_t l = 0;
 	ostringstream oss;
 	string ext = getExtension(file);
-	req.setFdout(open(file.c_str(), O_RDONLY));
+	int fd = open(file.c_str(), O_RDONLY);
+	//cout << "fd = " << fd << ", filename = '" << file.c_str() << "'" << endl;
+	req.setFdout(fd);
 	string content;
 	if (retbody == true)
 	{
@@ -207,16 +225,17 @@ int	webserv::onSend(string file, int retbody, Request& req)
 		content += "\r\n";
 		if (req.isCgiComplete() == true)
 			content += "0\r\n\r\n";
-		req.setToSend(content);
+		req.setToSend(req.getToSend() + content);
 	}
-	cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
+	//cout << C::y << "Is complete = " << req.isCgiComplete() << C::e << endl;
+	//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;
 	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
-		req.getToSend().erase(0, req.getSentSize());
+		req.getToSend().erase(0, wr);
 		return (1);
 	}
 	req.killtmp();

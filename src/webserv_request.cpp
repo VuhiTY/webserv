@@ -95,7 +95,6 @@ int webserv::handleRequestsCode(Request& req, int retbody)
 			return (1);
 		if (req.getCode() == 2)
 			return (handleRequestsCgi(req));
-		req.killtmp();
 		if (req.getCode() >= 400)
 			return (onSendErr(retbody, req));
 		else if (req.getCode() >= 200)
@@ -108,8 +107,11 @@ int webserv::handleRequestsCode(Request& req, int retbody)
 	}
 	catch (...)
 	{
+		//req.setCgiComplete(true);
+		return (0);
 		req.setCode(500);
-		return (onSendErr(retbody, req));
+		return (handleRequestsCode(req, retbody));
+		//return (onSendErr(retbody, req));
 	}
 }
 
