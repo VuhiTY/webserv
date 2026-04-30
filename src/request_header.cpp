@@ -78,7 +78,6 @@ void Request::HTTParse()
 			fboundary_end = fulltype.size();
 		boundary = fulltype.substr(fboundary_start, fboundary_end - fboundary_start);
 		boundary_end = boundary + "--";
-		boundary = boundary;
 	}
 }
 

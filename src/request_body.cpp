@@ -133,7 +133,7 @@ int Request::multiparse(char c)
 		multipar = true ;
 		std::stringstream ss(_hex);
 		ss << "_" << _mnreq.size();
-		Minireq a(ss.str());
+		Minireq a(ss.str(), _disk);
 		_mnreq.push_back(a);
 		return (0);
 	}
@@ -224,9 +224,9 @@ void Request::append(char c)
 		return ;
 	}
 	//check for total body size
-	if (_fdin <= 1 && _body.size() > MAX_IN_MEMORY)
+	if (_disk && _fdin <= 1 && _body.size() > MAX_IN_MEMORY)
 		_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (_fdin > 0 && _body.size() > MAX_IN_MEMORY)
+	if (_disk && _fdin > 0 && _body.size() > MAX_IN_MEMORY)
 	{
 		write(_fdin, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());

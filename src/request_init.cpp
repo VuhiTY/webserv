@@ -243,7 +243,7 @@ static int	roulette(void)
 	return ((rand()));
 }
 
-Request::Request(pollfd sock)
+Request::Request(pollfd sock, bool disk)
 	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0), _headerEnd(string::npos), _curBodySize(0), _bodySize(string::npos)
 {
 	_sock = sock;
@@ -256,6 +256,7 @@ Request::Request(pollfd sock)
 
 	multipar = false;
 	multiparseend = false;
+	_disk = disk;
 
 	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

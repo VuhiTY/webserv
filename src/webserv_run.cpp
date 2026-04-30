@@ -71,7 +71,10 @@ void webserv::timeout()
 			{
 				if (it2->fd == fd)
 				{
-					Request req(*it2);
+					bool disk = false;
+					if (c["default"].find("MemoryDisk"))
+						disk = c["default"]["MemoryDisk"].getNum();
+					Request req(*it2, disk);
 					req.setCode(408);
 					req.getSock().events |= POLLOUT;
 					_req.push_back(req);
@@ -125,7 +128,10 @@ int webserv::run_execution()
 		}
 		if (it == _req.end())
 		{
-			_req.push_back(Request(m[isock]));
+			bool disk = false;
+			if (c["default"].find("MemoryDisk"))
+				disk = c["default"]["MemoryDisk"].getNum();
+			_req.push_back(Request(m[isock], disk));
 			it = _req.end();
 			it--;
 		}

@@ -37,6 +37,7 @@ class Request
 
 		int					_fdin;
 		int					_fdout;
+		bool				_disk;
 		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
@@ -124,6 +125,6 @@ class Request
 
 		// constructors
 		Request();
-		Request(pollfd sock);
+		Request(pollfd sock, bool);
 		~Request();
 };

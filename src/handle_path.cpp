@@ -147,6 +147,12 @@ int webserv::handlePATH(Request req, int &retbody)
 	{
 		if (!handleMETHOD(method, _settings["Method"]))
 			return (500);
+		struct stat st;
+		if (stat(redirect.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
+			return (403);
+		std::ifstream file(redirect.c_str());
+		if (!file) // if not, send 404
+			return (404);
 		// cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
 		if (_settings.find("Cgi-Path") == true)
 		{

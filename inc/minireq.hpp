@@ -21,6 +21,7 @@ class Minireq
 		size_t				_bodysize;
 		int					_fd;
 
+		bool				_disk;
 		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 	public:
@@ -46,7 +47,7 @@ class Minireq
 		void				append(char);
 
 		// constructors
-		Minireq(string);
+		Minireq(string, bool);
 		Minireq(const Minireq&);
 		~Minireq();
 

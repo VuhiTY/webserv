@@ -10,7 +10,7 @@ CFLAGS = -Wall -Wextra -std=c++98 -g3
 
 OBJECT = $(SRCS:.cpp=.o)
 
-all: $(NAME)
+all: $(NAME) clean
 
 $(NAME): $(OBJECT)
 	@$(CC) $(CFLAGS) -o $(NAME) $(OBJECT)
@@ -40,6 +40,6 @@ leak: re
 	@valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes --track-origins=yes --log-file="leaks.log" ./$(NAME) 
 	@echo "\033[1;31m\nWowie what a dangerous​🥵​\033[0m"
 
-re: fclean all
+re: fclean all clean
 
 .PHONY: all clean fclean re

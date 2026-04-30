@@ -8,6 +8,7 @@
 		"Home": "Data/based.html",
 		"Page": "Data/Pages",
 		"Save" : "Data/users",
+		"MemoryDisk": true,
 		"Listing": true,
 		"Upload": true,
 		"ClientMaxBodySize": 2048,

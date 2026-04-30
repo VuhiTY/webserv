@@ -27,7 +27,7 @@
 			"/":
 			{
 				"Method": ["GET"],
-				"root": "/Data",
+				"root": "/Data/",
 				"index": "/Data/tab.html"
 
 			},
