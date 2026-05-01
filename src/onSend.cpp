@@ -174,7 +174,16 @@ string webserv::contentGen(string file, int retbody, Request& req)
 	size_t l = 0;
 	ostringstream oss;
 	string ext = getExtension(file);
-	int fd = open(file.c_str(), O_RDONLY);
+	struct stat st;
+	bool badstat = stat(file.c_str(), &st);
+	bool isdir = false;
+	if (!badstat)
+		isdir = S_ISDIR(st.st_mode);
+	int fd = -1;
+	if (!isdir)
+		fd = open(file.c_str(), O_RDONLY);
+	if (fd < 0)
+		retbody = false;
 	//cout << "fd = " << fd << ", filename = '" << file.c_str() << "'" << endl;
 	req.setFdout(fd);
 	string content;
@@ -188,13 +197,11 @@ string webserv::contentGen(string file, int retbody, Request& req)
 	else
 	{
 		req.setCgiComplete(true);
-		struct stat	statThingie;
-		if (!stat(file.c_str(), &statThingie))
-			l = statThingie.st_size;
+		//struct stat	statThingie;
+		if (!badstat && !isdir)
+			l = st.st_size;
 		else
 			l = 0;
-
-
 	}
 	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	oss << headerMaker(ext, l, req);
@@ -241,5 +248,6 @@ int	webserv::onSend(string file, int retbody, Request& req)
 	}
 	req.killtmp();
 	req.sizeSent(wr);
+	req.getToSend().erase(0, wr);
 	return (0);
 }

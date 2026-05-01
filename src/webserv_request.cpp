@@ -157,13 +157,20 @@ int webserv::handleRequests(Request& req)
 
 int webserv::onReceive(Request& req) // read message and put it into request
 {
-	char buffer[16384];
+	char buffer[4096];
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
 	if (len < 0)
-			return 1;
+	{
+		cout << "what erry?" << endl;
+		return (1);
+	}
 	if (len == 0)
-		onDisconnect();
+	{
+		cout << "what empty?" << endl;
+		//onDisconnect();
+		return (0);
+	}
 	req.getBuff().append(buffer, len);
 
 	if (req.getHeaderEnd() == string::npos)
@@ -184,7 +191,9 @@ int webserv::onReceive(Request& req) // read message and put it into request
 
 int	webserv::cgiRead(Request& req, string& c)
 {
-	char	buffer[16384];
+	//4096
+	//16384
+	char	buffer[4096];
 	int len = read(req.getFdout(), buffer, sizeof(buffer));
 	if (len < 0)
 	{
@@ -192,7 +201,7 @@ int	webserv::cgiRead(Request& req, string& c)
 			close(req.getFdout());
 		throw ExCgi();
 	}
-	if (len < 16384)
+	if (len < 4096)
 		req.setCgiComplete(true);
 	c.append(buffer, len);
 	return (0);

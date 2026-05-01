@@ -80,6 +80,7 @@ void Request::HTTParse()
 		boundary_end = boundary + "--";
 		boundary = boundary;
 	}
+	_fullheader.erase(0, _fullheader.size());
 }
 
 string Request::_HTTParseElement(const char*& buf)
