@@ -29,7 +29,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 	map<int, time_t>::iterator check = _timeout.find(m[isock].fd);
 	if (check != _timeout.end())
 		_timeout.erase(check);
-	vector<Request>::iterator it;
+	/*vector<Request>::iterator it;
 	for (it = _req.begin(); it != _req.end(); it++)
 	{
 		if (it->getSock().fd == m[isock].fd)
@@ -37,7 +37,7 @@ int	webserv::onDisconnect() //remove socket from master[]
 			it = _req.erase(it);
 			break;
 		}
-	}
+	}*/
 	if (m[isock].fd > 1)
 		close(m[isock].fd);
 	m[isock].fd = -1;
@@ -120,11 +120,25 @@ int webserv::run_error_handling(short ev)
 			}
 		}
 		onDisconnect();
+		if (it != _req.end())
+			_req.erase(it);
 		return (1);
 	}
 	if (ev & POLLHUP)
 	{
+		vector<Request>::iterator it;
+		for (it = _req.begin(); it != _req.end(); it++)
+		{
+			if (it->getSock().fd == m[isock].fd)
+			{
+				if (it->getCode() == 0)
+					return (0);
+				break;
+			}
+		}
 		onDisconnect();
+		if (it != _req.end())
+			_req.erase(it);
 		return (1);
 	}
 	return (0);
@@ -189,10 +203,8 @@ int webserv::run_execution()
 		else if (it->getCode() == 408)
 			onDisconnect();
 		else
-		{
 			_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
-			_req.erase(it);
-		}
+		_req.erase(it);
 		return 0;
 	}
 	return 0;
