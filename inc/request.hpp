@@ -9,61 +9,49 @@
 class Request
 {
 	private:
+
+		// Base info
+		pollfd 				_sock;
 		string				_method;
 		string				_path;
+		string				_location;
+		string				_redirect;
 		string				_HTTPVersion;
-
+		string				_buff;
+		int					_code;
+		// Request - Header
+		size_t				_headerEnd;
+		string				_fullheader;
 		map<string, string>	_headers;
 		map<string, string>	_cookies;
+		// Request - Body
+		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
+		int 				_mode;
+		bool				_end, _multiparse, _multiparseend;
+		string				_hex, bdend, tocmp, zo, boundary;
+		size_t				_lastChunkSaid;
+		size_t				_bodySize;
+		size_t				_curBodySize;
 		string				_body;
-
-		bool				_isComplete;
+		vector<Minireq>		_mnreq;
+		string				_idin;
+		int					_fdin;
+		string				_idout;
+		int					_fdout;
+		// Status values
 		bool				_chunked;
 		bool				_multipart;
 		bool				_cgiComplete;
+		bool				_isComplete;
+		// Sendback
 		string				_toSend;
 		size_t				_sentSize;
-		string				_buff;
-		int					_code;
-
-		size_t				_headerEnd;
-		size_t				_curBodySize;
-		size_t				_bodySize;
-		string				_fullheader;
-		string				_idin;
-		string				_idout;
-		pollfd 				_sock;
-		vector<Minireq>		_mnreq;
-
-		int					_fdin;
-		int					_fdout;
-		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
 		void 	_addHeader(string header);
 
 	public:
-		//quick use chunk tracker
-		bool _end;
-		int _mode;
-		string 				_hex;
-		size_t				_lastChunkSaid;
-
-		//quick use miniparse
-
-		int header;
-		int mode;
-		map<string, string> headers;
-		string key;
-		string zo;//zero, one
-		string tt;//two, three
-
-		bool multipar;
-		bool multiparseend;
-		string towrite;
-		string bdend, tocmp;
-		string boundary, boundary_end;
 
 		// getters
 		const string& getMethod();

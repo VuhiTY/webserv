@@ -4,7 +4,7 @@
 
 int Request::multiparse(char c)
 {
-	if (multiparseend == true)
+	if (_multiparseend == true)
 		return (0);
 	bdend += c;
 	if (bdend.size() > 2)
@@ -23,7 +23,7 @@ int Request::multiparse(char c)
 		return (0);
 	if (bdend == "--" && tocmp == boundary)//ignore whatever follows
 	{
-		multiparseend = true;
+		_multiparseend = true;
 		//cout << "hit";
 		return (0);
 	}
@@ -34,14 +34,14 @@ int Request::multiparse(char c)
 		bdend.clear();*/
 
 		//activate new minireq
-		multipar = true ;
+		_multiparse = true ;
 		std::stringstream ss(_hex);
 		ss << "_" << _mnreq.size();
 		Minireq a(ss.str());
 		_mnreq.push_back(a);
 		return (0);
 	}
-	if (multipar && !_mnreq.empty())
+	if (_multiparse && !_mnreq.empty())
 		_mnreq[0].miniparse(zo[0]);
 	return (0);
 }

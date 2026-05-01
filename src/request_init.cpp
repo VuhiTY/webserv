@@ -244,26 +244,27 @@ static int	roulette(void)
 	return ((rand()));
 }
 
-Request::Request(pollfd sock)
-	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0), _headerEnd(string::npos), _curBodySize(0), _bodySize(string::npos)
+Request::Request(pollfd sock) :
+	// Base info
+	_sock(sock), _code(0),
+	// Request - Header
+	_headerEnd(string::npos),
+	// Request - Body
+	_mode(0), _end(false), _multiparse(false), _multiparseend(false),
+	_lastChunkSaid(string::npos), _bodySize(string::npos), _curBodySize(0),
+	// Status values
+	_chunked(false), _multipart(false), _cgiComplete(false), _isComplete(false),
+	// Sendback
+	_sentSize(0)
 {
-	_sock = sock;
-	_fdin = -1;
-	_fdout = -1;
-	_multipart = false;
-	_end = false;
-	_mode = 0;
-	_cgiComplete = false;
-
-	multipar = false;
-	multiparseend = false;
-
 	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		_idin.push_back(characters[roulette() % characters.size()]);
 	_idout = _idin + "_1";
+	_fdout = -1;
 	_idin += "_0";
+	_fdin = -1;
 }
 
 Request::~Request() {}
