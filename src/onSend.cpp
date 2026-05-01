@@ -1,7 +1,7 @@
 #include "webserv.hpp"
 
 
-void	webserv::html_template(string &content, Request req)
+void	webserv::html_template(string &content, Request& req)
 {
 	User* my_user = session_user_exist();
 	map<string, string>	gotCookies = req.getCookies();
@@ -69,7 +69,7 @@ void	webserv::html_template(string &content, Request req)
 	}
 }
 
-string	webserv::headerMaker(string x, size_t l, Request req)
+string	webserv::headerMaker(string x, size_t l, Request& req)
 {
 	stringstream	ss;
 	ostringstream	oss;

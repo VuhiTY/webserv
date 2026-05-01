@@ -128,7 +128,7 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 	return (red);
 }
 
-int webserv::handlePATH(Request req, int &retbody)
+int webserv::handlePATH(Request& req, int &retbody)
 {
 	int code = 0;
 	string _path = req.getPath();

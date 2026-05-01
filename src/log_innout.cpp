@@ -66,7 +66,7 @@ int		webserv::switch_theme(map<string, string> gotCookies)
 	return (200);
 }
 
-int webserv::handleLOGOUT(Request req)
+int webserv::handleLOGOUT(Request& req)
 {
 	string sesId = sessionId;
 	if (sesId.empty())
@@ -176,7 +176,7 @@ int	webserv::handleSIGNUP(string filename, string path, string b)
 	return (201);
 }
 
-int	webserv::handleSIGNOUT(Request req)
+int	webserv::handleSIGNOUT(Request& req)
 {
 	string filename = "Data/users/";
 	User*	usr = session_user_exist();

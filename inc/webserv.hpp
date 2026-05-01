@@ -62,31 +62,31 @@ class webserv
 		int		onSendErr(int, Request&);
 		int 	onSend(string, int, Request&);
 		// Request Handling
-		int		handlePATH(Request, int&);
+		int		handlePATH(Request&, int&);
 		int		handlePATH_cutting(map<string, ConfigC>, string&, string&);
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
-		int 	executeMETHOD(Request, string, string&, bool);
+		int 	executeMETHOD(Request&, string, string&, bool);
 		int		handleGET(int);
-		int		handlePOST(Request, string&);
+		int		handlePOST(Request&, string&);
 		//int 	handlePOSTmultipart(string, string, string&);
 		int 	handlePOSTwrite(string, string, bool, string, string&);
-		int		handlePOSTwrite(Minireq&, string&);
+		//int	handlePOSTwrite(Minireq&, string&);
 		int		handleDELETE();
 		int		switch_theme(map<string, string>);
 		int		handleLOGIN(string);
-		int		handleLOGOUT(Request);
+		int		handleLOGOUT(Request&);
 		int		handleSIGNUP(string filename, string path, string b);
-		int		handleSIGNOUT(Request req);
+		int		handleSIGNOUT(Request& req);
 		int		cgiCheck();
 		vector<Request> getRequest();
 		// Utils
 		string		getSp();
 		Session*	session_exist();
 		User*		session_user_exist();
-		string		headerMaker(string, size_t, Request);
+		string		headerMaker(string, size_t, Request&);
 		string		listing(string path);
-		void		html_template(string &content, Request);
+		void		html_template(string &content, Request&);
 		// Configs
 		void		check_default(ConfigC&);
 		void		check_default_local(ConfigC&);

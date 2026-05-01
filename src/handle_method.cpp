@@ -120,7 +120,7 @@ int webserv::handlePOSTwrite(string filename, string ext, bool rename, string fi
 	return (201);
 }
 
-int webserv::handlePOST(Request req, string& creation)
+int webserv::handlePOST(Request& req, string& creation)
 {
 	bool print = false;
 	if (print)
@@ -230,7 +230,7 @@ int webserv::handleDELETE()
 	return (200);
 }
 
-int webserv::executeMETHOD(Request req, string method, string& creation, bool red)
+int webserv::executeMETHOD(Request& req, string method, string& creation, bool red)
 {
 	int code = 0;
 	if (method == "GET" || method == "HEAD")
