@@ -103,7 +103,8 @@ string	webserv::headerMaker(string x, size_t l, Request req)
 
 int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 {
-	// if (c == "408")
+	bool print = false;
+	if (print == true)
 		cout << C::y1 << req.getCode() << C::e << "\n\n";
 	stringstream	ss;
 	ss << req.getCode();

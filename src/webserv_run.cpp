@@ -91,7 +91,8 @@ int webserv::run_error_handling(short ev)
 		return (1);
 	if (ev & (POLLERR | POLLNVAL))
 	{
-		cerr << "revents failed in run" << endl;
+		cerr << "revents failed in run (fd = " << m[isock].fd << ")" << endl;
+		// m[isock].fd = -1;
 		onDisconnect();
 		return (1);
 	}
