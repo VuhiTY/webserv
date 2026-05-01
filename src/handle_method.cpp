@@ -48,7 +48,7 @@ string find_attribute(string list, string tofind)
 	return (ret);
 }
 
-int webserv::handlePOSTwrite(Minireq& mnr, string& creation)
+/*int webserv::handlePOSTwrite(Minireq& mnr, string& creation)
 {
 	string filename = abs_rel(redirect, "./" + mnr.getFilename());
 	string ext = mnr.getExt();
@@ -77,11 +77,10 @@ int webserv::handlePOSTwrite(Minireq& mnr, string& creation)
 		return (500);
 	creation = path;
 	return (201);
-}
+}*/
 
-int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
+int webserv::handlePOSTwrite(string filename, string ext, bool rename, string file_data, string& creation)
 {
-	//ext = ".png";
 	if (filename.empty())
 	{
 		ostringstream timestamp;
@@ -101,6 +100,16 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 		path = filename + num.str() + ext;
 	} // if upload name already exist, adds a (copie++) and tries again
 
+	//cout << "writing POST in " << path << endl;
+	if (rename)
+	{
+		//cout << "rename POST in " << path << endl;
+		int err = std::rename(file_data.c_str(), path.c_str());
+		if (err != 0)
+			return (500);
+		creation = path;
+		return (201);
+	}
 	//cout << "writing POST in " << path << endl;
 	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
 	if (!new_file.is_open())
@@ -149,20 +158,21 @@ int webserv::handlePOST(Request req, string& creation)
 			}
 			string bd(it->getBody());
 			if (bd.empty())
-				code = handlePOSTwrite(*it, creation);
+			//	code = handlePOSTwrite(*it, creation);
+				code = handlePOSTwrite(abs_rel(redirect, "./" + it->getFilename()), it->getExt(), 1, it->getId(), creation);
 			else
-				code = handlePOSTwrite(abs_rel(redirect, "./" + it->getFilename()), it->getExt(), it->getBody(), creation);
+				code = handlePOSTwrite(abs_rel(redirect, "./" + it->getFilename()), it->getExt(), 0, it->getBody(), creation);
 		}
 		return (code);
 	}
-	if (req.getFdin() != -1)// ADD BACK AFTER MERGE PLS
-		return (415);
+	if (req.getFd() != -1)// ADD BACK AFTER MERGE PLS
+		return (cout << req.getFdin() << endl, handlePOSTwrite("", ext, 1, req.getIdin(), creation));
 	string bd(req.getBody());
 	if (_settings.find("ClientMaxBodySize") && bd.size() > _settings["ClientMaxBodySize"].getNum())
 		return (413);
 	if (bd.empty())
 		return (204);
-	code = handlePOSTwrite("", ext, bd, creation);
+	code = handlePOSTwrite("", ext, 0, bd, creation);
 	return (code);
 }
 
@@ -228,16 +238,12 @@ int webserv::executeMETHOD(Request req, string method, string& creation, bool re
 	else if (method == "POST")
 	{
 		code = handlePOST(req, creation); // file(path) << req.body(); onSend() << code << file(redirect);
-		//redirect = toshow;
 		if (code >= 400)
 			return (code); // error
-		return (302);
-		if (red) // redirect or nah
-			return (303);
-		int status = handleGET(red);
+		/*int status = handleGET(red);
 		if (status >= 400)
-			return (status);
-		return (code);
+			return (status);*/
+		return (302);
 	}
 	else if (method == "DELETE")
 		code = handleDELETE(); // rm path.file; onSend() << code;

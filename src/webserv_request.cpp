@@ -76,7 +76,7 @@ int webserv::handleRequestsCgi(Request& req)
 		cerr << "write error" << endl;
 	if (req.getSentSize() == 0 && print)
 		cout << C::b << "again " << wr << "/" << req.getToSend().size() << C::rgb(147, 255, 255) << " (" << l << ")\n" << C::e << endl;
-	if (req.isCgiComplete() == false/*wr < static_cast<int>(req.getToSend().size())*/) // change bool
+	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, req.getSentSize());
@@ -89,19 +89,29 @@ int webserv::handleRequestsCgi(Request& req)
 
 int webserv::handleRequestsCode(Request& req, int retbody)
 {
-	if (req.getCode() == 1)
-		return (1);
-	if (req.getCode() == 2)
-		return (handleRequestsCgi(req));
-	req.killtmp();
-	if (req.getCode() >= 400)
-		return (onSendErr(retbody, req));
-	else if (req.getCode() >= 200)
-		return (onSend(redirect, retbody, req));
-	else
+	try
 	{
+		if (req.getCode() == 1)
+			return (1);
+		if (req.getCode() == 2)
+			return (handleRequestsCgi(req));
+		if (req.getCode() >= 400)
+			return (onSendErr(retbody, req));
+		else if (req.getCode() >= 200)
+			return (onSend(redirect, retbody, req));
+		else
+		{
+			req.setCode(500);
+			return (onSendErr(retbody, req));
+		}
+	}
+	catch (...)
+	{
+		//req.setCgiComplete(true);
+		return (0);
 		req.setCode(500);
-		return (onSendErr(retbody, req));
+		return (handleRequestsCode(req, retbody));
+		//return (onSendErr(retbody, req));
 	}
 }
 
@@ -147,13 +157,20 @@ int webserv::handleRequests(Request& req)
 
 int webserv::onReceive(Request& req) // read message and put it into request
 {
-	char buffer[16384];
+	char buffer[4096];
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
 	if (len < 0)
-			return 1;
+	{
+		cout << "what erry?" << endl;
+		return (1);
+	}
 	if (len == 0)
-		onDisconnect();
+	{
+		cout << "what empty?" << endl;
+		//onDisconnect();
+		return (0);
+	}
 	req.getBuff().append(buffer, len);
 
 	if (req.getHeaderEnd() == string::npos)
@@ -174,7 +191,9 @@ int webserv::onReceive(Request& req) // read message and put it into request
 
 int	webserv::cgiRead(Request& req, string& c)
 {
-	char	buffer[16384];
+	//4096
+	//16384
+	char	buffer[4096];
 	int len = read(req.getFdout(), buffer, sizeof(buffer));
 	if (len < 0)
 	{
@@ -182,23 +201,9 @@ int	webserv::cgiRead(Request& req, string& c)
 			close(req.getFdout());
 		throw ExCgi();
 	}
-	if (len < 16384)
+	if (len < 4096)
 		req.setCgiComplete(true);
 	c.append(buffer, len);
-
-	// if (req.getHeaderEnd() == string::npos)
-	// {
-	// 	req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-	// 	if (req.getHeaderEnd() != string::npos)
-	// 		req.HTTParse();// parse headers pls
-	// }
-	// size_t headerEnd = req.getHeaderEnd();
-	// if (headerEnd != string::npos)// Header is complete, parse body progressively
-	// {
-	// 	if (req.getBodySize() != string::npos && req.getBodySize() == 0)
-	// 		return (req.complete(), 0);
-	// 	return(req.parseChunked());
-	// }
 	return (0);
 }
 

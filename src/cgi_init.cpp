@@ -18,7 +18,8 @@ int webserv::cgiCheck()
 	vector<cgi>::iterator it = _cgi.begin();
 	while (it != _cgi.end())
 	{
-		int status = waitpid(it->getPid(), NULL, WNOHANG);
+		int ret = 0;
+		int status = waitpid(it->getPid(), &ret, WNOHANG);
 		if (status == it->getPid())
 		{
 			vector<Request>::iterator reqit = _req.begin();
@@ -31,6 +32,11 @@ int webserv::cgiCheck()
 			if (reqit != _req.end())
 			{
 				reqit->setCode(2);
+				if (ret != 0)
+				{
+					reqit->setCode(500);
+					reqit->killtmp();
+				}
 				reqit->getSock().events |= POLLOUT;
 			}
 			it = _cgi.erase(it);

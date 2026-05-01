@@ -43,7 +43,7 @@ class webserv
 		int		handleRequestsCgi(Request& req);
 		int		handleRequestsCode(Request& req, int retbody);
 		int		cgiRead(Request& req, string& c);
-		string 	contentGen(string, int, Request);
+		string 	contentGen(string, int, Request&);
 		void	timeout();
 
 	public:
@@ -70,7 +70,7 @@ class webserv
 		int		handleGET(int);
 		int		handlePOST(Request, string&);
 		//int 	handlePOSTmultipart(string, string, string&);
-		int 	handlePOSTwrite(string, string, string, string&);
+		int 	handlePOSTwrite(string, string, bool, string, string&);
 		int		handlePOSTwrite(Minireq&, string&);
 		int		handleDELETE();
 		int		switch_theme(map<string, string>);

@@ -219,7 +219,8 @@ void Request::killtmp()
 {
 	if (_fdin > 1)
 	{
-		std::remove(_idin.c_str());
+		if (access(_idin.c_str(), F_OK) == 0)
+			std::remove(_idin.c_str());
 	}
 	if (_fdout > 1)
 	{
