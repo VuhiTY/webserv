@@ -82,6 +82,11 @@ pollfd& Request::getSock()
 	return (_sock);
 }
 
+string	Request::getLastPath()
+{
+	return (_lastpath);
+}
+
 string& Request::getBuff()
 {
 	return (_buff);
@@ -145,6 +150,11 @@ bool Request::isMultipart()
 int Request::getCode()
 {
 	return (_code);
+}
+
+int	Request::getRed()
+{
+	return (_red);
 }
 
 int Request::getFdin()
@@ -257,6 +267,8 @@ Request::Request(pollfd sock) :
 	// Sendback
 	_sentSize(0)
 {
+	_red = false;
+
 	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)

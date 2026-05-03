@@ -33,7 +33,7 @@ class webserv
 		string					redirect;
 		string					sessionId;
 		string					_location; // Pathrick my beloved...
-		string					indexFile;
+		//string					indexFile;
 		map<int, time_t>		_timeout;
 		ConfigC					_settings;
 
@@ -63,7 +63,7 @@ class webserv
 		int 	onSend(string, int, Request&);
 		// Request Handling
 		int		handlePATH(Request&, int&);
-		int		handlePATH_cutting(map<string, ConfigC>, string&, string&);
+		//int		handlePATH_cutting();
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
 		int 	executeMETHOD(Request&, string, string&, bool);
@@ -90,7 +90,7 @@ class webserv
 		// Configs
 		void		check_default(ConfigC&);
 		void		check_default_local(ConfigC&);
-		void		config_override(ConfigC&, ConfigC&);
+		//void		config_override(ConfigC&, ConfigC&);
 
 		map<string, fileInfos>	fileInfosFinder(string);
 

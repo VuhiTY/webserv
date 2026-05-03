@@ -183,7 +183,7 @@ string webserv::contentGen(string file, int retbody, Request& req)
 		fd = open(file.c_str(), O_RDONLY);
 	if (fd < 0)
 		retbody = false;
-	//cout << "fd = " << fd << ", filename = '" << file.c_str() << "'" << endl;
+	cout << "fd = " << fd << ", filename = '" << file.c_str() << "'" << endl;
 	req.setFdout(fd);
 	string content;
 	if (retbody == true)
@@ -221,12 +221,19 @@ string webserv::contentGen(string file, int retbody, Request& req)
 
 int	webserv::onSend(string file, int retbody, Request& req)
 {
+	cout << "send";
 	if (req.getSentSize() == 0)
+	{
+		cout << " normal";
 		req.setToSend(contentGen(file, retbody, req));
+		cout << " gen";
+	}
 	else
 	{
+		cout << " again";
 		string content;
 		cgiRead(req, content);
+		cout << " cgi";
 		std::stringstream ss;
 		ss << std::hex << content.size();
 		ss << "\r\n";
@@ -238,15 +245,21 @@ int	webserv::onSend(string file, int retbody, Request& req)
 	}
 	//cout << C::y << "Is complete = " << req.isCgiComplete() << C::e << endl;
 	//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
+	cout << " finished";
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;
+	if (wr < static_cast<int>(req.getToSend().size()))
+		cerr << "write error2" << endl;
+	if (req.isCgiComplete() == false)
+		cout << " exit 1" << endl;
 	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, wr);
 		return (1);
 	}
+	cout << " exit 0" << endl;
 	req.killtmp();
 	req.sizeSent(wr);
 	req.getToSend().erase(0, wr);

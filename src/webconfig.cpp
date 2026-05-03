@@ -45,6 +45,32 @@ bool		ConfigC::operator==(const ConfigC& o) const
 	return (0);
 }
 
+void	config_override(ConfigC& base, ConfigC& add)
+{
+	map<string, ConfigC>	add_map;
+	switch (add.getType())
+	{
+		case ConfigC::MAP:
+			base.setType(ConfigC::MAP);
+			add_map = add.getMap();
+			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
+				config_override(base[it->first], add_map[it->first]);
+			return ;
+		case ConfigC::ARR:
+			base.setType(ConfigC::ARR);
+			base.getArr() = add.getArr();
+			return ;
+		case ConfigC::STR:
+			base.setType(ConfigC::STR);
+			base.getStr() = add.getStr();
+			return ;
+		case ConfigC::VAL:
+			base.setType(ConfigC::VAL);
+			base.getNum() = add.getNum();
+			return ;
+	}
+}
+
 void	config_print(ConfigC add, std::ofstream& ss, string deg)
 {
 	map<string, ConfigC>	add_map;

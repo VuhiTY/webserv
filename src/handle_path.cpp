@@ -70,17 +70,20 @@ string abs_rel(string ogpath, string newpath)
 	return (newpath);
 }
 
-int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, string &key)
+int Request::handlePATH_cutting(map<string, ConfigC> location)
 {
-	_settings = location[key];
 	bool print = false;
+	//string path = _path;
 	_location = _path;
-	redirect = _path;
+	_redirect = _path;
+	//map<string, ConfigC> location = c[getSp()]["Location"].getMap();
+	string key = "default";
+	_settings = location[key];
 	string truepath = ".";
 	size_t start = _path[0] == '.';
 	size_t end = _path.find('/', start + 1);
 	if (print)
-		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\naddress = '" << redirect << "'" << C::e << endl;
+		cout << C::rgb(0, 64, 255) << "Will start with\nlocation = '" << _location << "'\naddress = '" << _redirect << "'" << C::e << endl;
 	while (end != string::npos && end != _path.size() - 1)
 	{
 		string subpath = _path.substr(start, ++end - start);
@@ -122,26 +125,33 @@ int webserv::handlePATH_cutting(map<string, ConfigC> location, string &_path, st
 		truepath = "./" + truepath;
 	else if (finder == 0)
 		truepath = "." + truepath;
-	redirect = truepath;
+	_redirect = truepath;
 	if (print)
-		cout << C::rgb(0, 64, 255) << "Ended with\nlocation = '" << _location << "'\nadress = '" << redirect << "'" << C::e << endl;
+		cout << C::rgb(0, 64, 255) << "Ended with\nlocation = '" << _location << "'\nadress = '" << _redirect << "'" << C::e << endl;
 	return (red);
 }
 
 int webserv::handlePATH(Request& req, int &retbody)
 {
 	int code = 0;
-	string _path = req.getPath();
+	string _path;
+	_path = req.getLastPath();
 	string method = req.getMethod(); // Easy method
-	if (method == "HEAD")
-		retbody = false;
+	bool red = false;
+	red = req.getRed();
+	_location = req._location;
+	redirect = req._redirect;
+	_settings = req._settings;
 
+	//cout << C::g << _location << "\n" << redirect << C::e << endl;
 	// req.printRequest();
 	// cout << "\n\n";
-	map<string, ConfigC> location = c[getSp()]["Location"].getMap();
-	string key = "default";
-	bool red = handlePATH_cutting(location, _path, key);
+	//bool red = handlePATH_cutting(_path);
 	// hardcoded methods
+
+	/* EXECUTION */
+	if (method == "HEAD")
+		retbody = false;
 	string creation;
 	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true)
 	{
@@ -229,6 +239,7 @@ int webserv::handlePATH(Request& req, int &retbody)
 		return (500);
 
 	code = executeMETHOD(req, method, creation, red);
+	cout << C::y << "Execution of method returned '" << redirect << "' : " << code << C::e << endl;
 	return (code);
 }
 

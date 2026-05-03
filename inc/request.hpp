@@ -14,11 +14,13 @@ class Request
 		pollfd 				_sock;
 		string				_method;
 		string				_path;
-		string				_location;
-		string				_redirect;
+		string				_lastpath;
+
 		string				_HTTPVersion;
 		string				_buff;
+		bool				_red;
 		int					_code;
+
 		// Request - Header
 		size_t				_headerEnd;
 		string				_fullheader;
@@ -53,6 +55,10 @@ class Request
 
 	public:
 
+		string				_location;
+		string				_redirect;
+		ConfigC				_settings;
+
 		// getters
 		const string& getMethod();
 		const string& getPath();
@@ -66,8 +72,10 @@ class Request
 		size_t	getHeaderEnd();
 		size_t	getBodySize();
 		size_t	getCurBodySize();
+		string	getLastPath();
 		string& getBuff();
 		pollfd& getSock();
+		int		getRed();
 		int 	getCode();
 		int 	getFd();
 		int 	getFdin();
@@ -90,6 +98,7 @@ class Request
 		void killtmp();
 		int printRequest();
 		int isvalid() const;
+		int	handlePATH_cutting(map<string, ConfigC> location);
 		bool isComplete();
 		void complete();
 		void HTTParse();

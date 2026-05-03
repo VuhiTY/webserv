@@ -1,31 +1,5 @@
 #include "../inc/webserv.hpp"
 
-void	webserv::config_override(ConfigC& base, ConfigC& add)
-{
-	map<string, ConfigC>	add_map;
-	switch (add.getType())
-	{
-		case ConfigC::MAP:
-			base.setType(ConfigC::MAP);
-			add_map = add.getMap();
-			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
-				config_override(base[it->first], add_map[it->first]);
-			return ;
-		case ConfigC::ARR:
-			base.setType(ConfigC::ARR);
-			base.getArr() = add.getArr();
-			return ;
-		case ConfigC::STR:
-			base.setType(ConfigC::STR);
-			base.getStr() = add.getStr();
-			return ;
-		case ConfigC::VAL:
-			base.setType(ConfigC::VAL);
-			base.getNum() = add.getNum();
-			return ;
-	}
-}
-
 void	webserv::check_default_local(ConfigC& ld)
 {
 	ld.get<map<string, ConfigC> >().at("Cgi").get<double>();

@@ -108,7 +108,7 @@ int webserv::handleRequestsCode(Request& req, int retbody)
 	catch (...)
 	{
 		//req.setCgiComplete(true);
-		return (0);
+		req.killtmp();
 		req.setCode(500);
 		return (handleRequestsCode(req, retbody));
 		//return (onSendErr(retbody, req));
@@ -177,7 +177,11 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	{
 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
 		if (req.getHeaderEnd() != string::npos)
+		{
 			req.HTTParse();// parse headers pls
+			req.handlePATH_cutting(c[getSp()]["Location"].getMap());
+			//exit(0);
+		}
 	}
 	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)// Header is complete, parse body progressively
@@ -201,9 +205,11 @@ int	webserv::cgiRead(Request& req, string& c)
 			close(req.getFdout());
 		throw ExCgi();
 	}
+	c.append(buffer, len);
 	if (len < 4096)
 		req.setCgiComplete(true);
-	c.append(buffer, len);
+	else
+		cout << " len:" << len;
 	return (0);
 }
 
