@@ -236,8 +236,8 @@ void Request::killtmp()
 	{
 		close(_fdout);
 		_fdout = -1;
-		if (access(_idout.c_str(), F_OK) == 0)
-			std::remove(_idout.c_str());
+		// if (access(_idout.c_str(), F_OK) == 0)
+		// 	std::remove(_idout.c_str());
 	}
 }
 

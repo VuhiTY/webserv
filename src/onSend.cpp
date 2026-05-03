@@ -104,7 +104,7 @@ string	webserv::headerMaker(string x, size_t l, Request& req)
 int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 {
 	// if (c == "408")
-		cout << C::y1 << req.getCode() << C::e << "\n\n";
+		// cout << C::y1 << req.getCode() << C::e << "\n\n";
 	stringstream	ss;
 	ss << req.getCode();
 	string filename = "Data/errors_html/" + ss.str() + ".html";
@@ -120,9 +120,9 @@ int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 	else
 	{
 		string content;
-		cout << C::v;
+		// cout << C::v;
 		cgiRead(req, content);
-		cout << C::x;
+		// cout << C::x;
 		std::stringstream ss;
 		ss << std::hex << content.size();
 		ss << "\r\n";
@@ -183,7 +183,7 @@ string webserv::contentGen(string file, int retbody, Request& req)
 		fd = open(file.c_str(), O_RDONLY);
 	if (fd < 0)
 		retbody = false;
-	cout << "fd = " << fd << ", filename = '" << file.c_str() << "'" << endl;
+	// cout << "fd = " << fd << ", filename = '" << file.c_str() << "'" << endl;
 	req.setFdout(fd);
 	string content;
 	if (retbody == true)
@@ -221,19 +221,12 @@ string webserv::contentGen(string file, int retbody, Request& req)
 
 int	webserv::onSend(string file, int retbody, Request& req)
 {
-	cout << "send";
 	if (req.getSentSize() == 0)
-	{
-		cout << " normal";
 		req.setToSend(contentGen(file, retbody, req));
-		cout << " gen";
-	}
 	else
 	{
-		cout << " again";
 		string content;
 		cgiRead(req, content);
-		cout << " cgi";
 		std::stringstream ss;
 		ss << std::hex << content.size();
 		ss << "\r\n";
@@ -245,21 +238,21 @@ int	webserv::onSend(string file, int retbody, Request& req)
 	}
 	//cout << C::y << "Is complete = " << req.isCgiComplete() << C::e << endl;
 	//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
-	cout << " finished";
+	// cout << " finished";
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
 	if (wr < 0)
 		cerr << "write error" << endl;
 	if (wr < static_cast<int>(req.getToSend().size()))
 		cerr << "write error2" << endl;
-	if (req.isCgiComplete() == false)
-		cout << " exit 1" << endl;
+	// if (req.isCgiComplete() == false)
+		// cout << " exit 1" << endl;
 	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, wr);
 		return (1);
 	}
-	cout << " exit 0" << endl;
+	// cout << " exit 0" << endl;
 	req.killtmp();
 	req.sizeSent(wr);
 	req.getToSend().erase(0, wr);

@@ -208,8 +208,8 @@ int	webserv::cgiRead(Request& req, string& c)
 	c.append(buffer, len);
 	if (len < 4096)
 		req.setCgiComplete(true);
-	else
-		cout << " len:" << len;
+	// else
+	// 	cout << " len:" << len;
 	return (0);
 }
 

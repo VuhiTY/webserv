@@ -239,7 +239,7 @@ int webserv::handlePATH(Request& req, int &retbody)
 		return (500);
 
 	code = executeMETHOD(req, method, creation, red);
-	cout << C::y << "Execution of method returned '" << redirect << "' : " << code << C::e << endl;
+	// cout << C::y << "Execution of method returned '" << redirect << "' : " << code << C::e << endl;
 	return (code);
 }
 

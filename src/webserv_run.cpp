@@ -18,7 +18,6 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 		add.events = POLLIN;
 		add.revents = 0;
 		m.push_back(add);
-		cout << "Connected " << ns << endl; //ERROR NOT TRIGGERED
 	}
 	return (0);
 }
@@ -26,7 +25,7 @@ int	webserv::onConnect(int& s) //adds new socket to master[]
 int	webserv::onDisconnect() //remove socket from master[]
 {
 
-	cout << "Disconnected " << m[isock].fd << endl; //ERROR NOT TRIGGERED
+	// cout << "Disconnected " << m[isock].fd << endl; //ERROR NOT TRIGGERED
 	map<int, time_t>::iterator check = _timeout.find(m[isock].fd);
 	if (check != _timeout.end())
 		_timeout.erase(check);
