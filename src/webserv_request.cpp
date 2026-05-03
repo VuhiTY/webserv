@@ -105,8 +105,9 @@ int webserv::handleRequestsCode(Request& req, int retbody)
 			return (onSendErr(retbody, req));
 		}
 	}
-	catch (...)
+	catch (std::exception &e)
 	{
+		cout << e.what() << endl;
 		//req.setCgiComplete(true);
 		return (0);
 		req.setCode(500);
@@ -189,21 +190,25 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	return (1);
 }
 
+static int z = -1;
+
 int	webserv::cgiRead(Request& req, string& c)
 {
 	//4096
 	//16384
-	char	buffer[4096];
+	char	buffer[8192];
 	int len = read(req.getFdout(), buffer, sizeof(buffer));
 	if (len < 0)
 	{
 		if (req.getFdout() > 1)
+		{
 			close(req.getFdout());
+			req.setFdout(-1);
+		}
 		throw ExCgi();
 	}
-	if (len < 4096)
+	if (len < 8192)
 		req.setCgiComplete(true);
-	c.append(buffer, len);
 	return (0);
 }
 
