@@ -148,27 +148,6 @@ int    webserv::onSendErr(int retbody, Request& req) // cuz nilde is crying
 	return (0);
 }
 
-/*string webserv::contentGen(string file, int retbody, Request req)
-{
-	string ext = getExtension(file);
-	std::ifstream f(file.c_str());
-	ostringstream oss;
-	string content;
-	if (f)
-	{
-		ostringstream ss;
-		ss << f.rdbuf();
-		content = ss.str();
-		if (ext == ".html")
-			html_template(content, req);
-	}
-	// cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
-	oss << headerMaker(ext, content.size(), req);
-	if (retbody == true && !content.empty())
-		oss << content;
-	return (oss.str());
-}*/
-
 string webserv::contentGen(string file, int retbody, Request& req)
 {
 	size_t l = 0;
