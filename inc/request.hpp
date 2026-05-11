@@ -11,6 +11,7 @@ class Request
 	private:
 
 		// Base info
+		bool				_disk;
 		pollfd 				_sock;
 		string				_method;
 		string				_path;
@@ -126,7 +127,7 @@ class Request
 		char **envpmaker(string, bool);
 
 		// constructors
-		Request();
-		Request(pollfd sock);
+		// Request();
+		Request(pollfd, bool);
 		~Request();
 };

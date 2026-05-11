@@ -254,9 +254,9 @@ static int	roulette(void)
 	return ((rand()));
 }
 
-Request::Request(pollfd sock) :
+Request::Request(pollfd sock, bool disk) :
 	// Base info
-	_sock(sock), _code(0),
+	_disk(disk), _sock(sock), _code(0),
 	// Request - Header
 	_headerEnd(string::npos),
 	// Request - Body

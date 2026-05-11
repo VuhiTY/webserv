@@ -4,14 +4,8 @@
 	{
 		"PageIsDirectory": "Data/errors_html/400.html",
 		"PageNotFound": "Data/errors_html/404.html",
-		"Database": "Data/database",
-		"Home": "Data/based.html",
-		"Page": "Data/Pages",
 		"Save" : "Data/users",
-		"Listing": true,
-		"Upload": true,
-		"ClientMaxBodySize": 2048,
-		"Method": ["GET", "POST", "DELETE"],
+		"MemoryDisk": true,
 		"Location":
 		{
 
@@ -19,9 +13,8 @@
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
-				"Cgi-Path": "whatever",
-				"ClientMaxBodySize": 3,
-				"Listing": true,
+				"ClientMaxBodySize": 1000000000,
+				"Listing": false,
 				"Upload": false
 			},
 			"/stay_here":
@@ -40,6 +33,7 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/database/",
 				"index": "/Data/based.html",
+				"Listing": true,
 				"Upload": true
 			},
 			"/Title/":
@@ -53,17 +47,6 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/users/pfp/",
                 "index": "/Data/based.html"
-			},
-			"/Cgi":
-			{
-				"Cgi": true,
-				"redirect": "/Data/tab.html"
-			},
-			"/ztest":
-			{
-				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
-				"ClientMaxBodySize": 70000,
-				"Method": ["GET"]
 			},
 			"/Login/":
 			{

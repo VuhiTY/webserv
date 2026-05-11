@@ -2,11 +2,11 @@
 
 void	webserv::check_default_local(ConfigC& ld)
 {
-	ld.get<map<string, ConfigC> >().at("Cgi").get<double>();
-	ld.get<map<string, ConfigC> >().at("Cgi-Path").get<string>();
+	//ld.get<map<string, ConfigC> >().at("Cgi").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Cgi-Path").get<string>();
 	//ld.get<map<string, ConfigC> >().at("ClientMaxBodySize").get<double>();
-	ld.get<map<string, ConfigC> >().at("Listing").get<double>();
-	ld.get<map<string, ConfigC> >().at("Upload").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Listing").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Upload").get<double>();
 	ld.get<map<string, ConfigC> >().at("Method").get<vector<ConfigC> >();
 }
 
@@ -15,8 +15,8 @@ void	webserv::check_default(ConfigC& dc)
 	map<string, ConfigC>& d = dc.get<map<string, ConfigC> >();
 		d.at("PageIsDirectory").get<string>();
 		d.at("PageNotFound").get<string>();
-		d.at("Database").get<string>();
-		d.at("Home").get<string>();
+		//d.at("Database").get<string>();
+		//d.at("Home").get<string>();
 		d.at("Save").get<string>();
 		map<string, ConfigC> l = d.at("Location").get<map<string, ConfigC> >();
 			l.at("default").get<map<string, ConfigC> >();

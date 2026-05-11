@@ -133,6 +133,7 @@ int Request::handlePATH_cutting(map<string, ConfigC> location)
 
 int webserv::prehandlePATH(Request& req)
 {
+	string _path = req.getLastPath();
 	string method = req.getMethod();
 	if (req._settings.find("ClientMaxBodySize"))
 		req._payload = req._settings["ClientMaxBodySize"].getNum();
@@ -143,11 +144,24 @@ int webserv::prehandlePATH(Request& req)
 		/*if (!handleMETHOD(method, req._settings["Method"]))
 			return (500);*/
 		//Cgi needs to launch right away when using pipe
-		req._block = block;
-		return (0);
+		return (req._block = block, 0);
 	}
-	if (method == "POST")
+	else if (_path == "/signup" && handleMETHOD(method, "POST"))
+		return (req._block = block, 0);
+	else if (_path == "/login" && handleMETHOD(method, "POST"))
+		return (req._block = block, 0);
+	else if (_path == "/logout" && handleMETHOD(method, "POST"))
+		return (req._block = block, 0);
+	else if (_path == "/theme-toggle" && handleMETHOD(method, "POST"))
+		return (req._block = block, 0);
+	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
+		return (req._block = block, 0);
+	else if (method == "POST")
+	{
+		if (req._settings.find("Upload") && req._settings["Upload"].getNum() == false)
+			return (403);
 		req._block = block;
+	}
 	return (0);
 }
 
@@ -160,11 +174,11 @@ int webserv::handlePATH(Request& req)
 	//_location = req._location;
 	//redirect = req._redirect;
 	//_settings = req._settings;
-	int retbody = req._retbody;
+	//int retbody = req._retbody;
 
 	/* EXECUTION */
 	if (method == "HEAD")
-		retbody = false;
+		req._retbody = false;
 	string creation;
 	if (req._settings.find("Cgi") && req._settings["Cgi"].getNum() == true)
 	{
@@ -247,7 +261,7 @@ int webserv::handlePATH(Request& req)
 	//req._location = _location;
 	//req._redirect = redirect;
 	//req._settings = _settings;
-	req._retbody = retbody;
+	//req._retbody = retbody;
 	return (code);
 }
 

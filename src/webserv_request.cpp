@@ -92,7 +92,7 @@ int webserv::handleRequestsCode(Request& req)
 	//_location = req._location;
 	//redirect = req._redirect;
 	//_settings = req._settings;
-	int retbody = req._retbody;
+	//int retbody = req._retbody;
 	try
 	{
 		if (req.getCode() == 1)
@@ -100,13 +100,13 @@ int webserv::handleRequestsCode(Request& req)
 		if (req.getCode() == 2)
 			return (handleRequestsCgi(req));
 		if (req.getCode() >= 400)
-			return (onSendErr(retbody, req));
+			return (onSendErr(req._retbody, req));
 		else if (req.getCode() >= 200)
-			return (onSend(req._redirect, retbody, req));
+			return (onSend(req._redirect, req._retbody, req));
 		else
 		{
 			req.setCode(500);
-			return (onSendErr(retbody, req));
+			return (onSendErr(req._retbody, req));
 		}
 	}
 	catch (...)
@@ -165,16 +165,9 @@ int webserv::onReceive(Request& req) // read message and put it into request
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
 	if (len < 0)
-	{
-		cout << "what erry?" << endl;
 		return (1);
-	}
 	if (len == 0)
-	{
-		cout << "what empty?" << endl;
-		//onDisconnect();
 		return (0);
-	}
 	size_t last_len = req.getBuff().size();
 	req.getBuff().append(buffer, len);
 
@@ -188,7 +181,6 @@ int webserv::onReceive(Request& req) // read message and put it into request
 			req.HTTParse();// parse headers pls
 			req.handlePATH_cutting(c[getSp()]["Location"].getMap());
 			req.setCode(prehandlePATH(req));
-			//exit(0);
 		}
 	}
 	size_t headerEnd = req.getHeaderEnd();
@@ -216,8 +208,6 @@ int	webserv::cgiRead(Request& req, string& c)
 	c.append(buffer, len);
 	if (len < 4096)
 		req.setCgiComplete(true);
-	// else
-	// 	cout << " len:" << len;
 	return (0);
 }
 

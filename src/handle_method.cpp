@@ -137,12 +137,6 @@ int webserv::handlePOST(Request& req, string& creation)
 		for (vector<Minireq>::iterator it = mnr.begin(); it != mnr.end(); it++)
 		{
 			creation = save;
-			//code = handlePOSTmultipart(fulltype, bd, creation);
-			/*if (req._settings.find("ClientMaxBodySize") && it->size() > req._settings["ClientMaxBodySize"].getNum())
-			{
-				code = 413;
-				continue ;
-			}*/
 			if (it->size() == 0)
 			{
 				code = 204;
@@ -162,8 +156,6 @@ int webserv::handlePOST(Request& req, string& creation)
 	if (req.getFd() != -1)// ADD BACK AFTER MERGE PLS
 		return (cout << req.getFdin() << endl, handlePOSTwrite(path, true, req.getIdin(), creation));
 	string bd(req.getBody());
-	/*if (req._settings.find("ClientMaxBodySize") && bd.size() > req._settings["ClientMaxBodySize"].getNum())
-		return (413);*/
 	if (bd.empty())
 		return (204);
 	code = handlePOSTwrite(path, false, bd, creation);

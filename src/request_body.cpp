@@ -153,9 +153,9 @@ void Request::append(char c)
 		return ;
 	}
 	//check for total body size
-	if (_fdin <= 1 && _body.size() > MAX_IN_MEMORY)
+	if (_disk && _fdin <= 1 && _body.size() > MAX_IN_MEMORY)
 		_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (_fdin > 0 && _body.size() > MAX_IN_MEMORY)
+	if (_disk && _fdin > 0 && _body.size() > MAX_IN_MEMORY)
 	{
 		_body += c;
 		write(_fdin, _body.c_str(), _body.size());
