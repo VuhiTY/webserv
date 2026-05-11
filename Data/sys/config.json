@@ -5,7 +5,7 @@
 		"PageIsDirectory": "Data/errors_html/400.html",
 		"PageNotFound": "Data/errors_html/404.html",
 		"Save" : "Data/users",
-		"MemoryDisk": true,
+		"MemoryDisk": false,
 		"Location":
 		{
 

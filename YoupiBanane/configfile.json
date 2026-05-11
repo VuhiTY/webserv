@@ -10,6 +10,7 @@
 		"Save" : "Data/users/",
 		"Listing": true,
 		"Upload": true,
+		"MemoryDisk": false,
 		"ClientMaxBodySize": 2048,
 		"Method": ["GET", "POST", "DELETE"],
 		"Location":
@@ -22,7 +23,7 @@
 				"Cgi-Path": "whatever",
 				"ClientMaxBodySize": 100000000,
 				"Listing": true,
-				"Upload": false
+				"Upload": true
 			},
 			"/":
 			{

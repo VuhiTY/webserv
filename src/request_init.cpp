@@ -236,8 +236,8 @@ void Request::killtmp()
 	{
 		close(_fdout);
 		_fdout = -1;
-		// if (access(_idout.c_str(), F_OK) == 0)
-		// 	std::remove(_idout.c_str());
+		if (access(_idout.c_str(), F_OK) == 0)
+			std::remove(_idout.c_str());
 	}
 }
 
@@ -280,6 +280,8 @@ Request::Request(pollfd sock, bool disk) :
 	_fdout = -1;
 	_idin += "_0";
 	_fdin = -1;
+	_inout[0] = -1;
+	_inout[1] = -1;
 }
 
 Request::~Request() {}

@@ -59,27 +59,51 @@ char	**Request::envpmaker(string retpath, bool handla)
 pid_t	Request::execPy(int socket, string& retpath, string handla)
 {
 	(void)socket;
-	int fd_out = 1;
+	// int fd_out = 1;
 	string path = retpath;
 	string tempfile = _idout;
 	retpath = tempfile;
 	int in_pipe[2];
+	int out_pipe[2];
 	if (_fdin > 1)
 	{
-		in_pipe[0] = getFd();
-		in_pipe[1] = -1;
+		if (_inout[0] > -1 && _inout[1] > -1)
+		{
+			in_pipe[0] = getFd();
+			in_pipe[1] = _inout[1];
+		}
+		else
+		{
+			in_pipe[0] = getFd();
+			in_pipe[1] = -1;
+		}
 	}
 	else
 		pipe(in_pipe);
+		
+	if (_disk)
+	{
+		_fdout = -1;
+		out_pipe[0] = -1;
+		out_pipe[1] = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	}
+	else
+	{
+		pipe(out_pipe);
+		setFdout(out_pipe[0]);
+	}
 
 	pid_t pid = fork();
 	if (pid == 0)
 	{
 		std::string().swap(_body);
-		fd_out = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		// fd_out = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
-		dup2(fd_out, STDOUT_FILENO);
-		close(fd_out);
+		// dup2(fd_out, STDOUT_FILENO);
+		// close(fd_out);
+		dup2(out_pipe[1], STDOUT_FILENO);
+		if (out_pipe[1] > 1)
+			close(out_pipe[1]);
 		if (in_pipe[1] > 1)
 			close(in_pipe[1]);
 		char **envp = envpmaker(path, handla != "");
@@ -106,12 +130,16 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 	}
 	else
 	{
+		if (out_pipe[1] > 1)
+			close(out_pipe[1]);
 		close(in_pipe[0]);
 		if (in_pipe[1] > 1)
 		{
-			write(in_pipe[1], _body.c_str(), _body.size());
+			cout << "'lalala" << _body.size() << "'" << endl;
+			size_t n = write(in_pipe[1], _body.c_str(), _body.size());
 			std::string().swap(_body);
 			close(in_pipe[1]);
+			cout << "'" << n << "'" << endl;
 		}
 	}
 

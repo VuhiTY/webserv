@@ -21,6 +21,7 @@ class Request
 		string				_buff;
 		bool				_red;
 		int					_code;
+		int					_inout[2];
 
 		// Request - Header
 		size_t				_headerEnd;

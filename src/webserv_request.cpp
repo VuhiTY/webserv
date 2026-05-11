@@ -21,7 +21,7 @@ int webserv::handleRequestsCgi(Request& req)
 {
 	bool print = false;
 	string content;
-	if (req.getSentSize() == 0)
+	if (req.getSentSize() == 0 && req.getFdout() < 0)
 		req.setFdout(open(req.getIdout().c_str(), O_RDONLY));
 	cgiRead(req, content);
 	if (req.getSentSize() == 0)
@@ -201,7 +201,9 @@ int	webserv::cgiRead(Request& req, string& c)
 	//4096
 	//16384
 	char	buffer[4096];
+	cout << C::x << endl;
 	int len = read(req.getFdout(), buffer, sizeof(buffer));
+	cout << C::v << endl;
 	if (len < 0)
 	{
 		if (req.getFdout() > 1)
