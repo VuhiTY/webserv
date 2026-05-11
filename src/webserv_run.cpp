@@ -84,7 +84,10 @@ void webserv::timeout()
 			{
 				if (it2->fd == fd)
 				{
-					bool disk = (c[getSp()].find("MemoryDisk") && c[getSp()]["MemoryDisk"].getNum());
+					cout << "timeout req" << endl;
+					bool disk = false;
+					if (c[getSp()].find("MemoryDisk"))
+						disk = c[getSp()]["MemoryDisk"].getNum();
 					Request req(*it2, disk);
 					req.setCode(408);
 					req.getSock().events |= POLLOUT;
@@ -174,7 +177,9 @@ int webserv::run_execution()
 	}
 	if (it == _req.end())
 	{
-		bool disk = (c[getSp()].find("MemoryDisk") && c[getSp()]["MemoryDisk"].getNum());
+		bool disk = false;
+		if (c[getSp()].find("MemoryDisk"))
+			disk = c[getSp()]["MemoryDisk"].getNum();
 		_req.push_back(Request(m[isock], disk));
 		it = _req.end();
 		it--;
@@ -187,7 +192,10 @@ int webserv::run_execution()
 			int status = onReceive(*it);
 			if (status == 0 && !it->isComplete())
 			{
+				cout << "forced" << endl;
 				onDisconnect();
+				it->killtmp();
+				_req.erase(it);
 				return (0);
 			}
 		}

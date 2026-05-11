@@ -56,5 +56,13 @@
 				"index": "./youpi.bad_extension"
 			}
 		}
+	},
+	"54000" :
+	{
+		"MemoryDisk": false
+	},
+	"55000" :
+	{
+		"MemoryDisk": true
 	}
 }

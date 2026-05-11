@@ -12,6 +12,7 @@ string webserv::getSp()
 	int port = ntohs(addr.sin_port);
 	ostringstream oss;
 	oss << port;
+	cout << "port found: " << oss.str() << endl;
 	return (oss.str());
 }
 
@@ -160,6 +161,7 @@ int webserv::onReceive(Request& req) // read message and put it into request
 	char buffer[4096];
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
+	cout << "len=" << len << ";\n" << std::flush;
 	if (len < 0)
 		return (1);
 	if (len == 0)
@@ -169,6 +171,7 @@ int webserv::onReceive(Request& req) // read message and put it into request
 
 	if (req.getHeaderEnd() == string::npos)
 	{
+		cout << "'" << req.getBuff() << "'" << req.getBuff().size() << endl;
 		if (last_len > 4)
 			last_len -= 4;//len never goes negative but find won't reread buffer
 		req.setHeaderEnd(req.getBuff().find("\r\n\r\n", last_len));
@@ -201,9 +204,7 @@ int	webserv::cgiRead(Request& req, string& c)
 	//4096
 	//16384
 	char	buffer[4096];
-	cout << C::x << endl;
 	int len = read(req.getFdout(), buffer, sizeof(buffer));
-	cout << C::v << endl;
 	if (len < 0)
 	{
 		if (req.getFdout() > 1)

@@ -65,20 +65,20 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 	retpath = tempfile;
 	int in_pipe[2];
 	int out_pipe[2];
-	if (_fdin > 1)
+	if (_fdin > 1)// tmpfile
 	{
-		if (_inout[0] > -1 && _inout[1] > -1)
+		/*if (_inout[0] > -1 && _inout[1] > -1)
 		{
 			in_pipe[0] = getFd();
 			in_pipe[1] = _inout[1];
 		}
 		else
-		{
+		{*/
 			in_pipe[0] = getFd();
 			in_pipe[1] = -1;
-		}
+		//}
 	}
-	else
+	else// pipe
 	{
 		pipe(in_pipe);
 		_inout[0] = in_pipe[0];
@@ -86,7 +86,7 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 		_fdin = in_pipe[1];
 	}
 		
-	if (_disk)
+	if (true || _disk)
 	{
 		_fdout = -1;
 		out_pipe[0] = -1;
@@ -104,13 +104,17 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 		std::string().swap(_body);
 		// fd_out = open(tempfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 		dup2(in_pipe[0], STDIN_FILENO);
+		if (in_pipe[0] > 1)
+			close(in_pipe[0]);
+		if (in_pipe[1] > 1)
+			close(in_pipe[1]);
 		// dup2(fd_out, STDOUT_FILENO);
 		// close(fd_out);
 		dup2(out_pipe[1], STDOUT_FILENO);
+		if (out_pipe[0] > 1)
+			close(out_pipe[0]);
 		if (out_pipe[1] > 1)
 			close(out_pipe[1]);
-		if (in_pipe[1] > 1)
-			close(in_pipe[1]);
 		char **envp = envpmaker(path, handla != "");
 		if (handla != "")
 		{
@@ -123,11 +127,21 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 		}
 		else
 		{
-			char *argv[] = {
+			char *args[] = {
+				(char*)"strace",
+				(char*)"-f",
+				(char*)"-e",
+				(char*)"read,write",
 				(char*)path.c_str(),
 				NULL
 			};
-			execve(path.c_str(), argv, envp);
+
+			execve("/usr/bin/strace", args, envp);
+			/*char *argv[] = {
+				(char*)path.c_str(),
+				NULL
+			};
+			execve(path.c_str(), argv, envp);*/
 		}
 		std::cerr << "execve said:" << strerror(errno) << std::endl;
 		freeCharArray(envp);
@@ -137,16 +151,18 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 	{
 		if (out_pipe[1] > 1)
 			close(out_pipe[1]);
-		close(in_pipe[0]);
-		if (_inout[1] == -1 && in_pipe[1] > 1)
+		if (in_pipe[0] > 1)
+			close(in_pipe[0]);
+		/*if (_inout[1] == -1 && in_pipe[1] > 1)
 		{
-			cout << "'lalala" << _body.size() << "'" << endl;
+			cout << "" << _body.size() << "'" << endl;
 			size_t n = write(in_pipe[1], _body.c_str(), _body.size());
 			std::string().swap(_body);
 			//close(in_pipe[1]);
 			cout << "'" << n << "'" << endl;
-		}
+		}*/
 	}
+	cout << "out of cgi" << endl;
 
 	return pid;
 }

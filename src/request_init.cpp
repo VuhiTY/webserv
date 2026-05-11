@@ -184,7 +184,9 @@ int Request::getFd()
 		write(_fdin, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());
 		close(_fdin);
-		_fdin = open(_idin.c_str(), O_RDONLY);
+		_fdin = _inout[0];
+		if (_inout[0] == -1)
+			_fdin = open(_idin.c_str(), O_RDONLY);
 	}
 	return _fdin;
 }
@@ -274,6 +276,7 @@ Request::Request(pollfd sock, bool disk) :
 	// public
 	_block(false), _payload(string::npos)
 {
+	cout << "disk is on " << _disk << endl;
 	_red = false;
 	_retbody = true;
 

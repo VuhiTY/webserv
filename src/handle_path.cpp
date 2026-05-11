@@ -139,8 +139,10 @@ int webserv::prehandlePATH(Request& req)
 	req._block = true;
 	if (req._settings.find("Cgi") && req._settings["Cgi"].getNum() == true)
 	{
+		cout << "prepath" << endl;
 		if (req.getDisk())
 			return (req._block = block, 0);
+		cout << "no disk" << endl;
 		/*if (!handleMETHOD(method, req._settings["Method"]))
 			return (500);*/
 		//Cgi needs to launch right away when using pipe
@@ -198,14 +200,11 @@ int webserv::handlePATH(Request& req)
 	{
 		if (!req.getDisk())
 		{
-			if (req._inout[1] > 1)
-			{
-				//req.getFd();
-				close(req._inout[1]);
-				req._inout[1] = -1;
-			}
+			cout << "see ya" << endl;
+			req.getFd();
 			return (1);
 		}
+		cout << "disk" << endl;
 		if (!handleMETHOD(method, req._settings["Method"]))
 			return (500);
 		// cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;

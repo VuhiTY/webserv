@@ -155,22 +155,28 @@ void Request::append(char c)
 	//check for total body size
 	if (_fdin <= 1 && _body.size() > MAX_IN_MEMORY)
 	{
+		cout << "open(" << _disk << ")\n" << std::flush;
 		if (_disk)
 			_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-		else
+		/*else
 		{
 			pipe(_inout);
 			_fdin = _inout[1];
-		}
+		}*/
 	}
-	if (_disk && _fdin > 0 && _body.size() > MAX_IN_MEMORY)
+	if (_fdin > 0 && _body.size() > MAX_IN_MEMORY)
 	{
 		_body += c;
+		cout << "(" << std::flush;
+		// FORCE LIMIT ELSE PIPE BLOCKS
 		write(_fdin, _body.c_str(), _body.size());
+		cout << ")\n" << std::flush;
 		_body.erase(0, _body.size());
 		//_body += c;
 		return ;
 	}
+	if (_body.size() > MAX_IN_MEMORY)
+		cout << "\r\033[K" << _body.size() << std::flush;
 	_body += c;
 	//into file or body
 }
