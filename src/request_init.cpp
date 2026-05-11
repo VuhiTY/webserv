@@ -265,9 +265,12 @@ Request::Request(pollfd sock) :
 	// Status values
 	_chunked(false), _multipart(false), _cgiComplete(false), _isComplete(false),
 	// Sendback
-	_sentSize(0)
+	_sentSize(0),
+	// public
+	_block(false), _payload(string::npos)
 {
 	_red = false;
+	_retbody = true;
 
 	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

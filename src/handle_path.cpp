@@ -72,7 +72,7 @@ string abs_rel(string ogpath, string newpath)
 
 int Request::handlePATH_cutting(map<string, ConfigC> location)
 {
-	bool print = false;
+	bool print = true;
 	//string path = _path;
 	_location = _path;
 	_redirect = _path;
@@ -106,11 +106,11 @@ int Request::handlePATH_cutting(map<string, ConfigC> location)
 	key = map_find_first(location, getExtension(subpath), key);
 	key = map_find_first(location, subpath, key);
 	bool changed = (key == subpath || key == getExtension(subpath));
-	_path = subpath;// last bit of path
+	_lastpath = subpath;// last bit of path
 	if (print)
 		cout << C::r << "'" << subpath << "'" << C::rgb(0, 64, 255) << endl;
-	bool red = (changed && location[key].find("redirect"));
-	if (red)// redirect aren't protected from infinity
+	_red = (changed && location[key].find("redirect"));
+	if (_red)// redirect aren't protected from infinity
 		_location = abs_rel(_location, location[key]["redirect"].getStr());
 	if (changed && location[key].find("root"))
 		subpath = location[key]["root"].getStr();
@@ -128,76 +128,94 @@ int Request::handlePATH_cutting(map<string, ConfigC> location)
 	_redirect = truepath;
 	if (print)
 		cout << C::rgb(0, 64, 255) << "Ended with\nlocation = '" << _location << "'\nadress = '" << _redirect << "'" << C::e << endl;
-	return (red);
+	return (_red);
 }
 
-int webserv::handlePATH(Request& req, int &retbody)
+int webserv::prehandlePATH(Request& req)
+{
+	string method = req.getMethod();
+	if (req._settings.find("ClientMaxBodySize"))
+		req._payload = req._settings["ClientMaxBodySize"].getNum();
+	bool block = req._block;
+	req._block = true;
+	if (req._settings.find("Cgi") && req._settings["Cgi"].getNum() == true)
+	{
+		/*if (!handleMETHOD(method, req._settings["Method"]))
+			return (500);*/
+		//Cgi needs to launch right away when using pipe
+		req._block = block;
+		return (0);
+	}
+	if (method == "POST")
+		req._block = block;
+	return (0);
+}
+
+int webserv::handlePATH(Request& req)
 {
 	int code = 0;
-	string _path;
-	_path = req.getLastPath();
+	string _path = req.getLastPath();
 	string method = req.getMethod(); // Easy method
-	bool red = false;
-	red = req.getRed();
-	_location = req._location;
-	redirect = req._redirect;
-	_settings = req._settings;
-
-	//cout << C::g << _location << "\n" << redirect << C::e << endl;
-	// req.printRequest();
-	// cout << "\n\n";
-	//bool red = handlePATH_cutting(_path);
-	// hardcoded methods
+	bool red = req.getRed();
+	//_location = req._location;
+	//redirect = req._redirect;
+	//_settings = req._settings;
+	int retbody = req._retbody;
 
 	/* EXECUTION */
 	if (method == "HEAD")
 		retbody = false;
 	string creation;
-	if (_settings.find("Cgi") && _settings["Cgi"].getNum() == true)
+	if (req._settings.find("Cgi") && req._settings["Cgi"].getNum() == true)
 	{
-		if (!handleMETHOD(method, _settings["Method"]))
+		if (!handleMETHOD(method, req._settings["Method"]))
 			return (500);
 		// cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
-		if (_settings.find("Cgi-Path") == true)
+		if (req._settings.find("Cgi-Path") == true)
 		{
-			redirect = abs_rel(redirect, _settings["Cgi-Path"].getStr());
-			size_t finder = redirect.find('/');
-			if (finder == string::npos || finder > 1 || (finder == 1 && redirect[0] != '.'))
-				redirect = "./" + redirect;
+			req._redirect = abs_rel(req._redirect, req._settings["Cgi-Path"].getStr());
+			size_t finder = req._redirect.find('/');
+			if (finder == string::npos || finder > 1 || (finder == 1 && req._redirect[0] != '.'))
+				req._redirect = "./" + req._redirect;
 			else if (finder == 0)
-				redirect = "." + redirect;
+				req._redirect = "." + req._redirect;
 		}
-		if (_settings.find("Cgi-Handla") == true)
-			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, _settings["Cgi-Handla"].getStr()), m[isock]));
-		else
-			_cgi.push_back(cgi(req.execPy(m[isock].fd, redirect, ""), m[isock]));
+		if (access(req._redirect.c_str(), X_OK) != 0)
+			return (404);
+		string handla;
+		if (req._settings.find("Cgi-Handla") == true)
+			handla = req._settings["Cgi-Handla"].getStr();
+		_cgi.push_back(cgi(req.execPy(m[isock].fd, req._redirect, handla), m[isock]));
 		return (1);
 	}
 	else if (_path == "/signup" && handleMETHOD(method, "POST"))
-		return (handleSIGNUP("Data/users/", _path, req.getBody()));
+		return (handleSIGNUP(req, "Data/users/", _path, req.getBody()));
 	else if (_path == "/login" && handleMETHOD(method, "POST"))
-		return (handleLOGIN(req.getBody()));
+		return (handleLOGIN(req, req.getBody()));
 	else if (_path == "/logout" && handleMETHOD(method, "POST"))
 		return (handleLOGOUT(req));
 	else if (_path == "/theme-toggle" && handleMETHOD(method, "POST"))
-		return (switch_theme(req.getCookies()));
+		return (switch_theme(req));
 	else if (_path == "/signout" && handleMETHOD(method, "DELETE"))
 		return (handleSIGNOUT(req));
-	else if (_path == "/Pfp")
+	
+	if (!handleMETHOD(method, req._settings["Method"]))
+		return (500);
+
+	if (_path == "/Pfp")
 	{
+		User* my_user = session_user_exist(req._sessionId);
+		if (my_user == NULL)
+		{
+			req._redirect = "Data/Login.html";
+			req._location = "/Login/";
+			return (handleGET(req, true));
+		}
 		if (method == "POST")
 		{
-			handleMETHOD(method, "POST");
-			User* my_user = session_user_exist();
-			if (my_user == NULL)
-			{
-				redirect = "Data/Login.html";
-				_location = "/Login";
-				return (handleGET(true));
-			}
 			if (!access(my_user->getPfp().c_str(), F_OK))
 				std::remove(my_user->getPfp().c_str());
-			_location = abs_rel(_location, "../");
+			req._location = abs_rel(req._location, "../");
 			creation = "Data/users/pfp/" + my_user->getName();
 			code = handlePOST(req, creation);
 			if (code == 201 && my_user)
@@ -209,37 +227,27 @@ int webserv::handlePATH(Request& req, int &retbody)
 				return (code); // error
 			return (303);
 		}
+		if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
+			req._redirect = my_user->getPfp();
 		else
 		{
-			User* my_user = session_user_exist();
-			if (my_user == NULL)
-			{
-				redirect = "Data/Login.html";
-				_location = "/Login";
-				return (handleGET(true));
-			}
-			if (my_user->getPfp() != "" && !access(my_user->getPfp().c_str(), F_OK))
-				redirect = my_user->getPfp();
-			else
-			{
-				_location = abs_rel(_location, "../");
-				red = true;
-			}
-			if (method == "DELETE")
-			{
-				handleMETHOD(method, "DELETE");
-				if (my_user->delPfp() == 1)
-					return (200);
-				my_user->save();
-			}
+			req._location = abs_rel(req._location, "../");
+			red = true;
+		}
+		if (method == "DELETE")
+		{
+			if (my_user->delPfp() == 1)
+				return (200);
+			my_user->save();
 		}
 	}
 
-	if (!handleMETHOD(method, _settings["Method"]))
-		return (500);
-
 	code = executeMETHOD(req, method, creation, red);
-	// cout << C::y << "Execution of method returned '" << redirect << "' : " << code << C::e << endl;
+	cout << C::y << "Execution of method returned '" << req._redirect << "' : " << code << C::e << endl;
+	//req._location = _location;
+	//req._redirect = redirect;
+	//req._settings = _settings;
+	req._retbody = retbody;
 	return (code);
 }
 

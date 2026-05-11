@@ -44,6 +44,7 @@ class Minireq
 		// members
 		int					miniparse(char);
 		void				append(char);
+		int					remove();
 
 		// constructors
 		Minireq(string);

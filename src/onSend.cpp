@@ -3,7 +3,7 @@
 
 void	webserv::html_template(string &content, Request& req)
 {
-	User* my_user = session_user_exist();
+	User* my_user = session_user_exist(req._sessionId);
 	map<string, string>	gotCookies = req.getCookies();
 	string theme = map_find(gotCookies, "theme", "light");
 	size_t body_class = content.find("<body>");
@@ -22,19 +22,19 @@ void	webserv::html_template(string &content, Request& req)
 	activity.push_back(my_user == NULL);
 	toadd.push_back("");
 	templ.push_back("LISTING");
-	activity.push_back(_settings.find("Listing") && _settings["Listing"].getNum());
-	toadd.push_back(listing(_dir));
+	activity.push_back(req._settings.find("Listing") && req._settings["Listing"].getNum());
+	toadd.push_back(listing(req._location, req._dir));
 	templ.push_back("MINIPROFILE");
 	activity.push_back(true);
 	if (my_user != NULL)
 	{
 		if (my_user->getName().size() > 15)
-			toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">" + my_user->getName().substr(0, 12) + "...</a>");
+			toadd.push_back("<a href=\"/Login/\" class=\"miniprofile\">" + my_user->getName().substr(0, 12) + "...</a>");
 		else
-			toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">" + my_user->getName() + "</a>");
+			toadd.push_back("<a href=\"/Login/\" class=\"miniprofile\">" + my_user->getName() + "</a>");
 	}
 	else
-		toadd.push_back("<a href=\"/Login\" class=\"miniprofile\">miniprofile</a>");
+		toadd.push_back("<a href=\"/Login/\" class=\"miniprofile\">miniprofile</a>");
 	templ.push_back("PFP");
 	activity.push_back(true);
 	if (my_user != NULL)
@@ -82,8 +82,9 @@ string	webserv::headerMaker(string x, size_t l, Request& req)
 	}
 	oss << "HTTP/1.1 " << req.getCode() << " " << codes[ss.str()].getStr() << "\r\n";
 	oss << "Cache-Control: no-cache, private\r\n";
+	cout << C::g << "Will start with\nlocation = '" << req._location << "'\naddress = '" << req._redirect << "'" << C::e << endl;
 	if (req.getCode() >= 300 && req.getCode() < 400)
-		 oss << "Location: " << _location << "\r\n";
+		 oss << "Location: " << req._location << "\r\n";
 	if (l > 0)
 		oss << "Content-Type: " << creaType(x) << "\r\n";
 	if (req.isCgiComplete() == true)
@@ -95,8 +96,8 @@ string	webserv::headerMaker(string x, size_t l, Request& req)
 	else
 		oss << "Connection: keep-alive\r\n";
 	// NEED SETCOOKIE PER SETTING; UPDATE
-	for (size_t i = 0; i < _cookie.size(); i++)
-		oss << _cookie[i] << "\r\n";
+	for (size_t i = 0; i < req._cookie.size(); i++)
+		oss << req._cookie[i] << "\r\n";
 	oss << "\r\n";
 	return (oss.str());
 }

@@ -27,21 +27,19 @@ class webserv
 		vector<Request>			_req;
 		vector<Session>			_ses;
 		vector<User>			_usr;
-		vector<string>			_cookie;
-		string					_dir;
+		//string					_dir;
 		vector<cgi>				_cgi;
-		string					redirect;
-		string					sessionId;
-		string					_location; // Pathrick my beloved...
-		//string					indexFile;
+		//string					redirect;
+		//string					sessionId;
+		//string					_location; // Pathrick my beloved...
 		map<int, time_t>		_timeout;
-		ConfigC					_settings;
+		//ConfigC					_settings;
 
 		int isock;
 
 		int 	handleRequests(Request&);
 		int		handleRequestsCgi(Request& req);
-		int		handleRequestsCode(Request& req, int retbody);
+		int		handleRequestsCode(Request& req);
 		int		cgiRead(Request& req, string& c);
 		string 	contentGen(string, int, Request&);
 		void	timeout();
@@ -62,30 +60,31 @@ class webserv
 		int		onSendErr(int, Request&);
 		int 	onSend(string, int, Request&);
 		// Request Handling
-		int		handlePATH(Request&, int&);
+		int		prehandlePATH(Request&);
+		int		handlePATH(Request&);
 		//int		handlePATH_cutting();
 		int		handleMETHOD(string, string);// Throws exception on fail
 		int		handleMETHOD(string, ConfigC);// Throws exception on fail
 		int 	executeMETHOD(Request&, string, string&, bool);
-		int		handleGET(int);
+		int		handleGET(Request&, int);
 		int		handlePOST(Request&, string&);
 		//int 	handlePOSTmultipart(string, string, string&);
-		int 	handlePOSTwrite(string, string, bool, string, string&);
+		int 	handlePOSTwrite(string, bool, string, string&);
 		//int	handlePOSTwrite(Minireq&, string&);
-		int		handleDELETE();
-		int		switch_theme(map<string, string>);
-		int		handleLOGIN(string);
+		int		handleDELETE(Request&);
+		int		switch_theme(Request&);
+		int		handleLOGIN(Request&, string);
 		int		handleLOGOUT(Request&);
-		int		handleSIGNUP(string filename, string path, string b);
+		int		handleSIGNUP(Request&, string filename, string path, string b);
 		int		handleSIGNOUT(Request& req);
 		int		cgiCheck();
 		vector<Request> getRequest();
 		// Utils
 		string		getSp();
-		Session*	session_exist();
-		User*		session_user_exist();
+		Session*	session_exist(string);
+		User*		session_user_exist(string);
 		string		headerMaker(string, size_t, Request&);
-		string		listing(string path);
+		string		listing(string, string);
 		void		html_template(string &content, Request&);
 		// Configs
 		void		check_default(ConfigC&);

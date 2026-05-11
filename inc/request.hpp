@@ -33,7 +33,7 @@ class Request
 		string				_hex, bdend, tocmp, zo, boundary;
 		size_t				_lastChunkSaid;
 		size_t				_bodySize;
-		size_t				_curBodySize;
+		size_t				_curBodySize;// only works with non chunk, name misleading
 		string				_body;
 		vector<Minireq>		_mnreq;
 		string				_idin;
@@ -55,9 +55,15 @@ class Request
 
 	public:
 
+		vector<string>		_cookie;
+		string				_sessionId;
 		string				_location;
 		string				_redirect;
+		string				_dir;
 		ConfigC				_settings;
+		int					_retbody;
+		bool				_block;
+		size_t				_payload;// from size to 0, triggers 413 and _block
 
 		// getters
 		const string& getMethod();

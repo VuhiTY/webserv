@@ -123,6 +123,17 @@ void Minireq::append(char c)
 	//into file or body
 }
 
+int		Minireq::remove()
+{
+	if (_fd <= 1)
+		return (0);
+	close(_fd);
+	_fd = -1;
+	if (access(_id.c_str(), F_OK) == 0)
+		return (std::remove(_id.c_str()));
+	return (0);
+}
+
 bool	Minireq::getState() const
 {
 	return (_state);

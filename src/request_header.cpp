@@ -74,6 +74,8 @@ void Request::HTTParse()
 			fboundary_end = fulltype.size();
 		boundary = fulltype.substr(fboundary_start, fboundary_end - fboundary_start);
 	}
+	//Check for sessionId cookie
+	_sessionId = map_find(_cookies, "sessionId", "");
 	_fullheader.erase(0, _fullheader.size());
 }
 

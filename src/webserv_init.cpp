@@ -4,7 +4,7 @@ void	webserv::check_default_local(ConfigC& ld)
 {
 	ld.get<map<string, ConfigC> >().at("Cgi").get<double>();
 	ld.get<map<string, ConfigC> >().at("Cgi-Path").get<string>();
-	ld.get<map<string, ConfigC> >().at("ClientMaxBodySize").get<double>();
+	//ld.get<map<string, ConfigC> >().at("ClientMaxBodySize").get<double>();
 	ld.get<map<string, ConfigC> >().at("Listing").get<double>();
 	ld.get<map<string, ConfigC> >().at("Upload").get<double>();
 	ld.get<map<string, ConfigC> >().at("Method").get<vector<ConfigC> >();
@@ -37,7 +37,7 @@ webserv::webserv(ConfigC config) : c(config)
 	webconfig html;
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
-	_dir = "./";
+	//_dir = "./";
 	codes = html.parse(&e);
 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
 	check_default(ugly.at("default"));

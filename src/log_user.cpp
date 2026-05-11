@@ -13,6 +13,7 @@ static int	roulette(void)
 // default constructor
 User::User(string body)
 {
+	valid = true;
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	string	id;
 	for (int k = 0; k < 10; k++)
@@ -104,13 +105,19 @@ int    User::delPfp()
 
 void	User::parse(string body)
 {
-	size_t i = 0;
+	size_t i = string::npos;
+	if (body.empty())
+		valid = false;
 
 	// Username
 	string name;
-	i = body.find("uname=");
-	if (i == body.npos) // shouldnt ever happen
+	if (valid)
+		i = body.find("uname=");
+	if (i == string::npos) // shouldnt ever happen
+	{
+		valid = false;
 		name = "default";
+	}
 	else
 	{
 		i += 6; // setting it after the =
@@ -125,9 +132,13 @@ void	User::parse(string body)
 
 	// Password
 	string psw;
-	i = body.find("psw=");
-	if (i == body.npos) // shouldnt ever happen
+	if (valid)
+		i = body.find("psw=");
+	if (i == string::npos) // shouldnt ever happen
+	{
+		valid = false;
 		psw = "default";
+	}
 	else
 	{
 		i += 4; // setting it after the =

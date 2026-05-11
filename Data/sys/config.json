@@ -20,7 +20,7 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
 				"Cgi-Path": "whatever",
-				"ClientMaxBodySize": 1000000000,
+				"ClientMaxBodySize": 3,
 				"Listing": true,
 				"Upload": false
 			},
@@ -65,17 +65,12 @@
 				"ClientMaxBodySize": 70000,
 				"Method": ["GET"]
 			},
-			"/Login":
+			"/Login/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/",
-				"index": "/Data/Login.html"
-			},
-			"/signout":
-			{
-				"Method": ["DELETE"],
-				"root": "/Data/",
-				"index": "/Data/Login.html"
+				"index": "/Data/Login.html",
+				"ClientMaxBodySize": 1000
 			},
 			"/lalala/":
 			{
