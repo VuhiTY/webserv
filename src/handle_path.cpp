@@ -200,6 +200,7 @@ int webserv::handlePATH(Request& req)
 		{
 			if (req._inout[1] > 1)
 			{
+				//req.getFd();
 				close(req._inout[1]);
 				req._inout[1] = -1;
 			}

@@ -79,7 +79,12 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 		}
 	}
 	else
+	{
 		pipe(in_pipe);
+		_inout[0] = in_pipe[0];
+		_inout[1] = in_pipe[1];
+		_fdin = in_pipe[1];
+	}
 		
 	if (_disk)
 	{
@@ -138,7 +143,7 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 			cout << "'lalala" << _body.size() << "'" << endl;
 			size_t n = write(in_pipe[1], _body.c_str(), _body.size());
 			std::string().swap(_body);
-			close(in_pipe[1]);
+			//close(in_pipe[1]);
 			cout << "'" << n << "'" << endl;
 		}
 	}
