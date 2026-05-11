@@ -4,5 +4,6 @@ test.json
 *.o
 *.a
 *.out
+*.log
 test.json
 ./test.json
