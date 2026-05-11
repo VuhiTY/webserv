@@ -10,6 +10,7 @@
 		"Save" : "Data/users/",
 		"Listing": true,
 		"Upload": true,
+		"MemoryDisk": false,
 		"ClientMaxBodySize": 2048,
 		"Method": ["GET", "POST", "DELETE"],
 		"Location":
@@ -22,12 +23,12 @@
 				"Cgi-Path": "whatever",
 				"ClientMaxBodySize": 100000000,
 				"Listing": true,
-				"Upload": false
+				"Upload": true
 			},
 			"/":
 			{
 				"Method": ["GET"],
-				"root": "/Data/",
+				"root": "/Data",
 				"index": "/Data/tab.html"
 
 			},
@@ -55,5 +56,13 @@
 				"index": "./youpi.bad_extension"
 			}
 		}
+	},
+	"54000" :
+	{
+		"MemoryDisk": false
+	},
+	"55000" :
+	{
+		"MemoryDisk": true
 	}
 }

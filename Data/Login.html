@@ -7,7 +7,7 @@
 </head>
 <body>
 {{DEFAULT}}
-<form class="txt" id="loginForm" action="/login" method="post">
+<form class="txt" id="loginForm" action="./login" method="post">
   <div class="container">
 	<label for="uname"><b>Username</b></label>
 	<input class="box" type="text" placeholder="Enter Username" name="uname" required>
@@ -21,7 +21,7 @@
   </div>
 
 </form>
-<form class="txt" id="signupForm" action="/signup" method="post">
+<form class="txt" id="signupForm" action="./signup" method="post">
   <div class="container">
 	<label for="uname"><b>Username</b></label>
 	<input class="box" type="text" placeholder="Enter Username" name="uname" required>
@@ -42,7 +42,7 @@
 {{END_DEFAULT}}
 {{USER}}
 <table>
-<td><form method="POST" action="/logout">
+<td><form method="POST" action="./logout">
 	<input type="hidden" name="_method" value="POST">
 	<div class="theme2">
 	<button class="btn2" type="submit">Log Out</button>
@@ -55,7 +55,7 @@
 </div>
 <script>
 document.getElementById("signout").onclick = function() {
-	fetch("/signout", { method: "DELETE" })
+	fetch("./signout", { method: "DELETE" })
 		.then(() => window.location = "/");
 };
 </script>
@@ -80,7 +80,7 @@ if (loginForm)
 	params.append("uname", this.uname.value);
 	params.append("psw", this.psw.value);
 
-	fetch("/login", {
+	fetch("./login", {
 		method: "POST",
 		headers: { "Content-Type": "application/x-www-form-urlencoded" },
 		body: params.toString(),
@@ -105,7 +105,7 @@ if (signupForm) {
 	params.append("uname", this.uname.value);
 	params.append("psw", this.psw.value);
 
-	fetch("/signup", {
+	fetch("./signup", {
 		method: "POST",
 		headers: { "Content-Type": "application/x-www-form-urlencoded" },
 		body: params.toString(),
@@ -115,7 +115,7 @@ if (signupForm) {
 	.then(data => {
 		document.getElementById("signupMessage").innerText = data.success ? "Account created!" : data.error;
 		if (data.success) {
-			fetch("/login", {
+			fetch("./login", {
 			method: "POST",
 			headers: { "Content-Type": "application/x-www-form-urlencoded" },
 			body: params.toString(),

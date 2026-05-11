@@ -20,16 +20,16 @@ static int l = -1;
 int webserv::handleRequestsCgi(Request& req)
 {
 	bool print = false;
-	string content;
-	if (req.getSentSize() == 0)
+	string content;	
+	if (req.getSentSize() == 0 && req.getFdout() < 0)
 		req.setFdout(open(req.getIdout().c_str(), O_RDONLY));
 	cgiRead(req, content);
 	if (req.getSentSize() == 0)
 	{
 		l++;
-		if (_settings.find("Cgi-Code"))
+		if (req._settings.find("Cgi-Code"))
 		{
-			if (_settings["Cgi-Code"].getNum() == true)
+			if (req._settings["Cgi-Code"].getNum() == true)
 				content.insert(0, "HTTP/1.1 200 OK\r\n");
 		}
 		string target = "Status:";
@@ -76,7 +76,7 @@ int webserv::handleRequestsCgi(Request& req)
 		cerr << "write error" << endl;
 	if (req.getSentSize() == 0 && print)
 		cout << C::b << "again " << wr << "/" << req.getToSend().size() << C::rgb(147, 255, 255) << " (" << l << ")\n" << C::e << endl;
-	if (req.isCgiComplete() == false/*wr < static_cast<int>(req.getToSend().size())*/) // change bool
+	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
 		req.getToSend().erase(0, req.getSentSize());
@@ -87,80 +87,105 @@ int webserv::handleRequestsCgi(Request& req)
 	return (0);
 }
 
-int webserv::handleRequestsCode(Request& req, int retbody)
+int webserv::handleRequestsCode(Request& req)
 {
-	if (req.getCode() == 1)
-		return (1);
-	if (req.getCode() == 2)
-		return (handleRequestsCgi(req));
-	req.killtmp();
-	if (req.getCode() >= 400)
-		return (onSendErr(retbody, req));
-	else if (req.getCode() >= 200)
-		return (onSend(redirect, retbody, req));
-	else
+	try
 	{
+		if (req.getCode() == 1)
+			return (1);
+		if (req.getCode() == 2)
+			return (handleRequestsCgi(req));
+		if (req.getCode() >= 400)
+			return (onSendErr(req._retbody, req));
+		else if (req.getCode() >= 200)
+			return (onSend(req._redirect, req._retbody, req));
+		else
+		{
+			req.setCode(500);
+			return (onSendErr(req._retbody, req));
+		}
+	}
+	catch (...)
+	{
+		//req.setCgiComplete(true);
+		req.killtmp();
 		req.setCode(500);
-		return (onSendErr(retbody, req));
+		return (handleRequestsCode(req));
+		//return (onSendErr(retbody, req));
 	}
 }
 
 int webserv::handleRequests(Request& req)
 {
-	_cookie.clear();// Reset cookies
-	sessionId.clear();
-	int retbody = true;
-	sessionId = map_find(req.getCookies(), "sessionId", "");
-	if (!session_user_exist() && !req.getCookies().empty())
-	{
-		map<string, string>	cook = req.getCookies();
-		for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
-		{
-			if (it->first == "theme")
-				continue ;
-			string	content = "Set-Cookie: ";
-			content += it->first;
-			content += "=";
-			content += it->second;
-			content += "; Max-Age=0; Path=/";
-			_cookie.push_back(content);
-		}
-	}// clears non-theme cookies upon respawn
+	req._cookie.clear();// Reset cookies
+	//sessionId.clear();
+	//int retbody = true;
+	//sessionId = map_find(req.getCookies(), "sessionId", "");
 	if (req.getCode() == 0)
 	{
 		try
 		{
 			req.setCode(req.isvalid());
 			if (req.getCode() != 0)
-				cout << "invalid request?" << endl;
+				cout << "invalid request" << endl;
+			if (req.getCode() == 0 && !session_user_exist(req._sessionId) && !req.getCookies().empty())
+			{
+				map<string, string>	cook = req.getCookies();
+				for (map<string, string>::iterator it = cook.begin(); it != cook.end(); it++)
+				{
+					if (it->first == "theme")
+						continue ;
+					string	content = "Set-Cookie: ";
+					content += it->first;
+					content += "=";
+					content += it->second;
+					content += "; Max-Age=0; Path=/";
+					req._cookie.push_back(content);
+				}
+			}// clears non-theme cookies upon respawn
 			if (req.getCode() == 0)
-				req.setCode(handlePATH(req, retbody));
+				req.setCode(handlePATH(req));
 		}
 		catch (...)
 		{
 			req.setCode(405);
 		}
+		//cout << C::rgb(255, 13, 227) << "Execution of method returned '" << req._redirect << "' : " << req.getCode() << C::e << endl;
 	}
-	//cout << C::y << "Execution of method returned '" << redirect << "' : " << req.getCode() << C::e << endl;
-	return (handleRequestsCode(req, retbody));
+	return (handleRequestsCode(req));
 }
 
 int webserv::onReceive(Request& req) // read message and put it into request
 {
-	char buffer[16384];
+	char buffer[4096];
 
 	int len = recv(m[isock].fd, buffer, sizeof(buffer), 0);
+	// cout << "len=" << len << ";\n" << std::flush;
 	if (len < 0)
-			return 1;
+		return (1);
 	if (len == 0)
-		onDisconnect();
+		return (0);
+	size_t last_len = req.getBuff().size();
 	req.getBuff().append(buffer, len);
 
 	if (req.getHeaderEnd() == string::npos)
 	{
-		req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
+		if (last_len > 4)
+			last_len -= 4;//len never goes negative but find won't reread buffer
+		req.setHeaderEnd(req.getBuff().find("\r\n\r\n", last_len));
 		if (req.getHeaderEnd() != string::npos)
+		{
 			req.HTTParse();// parse headers pls
+			req.handlePATH_cutting(c[getSp()]["Location"].getMap());
+			try
+			{
+				req.setCode(prehandlePATH(req));
+			}
+			catch (...)
+			{
+				req.setCode(405);
+			}
+		}
 	}
 	size_t headerEnd = req.getHeaderEnd();
 	if (headerEnd != string::npos)// Header is complete, parse body progressively
@@ -174,7 +199,9 @@ int webserv::onReceive(Request& req) // read message and put it into request
 
 int	webserv::cgiRead(Request& req, string& c)
 {
-	char	buffer[16384];
+	//4096
+	//16384
+	char	buffer[4096];
 	int len = read(req.getFdout(), buffer, sizeof(buffer));
 	if (len < 0)
 	{
@@ -182,23 +209,9 @@ int	webserv::cgiRead(Request& req, string& c)
 			close(req.getFdout());
 		throw ExCgi();
 	}
-	if (len < 16384)
-		req.setCgiComplete(true);
 	c.append(buffer, len);
-
-	// if (req.getHeaderEnd() == string::npos)
-	// {
-	// 	req.setHeaderEnd(req.getBuff().find("\r\n\r\n"));
-	// 	if (req.getHeaderEnd() != string::npos)
-	// 		req.HTTParse();// parse headers pls
-	// }
-	// size_t headerEnd = req.getHeaderEnd();
-	// if (headerEnd != string::npos)// Header is complete, parse body progressively
-	// {
-	// 	if (req.getBodySize() != string::npos && req.getBodySize() == 0)
-	// 		return (req.complete(), 0);
-	// 	return(req.parseChunked());
-	// }
+	if (len < 4096)
+		req.setCgiComplete(true);
 	return (0);
 }
 

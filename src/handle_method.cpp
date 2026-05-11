@@ -48,19 +48,17 @@ string find_attribute(string list, string tofind)
 	return (ret);
 }
 
-int webserv::handlePOSTwrite(Minireq& mnr, string& creation)
+string	filename_gen(string dir, string filename, string ext, string& creation)
 {
-	string filename = abs_rel(redirect, "./" + mnr.getFilename());
-	string ext = mnr.getExt();
 	if (filename.empty())
 	{
 		ostringstream timestamp;
 		timestamp << static_cast<unsigned>(time(0));
-		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
+		filename = abs_rel(dir, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
 	}
 	string path;
 	if (!creation.empty())
-		filename = creation;
+		filename = creation; // forces a specific name
 	path = filename + ext;
 	int i = 1;
 	while (!access(path.c_str(), F_OK) && creation.empty())
@@ -70,37 +68,20 @@ int webserv::handlePOSTwrite(Minireq& mnr, string& creation)
 		num << "(" << i++ << ")";
 		path = filename + num.str() + ext;
 	} // if upload name already exist, adds a (copie++) and tries again
-
-	//cout << "writing POST in " << path << endl;
-	int err = std::rename(mnr.getId().c_str(), path.c_str());
-	if (err != 0)
-		return (500);
-	creation = path;
-	return (201);
+	return (path);
 }
 
-int webserv::handlePOSTwrite(string filename, string ext, string file_data, string& creation)
+int webserv::handlePOSTwrite(string path, bool rename, string file_data, string& creation)
 {
-	//ext = ".png";
-	if (filename.empty())
+	if (rename)
 	{
-		ostringstream timestamp;
-		timestamp << static_cast<unsigned>(time(0));
-		filename = abs_rel(redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
+		//cout << "rename POST in " << path << endl;
+		int err = std::rename(file_data.c_str(), path.c_str());
+		if (err != 0)
+			return (500);
+		creation = path;
+		return (201);
 	}
-	string path;
-	if (!creation.empty())
-		filename = creation;
-	path = filename + ext;
-	int i = 1;
-	while (!access(path.c_str(), F_OK) && creation.empty())
-	{
-		path.clear();
-		ostringstream num;
-		num << "(" << i++ << ")";
-		path = filename + num.str() + ext;
-	} // if upload name already exist, adds a (copie++) and tries again
-
 	//cout << "writing POST in " << path << endl;
 	std::ofstream new_file(path.c_str(), std::ios::binary); // always open in binary for safety
 	if (!new_file.is_open())
@@ -111,7 +92,7 @@ int webserv::handlePOSTwrite(string filename, string ext, string file_data, stri
 	return (201);
 }
 
-int webserv::handlePOST(Request req, string& creation)
+int webserv::handlePOST(Request& req, string& creation)
 {
 	bool print = false;
 	if (print)
@@ -120,7 +101,7 @@ int webserv::handlePOST(Request req, string& creation)
 	string type, fulltype, contentlength;
 	fulltype = map_find(gotHeads, "Content-Type", "");
 	if (fulltype.empty())
-		return (cout << "fulltype" << endl, 415);
+		return (cout << "fulltype empty in post" << endl, 415);
 	type = find_attribute(fulltype, "");
 	// handle special types -> multipart/form-data -> application/x-www-form-urlencoded -> creaExt(type)
 
@@ -136,40 +117,35 @@ int webserv::handlePOST(Request req, string& creation)
 		for (vector<Minireq>::iterator it = mnr.begin(); it != mnr.end(); it++)
 		{
 			creation = save;
-			//code = handlePOSTmultipart(fulltype, bd, creation);
-			if (_settings.find("ClientMaxBodySize") && it->size() > _settings["ClientMaxBodySize"].getNum())
-			{
-				code = 413;
-				continue ;
-			}
 			if (it->size() == 0)
 			{
 				code = 204;
 				continue ;
 			}
 			string bd(it->getBody());
+			string path = filename_gen(req._redirect, abs_rel(req._redirect, "./" + it->getFilename()), it->getExt(), creation);
 			if (bd.empty())
-				code = handlePOSTwrite(*it, creation);
+			//	code = handlePOSTwrite(*it, creation);
+				code = handlePOSTwrite(path, true, it->getId(), creation);
 			else
-				code = handlePOSTwrite(abs_rel(redirect, "./" + it->getFilename()), it->getExt(), it->getBody(), creation);
+				code = handlePOSTwrite(path, false, it->getBody(), creation);
 		}
 		return (code);
 	}
-	if (req.getFdin() != -1)// ADD BACK AFTER MERGE PLS
-		return (415);
+	string path = filename_gen(req._redirect, "", ext, creation);
+	if (req.getFd() != -1)// ADD BACK AFTER MERGE PLS
+		return (cout << req.getFdin() << endl, handlePOSTwrite(path, true, req.getIdin(), creation));
 	string bd(req.getBody());
-	if (_settings.find("ClientMaxBodySize") && bd.size() > _settings["ClientMaxBodySize"].getNum())
-		return (413);
 	if (bd.empty())
 		return (204);
-	code = handlePOSTwrite("", ext, bd, creation);
+	code = handlePOSTwrite(path, false, bd, creation);
 	return (code);
 }
 
 
-int webserv::handleGET(int red)
+int webserv::handleGET(Request& req, int red)
 {
-	string truepath = redirect;
+	string truepath = req._redirect;
 	struct stat st;
 
 	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) // NEED CHECKUP
@@ -179,15 +155,15 @@ int webserv::handleGET(int red)
 			return (403);
 		if (truepath[truepath.size() - 1] != '/')
 			truepath += "/";
-		_dir = truepath;
-		if (_settings.find("index"))
-			truepath = abs_rel(truepath, _settings["index"].getStr());
+		req._dir = truepath;
+		if (req._settings.find("index"))
+			truepath = abs_rel(truepath, req._settings["index"].getStr());
 		size_t finder = truepath.find('/');
 		if (finder == string::npos || finder > 1 || (finder == 1 && truepath[0] != '.'))
 			truepath = "./" + truepath;
 		else if (finder == 0)
 			truepath = "." + truepath;
-		redirect = truepath;
+		req._redirect = truepath;
 	}
 	// checking if file exists
 	if (stat(truepath.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
@@ -200,47 +176,41 @@ int webserv::handleGET(int red)
 	return (200);
 }
 
-int webserv::handleDELETE()
+int webserv::handleDELETE(Request& req)
 {
-	string	_path = redirect;
-	string safety = "Data/database";
+	string	_path = req._redirect;
 	string filename = _path;
 	string mama = filename.substr(0, filename.find_last_of("/"));
-	if (_settings.find("Dirlete"))
-	{
-		if (_settings["Dirlete"].getNum() == false)
-			return (401); // Block non database deletions and directory deletions
-	}
+	struct stat st;
+
+	if (stat(filename.c_str(), &st) == 0 && S_ISDIR(st.st_mode) && req._settings.find("Dirlete") && req._settings["Dirlete"].getNum() == false)
+			return (405); // Block directory deletions
 	if (access(filename.c_str(), F_OK) != 0)
 		return (404);
-	if (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0)
+	if (!mama.empty() && (access(mama.c_str(), W_OK) != 0 || access(mama.c_str(), X_OK) != 0))
 		return (403);
 	if (std::remove(filename.c_str()))
 		return (500);
 	return (200);
 }
 
-int webserv::executeMETHOD(Request req, string method, string& creation, bool red)
+int webserv::executeMETHOD(Request& req, string method, string& creation, bool red)
 {
 	int code = 0;
 	if (method == "GET" || method == "HEAD")
-		code = handleGET(red); // onSend() << code << file(path);
+		code = handleGET(req, red); // onSend() << code << file(path);
 	else if (method == "POST")
 	{
-		code = handlePOST(req, creation); // file(path) << req.body(); onSend() << code << file(redirect);
-		//redirect = toshow;
+		code = handlePOST(req, creation); // file(path) << req.body(); onSend() << code << file(req._redirect);
 		if (code >= 400)
 			return (code); // error
-		return (302);
-		if (red) // redirect or nah
-			return (303);
-		int status = handleGET(red);
+		/*int status = handleGET(red);
 		if (status >= 400)
-			return (status);
-		return (code);
+			return (status);*/
+		return (302);
 	}
 	else if (method == "DELETE")
-		code = handleDELETE(); // rm path.file; onSend() << code;
+		code = handleDELETE(req); // rm path.file; onSend() << code;
 	else
 		code = 405;
 	return (code);

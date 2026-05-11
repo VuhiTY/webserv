@@ -1,38 +1,12 @@
 #include "../inc/webserv.hpp"
 
-void	webserv::config_override(ConfigC& base, ConfigC& add)
-{
-	map<string, ConfigC>	add_map;
-	switch (add.getType())
-	{
-		case ConfigC::MAP:
-			base.setType(ConfigC::MAP);
-			add_map = add.getMap();
-			for (map<string, ConfigC>::iterator it = add_map.begin(); it != add_map.end(); it++)
-				config_override(base[it->first], add_map[it->first]);
-			return ;
-		case ConfigC::ARR:
-			base.setType(ConfigC::ARR);
-			base.getArr() = add.getArr();
-			return ;
-		case ConfigC::STR:
-			base.setType(ConfigC::STR);
-			base.getStr() = add.getStr();
-			return ;
-		case ConfigC::VAL:
-			base.setType(ConfigC::VAL);
-			base.getNum() = add.getNum();
-			return ;
-	}
-}
-
 void	webserv::check_default_local(ConfigC& ld)
 {
-	ld.get<map<string, ConfigC> >().at("Cgi").get<double>();
-	ld.get<map<string, ConfigC> >().at("Cgi-Path").get<string>();
-	ld.get<map<string, ConfigC> >().at("ClientMaxBodySize").get<double>();
-	ld.get<map<string, ConfigC> >().at("Listing").get<double>();
-	ld.get<map<string, ConfigC> >().at("Upload").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Cgi").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Cgi-Path").get<string>();
+	//ld.get<map<string, ConfigC> >().at("ClientMaxBodySize").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Listing").get<double>();
+	//ld.get<map<string, ConfigC> >().at("Upload").get<double>();
 	ld.get<map<string, ConfigC> >().at("Method").get<vector<ConfigC> >();
 }
 
@@ -41,8 +15,8 @@ void	webserv::check_default(ConfigC& dc)
 	map<string, ConfigC>& d = dc.get<map<string, ConfigC> >();
 		d.at("PageIsDirectory").get<string>();
 		d.at("PageNotFound").get<string>();
-		d.at("Database").get<string>();
-		d.at("Home").get<string>();
+		//d.at("Database").get<string>();
+		//d.at("Home").get<string>();
 		d.at("Save").get<string>();
 		map<string, ConfigC> l = d.at("Location").get<map<string, ConfigC> >();
 			l.at("default").get<map<string, ConfigC> >();
@@ -63,7 +37,7 @@ webserv::webserv(ConfigC config) : c(config)
 	webconfig html;
 	html.up_path("Data/sys/html_codes.json");
 	int e = 0;
-	_dir = "./";
+	//_dir = "./";
 	codes = html.parse(&e);
 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
 	check_default(ugly.at("default"));

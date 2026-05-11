@@ -4,15 +4,8 @@
 	{
 		"PageIsDirectory": "Data/errors_html/400.html",
 		"PageNotFound": "Data/errors_html/404.html",
-		"Database": "Data/database",
-		"Home": "Data/based.html",
-		"Page": "Data/Pages",
 		"Save" : "Data/users",
-		"MemoryDisk": true,
-		"Listing": true,
-		"Upload": true,
-		"ClientMaxBodySize": 2048,
-		"Method": ["GET", "POST", "DELETE"],
+		"MemoryDisk": false,
 		"Location":
 		{
 
@@ -20,9 +13,8 @@
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"Cgi": false,
-				"Cgi-Path": "whatever",
 				"ClientMaxBodySize": 1000000000,
-				"Listing": true,
+				"Listing": false,
 				"Upload": false
 			},
 			"/stay_here":
@@ -41,6 +33,7 @@
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/database/",
 				"index": "/Data/based.html",
+				"Listing": true,
 				"Upload": true
 			},
 			"/Title/":
@@ -55,28 +48,12 @@
 				"root": "/Data/users/pfp/",
                 "index": "/Data/based.html"
 			},
-			"/Cgi":
-			{
-				"Cgi": true,
-				"redirect": "/Data/tab.html"
-			},
-			"/ztest":
-			{
-				"Cgi-Path": "whateverbutlooooooooooooooooooooooong",
-				"ClientMaxBodySize": 70000,
-				"Method": ["GET"]
-			},
-			"/Login":
+			"/Login/":
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/",
-				"index": "/Data/Login.html"
-			},
-			"/signout":
-			{
-				"Method": ["DELETE"],
-				"root": "/Data/",
-				"index": "/Data/Login.html"
+				"index": "/Data/Login.html",
+				"ClientMaxBodySize": 1000
 			},
 			"/lalala/":
 			{
@@ -93,6 +70,10 @@
 				"Cgi": true,
 				"Cgi-Handla": "/usr/bin/php-cgi",
 				"Cgi-Code": true
+			},
+			"/BigBomb":
+			{
+				"Method": ["GET", "HEAD"]
 			}
 		}
 	},

@@ -29,16 +29,29 @@ int	webserv::onDisconnect() //remove socket from master[]
 	map<int, time_t>::iterator check = _timeout.find(m[isock].fd);
 	if (check != _timeout.end())
 		_timeout.erase(check);
-	close(m[isock].fd);
-	vector<pollfd>	n;
-	vector<int>		ni;
+	/*vector<Request>::iterator it;
+	for (it = _req.begin(); it != _req.end(); it++)
+	{
+		if (it->getSock().fd == m[isock].fd)
+		{
+			it = _req.erase(it);
+			break;
+		}
+	}*/
+	if (m[isock].fd > 1)
+		close(m[isock].fd);
+	m[isock].fd = -1;
+	m[isock].events = 0;
+	m[isock].revents = 0;
+	m.erase(m.begin() + isock);
+	/*vector<pollfd>	n;
 	for (int k = 0; k < (int)m.size(); k++)
 	{
 		if (isock != k)
 			n.push_back(m[k]);
 	}
 	isock--;
-	m = n;
+	m = n;*/
 	return (0);
 }
 
@@ -71,9 +84,18 @@ void webserv::timeout()
 			{
 				if (it2->fd == fd)
 				{
+					// cout << "timeout req" << endl;
 					bool disk = false;
-					if (c["default"].find("MemoryDisk"))
-						disk = c["default"]["MemoryDisk"].getNum();
+					if (c[getSp()].find("MemoryDisk"))
+					{
+						if (c[getSp()].find("Cgi"))
+						{
+							if (c[getSp()]["Cgi"].getNum() == true)
+								disk = true;
+						}
+						else
+							disk = c[getSp()]["MemoryDisk"].getNum();
+					}
 					Request req(*it2, disk);
 					req.setCode(408);
 					req.getSock().events |= POLLOUT;
@@ -92,15 +114,49 @@ int webserv::run_error_handling(short ev)
 {
 	if (ev == 0) //not me
 		return (1);
+	/*if (ev & POLLNVAL)
+		cout << "POLLNVAL" << endl;
+	if (ev & POLLERR)
+		cout << "POLLERR" << endl;*/
 	if (ev & (POLLERR | POLLNVAL))
 	{
-		cerr << "revents failed in run" << endl;
+		//cerr << "revents failed in run" << endl;
+		vector<Request>::iterator it;
+		for (it = _req.begin(); it != _req.end(); it++)
+		{
+			if (it->getSock().fd == m[isock].fd)
+			{
+				if (it->getCode() == 0)
+					return (0);
+				break;
+			}
+		}
 		onDisconnect();
+		if (it != _req.end())
+		{
+			it->killtmp();
+			_req.erase(it);
+		}
 		return (1);
 	}
 	if (ev & POLLHUP)
 	{
+		vector<Request>::iterator it;
+		for (it = _req.begin(); it != _req.end(); it++)
+		{
+			if (it->getSock().fd == m[isock].fd)
+			{
+				if (it->getCode() == 0)
+					return (0);
+				break;
+			}
+		}
 		onDisconnect();
+		if (it != _req.end())
+		{
+			it->killtmp();
+			_req.erase(it);
+		}
 		return (1);
 	}
 	return (0);
@@ -117,56 +173,63 @@ int webserv::run_execution()
 			onConnect(*it);
 		}
 	}
-	if (co == false) //receive msg
+	if (co == true)
+		return (0);
+	//receive msg
+	bool newreq = false;
+	vector<Request>::iterator it;
+	for (it = _req.begin(); it != _req.end(); it++)
 	{
-		bool newreq = false;
-		vector<Request>::iterator it;
-		for (it = _req.begin(); it != _req.end(); it++)
+		if (it->getSock().fd == m[isock].fd)
+			break;
+	}
+	if (it == _req.end())
+	{
+		bool disk = false;
+		if (c[getSp()].find("MemoryDisk"))
+			disk = c[getSp()]["MemoryDisk"].getNum();
+		_req.push_back(Request(m[isock], disk));
+		it = _req.end();
+		it--;
+	}
+	if (!(it->getSock().events & POLLOUT))
+	{
+		if (!it->isComplete())
 		{
-			if (it->getSock().fd == m[isock].fd)
-				break;
-		}
-		if (it == _req.end())
-		{
-			bool disk = false;
-			if (c["default"].find("MemoryDisk"))
-				disk = c["default"]["MemoryDisk"].getNum();
-			_req.push_back(Request(m[isock], disk));
-			it = _req.end();
-			it--;
-		}
-
-		if (!(it->getSock().events & POLLOUT))
-		{
-			if (!it->isComplete())
+			newreq = true;
+			int status = onReceive(*it);
+			if (status == 0 && !it->isComplete())
 			{
-				newreq = true;
-				onReceive(*it);
-			}
-			if (it->isComplete())
-			{
-				m[isock].events |= POLLOUT;
-				it->getSock().events |= POLLOUT;
-			}
-		}
-		if (newreq == false && (it->getSock().events & POLLOUT) && handleRequests(*it) == 0)
-		{
-			if (m[isock].events & POLLOUT)
-				m[isock].events -= POLLOUT; // removing POLLOUT so poll doesnt loop on this socket anymore
-			if (it->getSock().events & POLLOUT)
-				it->getSock().events -= POLLOUT;
-			if (it->getHeaders().find("Connection") != it->getHeaders().end())
-			{
-				if (it->getHeaders().find("Connection")->second == "close")
-					onDisconnect();
-			}
-			else if (it->getCode() == 408)
+				// cout << "forced" << endl;
 				onDisconnect();
-			else
-				_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
-			_req.erase(it);
-			return 0;
+				it->killtmp();
+				_req.erase(it);
+				return (0);
+			}
 		}
+		if (it->isComplete())
+		{
+			m[isock].events |= POLLOUT;
+			it->getSock().events |= POLLOUT;
+		}
+	}
+	if (newreq == false && (it->getSock().events & POLLOUT) && handleRequests(*it) == 0)
+	{
+		if (m[isock].events & POLLOUT)
+			m[isock].events -= POLLOUT; // removing POLLOUT so poll doesnt loop on this socket anymore
+		if (it->getSock().events & POLLOUT)
+			it->getSock().events -= POLLOUT;
+		if (it->getHeaders().find("Connection") != it->getHeaders().end())
+		{
+			if (it->getHeaders().find("Connection")->second == "close")
+				onDisconnect();
+		}
+		else if (it->getCode() == 408)
+			onDisconnect();
+		else
+			_timeout[it->getSock().fd] = std::time(NULL); // setting time of request completion for timeout
+		_req.erase(it);
+		return 0;
 	}
 	return 0;
 }

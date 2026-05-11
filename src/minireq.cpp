@@ -1,6 +1,6 @@
 #include "minireq.hpp"
 
-Minireq::Minireq(string id, bool disk) : _id(id), _state(0), _header(0), _mode(0), _mem(0), _bodysize(0), _fd(-1), _disk(disk)
+Minireq::Minireq(string id) : _id(id), _state(0), _header(0), _mode(0), _mem(0), _bodysize(0), _fd(-1)
 {
 	/*string file = "Data/database/sus.png";
 	_fd = open(file.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);*/
@@ -8,7 +8,7 @@ Minireq::Minireq(string id, bool disk) : _id(id), _state(0), _header(0), _mode(0
 Minireq::Minireq(const Minireq& m) :
  _id(m._id), _state(m._state), _header(m._header), _mode(m._mode), _headers(m._headers),
  _filename(m._filename), _ext(m._ext), _body(m._body), _zo(m._zo), _tt(m._tt),
- _key(m._key), _mem(m._mem), _bodysize(m._bodysize), _fd(m._fd), _disk(m._disk) {}
+ _key(m._key), _mem(m._mem), _bodysize(m._bodysize), _fd(m._fd) {}
 Minireq::~Minireq()
 {
 	if (_fd > 1)
@@ -32,7 +32,6 @@ Minireq& Minireq::operator=(const Minireq& m)
 		_mem = m._mem;
 		_bodysize = m._bodysize;
 		_fd = m._fd;
-		_disk = m._disk;
 	}
 	return (*this);
 }
@@ -102,13 +101,13 @@ void Minireq::append(char c)
 	//receive string/char
 	//check for total body size
 	//if (_fd <= 1 && _body.size() > MAX_IN_MEMORY)
-	if (_disk && _fd <= 1 && _body.size() > MAX_IN_MEMORY)
+	if (_fd <= 1 && _body.size() > MAX_IN_MEMORY)
 	{
 		/*if (!_filename.empty())
 			_id = "Data/database/" + _filename + _ext;*/
 		_fd = open(_id.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 	}
-	if (_disk && _fd > 0 && _body.size() > MAX_IN_MEMORY)
+	if (_fd > 0 && _body.size() > MAX_IN_MEMORY)
 	{
 		write(_fd, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());
@@ -122,6 +121,17 @@ void Minireq::append(char c)
 	else
 		_body += c;
 	//into file or body
+}
+
+int		Minireq::remove()
+{
+	if (_fd <= 1)
+		return (0);
+	close(_fd);
+	_fd = -1;
+	if (access(_id.c_str(), F_OK) == 0)
+		return (std::remove(_id.c_str()));
+	return (0);
 }
 
 bool	Minireq::getState() const

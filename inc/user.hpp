@@ -8,13 +8,11 @@ class User
 	private :
 
 	// All info needs to be read from user file
-	/*string	id;// Based64 name really
-	string	name;
-	string	psw;
-	bool	theme;*/
 	ConfigC	info;// Info
 //
 	public :
+	
+	bool	valid;
 
 	User(string);
 	User(ConfigC);

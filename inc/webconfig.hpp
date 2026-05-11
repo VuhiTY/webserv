@@ -51,6 +51,7 @@ class ConfigC //Config Class
 	double					v;
 };
 string		map_find_first(map<string, ConfigC> m, string tofind, string todef);
+void		config_override(ConfigC& base, ConfigC& add);
 
 class	webconfig
 {

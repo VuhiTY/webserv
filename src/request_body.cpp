@@ -2,105 +2,9 @@
 
 // ------------- MEMBER FUNCTIONS -------------
 
-/*int webserv::handlePOSTmultipart(string type, string body, string& creation)
-{
-	bool print = false;
-
-	// finds the boundary for a multipart form data
-	string key = "boundary=";
-	size_t boundary_start = type.find(key);
-	if (boundary_start == string::npos)
-		return (401);
-	boundary_start += key.size();
-	size_t boundary_end = type.find(";", boundary_start);
-	if (boundary_end == string::npos)
-		boundary_end = type.size();
-	if (boundary_end - boundary_start < 1)
-		return (400);
-	string boundary = "--" + type.substr(boundary_start, boundary_end - boundary_start);
-	if (print)
-		cout << "'" << boundary << "'" << endl;
-	string creasave = creation;
-
-	// read through all subrequests
-	boundary_start = body.find(boundary);
-	size_t boundary_last = body.find(boundary + "--", boundary_start + 1);
-	if (boundary_start == string::npos || boundary_last == string::npos)
-		return (400);
-	boundary_end = body.find(boundary, boundary_start + 1);
-	int wrote = 0;
-	while (boundary_end != string::npos)
-	{
-		// extract subrequest headers
-		if (print)
-			cout << "SUBREQUEST" << endl;
-		string sub = body.substr(boundary_start + boundary.size(), boundary_end - (boundary_start + boundary.size()));
-		size_t header_end = sub.find("\r\n\r\n");
-		if (header_end == string::npos)
-			continue;
-		string subheader = sub.substr(0, header_end);
-		if (subheader.size() >= 2 && subheader.substr(0, 2) == "\r\n")
-			subheader.erase(0, 2);
-		map<string, string> headers;
-		string key;
-		int mode = 0;
-		for (size_t i = 0; i < subheader.size(); i++)
-		{
-			if (i + 1 < subheader.size() && subheader[i] == '\r' && subheader[i + 1] == '\n')
-			{
-				if (print && !key.empty())
-					cout << "'" << key << "' : '" << headers[key] << "'" << endl;
-				mode = 0;
-				key.clear();
-				i++;
-			}
-			if (subheader[i] == ':')
-				mode = 1;
-			if (subheader[i] == ':' || std::isspace(subheader[i]))
-				continue;
-			if (!mode)
-				key.push_back(subheader[i]);
-			else if (!key.empty())
-				headers[key].push_back(subheader[i]);
-		}
-
-		// parse subrequest headers -> filename + extension
-		string filename;
-		string extension = creaExt(headers["Content-Type"]); // default to .bin
-		string holder = headers["Content-Disposition"];
-		if (!holder.empty())
-		{
-			filename = find_attribute(holder, "filename");
-			string found_ext = getExtension(filename);
-			if (found_ext != "noext")
-			{
-				filename = filename.substr(0, filename.find(found_ext));
-				extension = found_ext;
-			}
-			if (!filename.empty())
-				filename = abs_rel(redirect, "./" + filename);
-		}
-		if (print)
-			cout << "--> '" << filename << "' + '" << extension << "'" << endl;
-
-		// upload subrequest
-		creation = creasave;
-		string subbody = sub.substr(header_end + (4), sub.size() - (header_end + (4)));
-		if (subbody.size() >= 2 && subbody.substr(subbody.size() - 2, 2) == "\r\n")
-			subbody.erase(subbody.size() - 2, 2);
-		if (!subbody.empty() && handlePOSTwrite(filename, extension, subbody, creation) == 201)
-			wrote = 1;
-
-		// repeat
-		boundary_start = boundary_end;
-		boundary_end = body.find(boundary, boundary_start + 1);
-	}
-	return (200 + wrote);
-}*/
-
 int Request::multiparse(char c)
 {
-	if (multiparseend == true)
+	if (_multiparseend == true)
 		return (0);
 	bdend += c;
 	if (bdend.size() > 2)
@@ -119,7 +23,7 @@ int Request::multiparse(char c)
 		return (0);
 	if (bdend == "--" && tocmp == boundary)//ignore whatever follows
 	{
-		multiparseend = true;
+		_multiparseend = true;
 		//cout << "hit";
 		return (0);
 	}
@@ -130,14 +34,14 @@ int Request::multiparse(char c)
 		bdend.clear();*/
 
 		//activate new minireq
-		multipar = true ;
+		_multiparse = true ;
 		std::stringstream ss(_hex);
 		ss << "_" << _mnreq.size();
-		Minireq a(ss.str(), _disk);
+		Minireq a(ss.str());
 		_mnreq.push_back(a);
 		return (0);
 	}
-	if (multipar && !_mnreq.empty())
+	if (_multiparse && !_mnreq.empty())
 		_mnreq[0].miniparse(zo[0]);
 	return (0);
 }
@@ -155,7 +59,10 @@ int Request::parseChunked()
 		_buff.erase(0, tocopy);
 
 		if (_bodySize != string::npos && _curBodySize >= _bodySize)
+		{
+			// cout << _curBodySize << "/" << _bodySize << endl;
 			return (complete(), 0);
+		}
 		return (1);
 	}
 	for (size_t i = 0; i < _buff.size(); i++)
@@ -218,27 +125,56 @@ void Request::append(char c)
 	//receive string/char
 	//parse it for multipart-form-data
 	//_multipart = false;
+	if (_payload != string::npos && _payload == 0)
+	{
+		_payload = string::npos;
+		_block = true;
+		while (_mnreq.size() > 0)
+		{
+			_mnreq[0].remove();
+			_mnreq.erase(_mnreq.begin());
+		}// clear multipart
+		_body.erase(0, _body.size());
+		if (_fdin > 0)
+		{
+			close(_fdin);
+			_fdin = -1;
+			if (access(_idin.c_str(), F_OK) == 0)
+				std::remove(_idin.c_str());
+		}// clear body tmpfile
+		_code = 413;
+	}
+	if (_block)
+		return ;
+	--_payload;
 	if (_multipart)
 	{
 		multiparse(c);
 		return ;
 	}
 	//check for total body size
-	if (_disk && _fdin <= 1 && _body.size() > MAX_IN_MEMORY)
-		_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (_disk && _fdin > 0 && _body.size() > MAX_IN_MEMORY)
+	if (_fdin <= 1 && _body.size() > MAX_IN_MEMORY)
 	{
+		if (_disk)
+			_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		/*else
+		{
+			pipe(_inout);
+			_fdin = _inout[1];
+		}*/
+	}
+	if (_fdin > 0 && _body.size() > MAX_IN_MEMORY)
+	{
+		_body += c;
+		// FORCE LIMIT ELSE PIPE BLOCKS
 		write(_fdin, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());
-		_body += c;
+		//_body += c;
 		return ;
 	}
+	// if (_body.size() > MAX_IN_MEMORY)
+	// 	cout << "\r\033[K" << _body.size() << std::flush;
 	_body += c;
-	return ;
-	if (_fdin > 1)
-		write(_fdin, &c, 1);
-	else
-		_body += c;
 	//into file or body
 }
 

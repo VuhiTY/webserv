@@ -82,6 +82,11 @@ pollfd& Request::getSock()
 	return (_sock);
 }
 
+string	Request::getLastPath()
+{
+	return (_lastpath);
+}
+
 string& Request::getBuff()
 {
 	return (_buff);
@@ -142,9 +147,19 @@ bool Request::isMultipart()
 	return (_multipart);
 }
 
+bool Request::getDisk()
+{
+	return (_disk);
+}
+
 int Request::getCode()
 {
 	return (_code);
+}
+
+int	Request::getRed()
+{
+	return (_red);
 }
 
 int Request::getFdin()
@@ -169,7 +184,9 @@ int Request::getFd()
 		write(_fdin, _body.c_str(), _body.size());
 		_body.erase(0, _body.size());
 		close(_fdin);
-		_fdin = open(_idin.c_str(), O_RDONLY);
+		_fdin = _inout[0];
+		if (_inout[0] == -1)
+			_fdin = open(_idin.c_str(), O_RDONLY);
 	}
 	return _fdin;
 }
@@ -187,6 +204,11 @@ void Request::sizeSent(int size)
 void Request::setCode(int code)
 {
 	_code = code;
+}
+
+void Request::setDisk(bool d)
+{
+	_disk = d;
 }
 
 void Request::setCgiComplete(bool cc)
@@ -219,7 +241,8 @@ void Request::killtmp()
 {
 	if (_fdin > 1)
 	{
-		std::remove(_idin.c_str());
+		if (access(_idin.c_str(), F_OK) == 0)
+			std::remove(_idin.c_str());
 	}
 	if (_fdout > 1)
 	{
@@ -243,27 +266,34 @@ static int	roulette(void)
 	return ((rand()));
 }
 
-Request::Request(pollfd sock, bool disk)
-	: _isComplete(false), _chunked(0), _sentSize(0),  _code(0), _headerEnd(string::npos), _curBodySize(0), _bodySize(string::npos)
+Request::Request(pollfd sock, bool disk) :
+	// Base info
+	_disk(disk), _sock(sock), _code(0),
+	// Request - Header
+	_headerEnd(string::npos),
+	// Request - Body
+	_mode(0), _end(false), _multiparse(false), _multiparseend(false),
+	_lastChunkSaid(string::npos), _bodySize(string::npos), _curBodySize(0),
+	// Status values
+	_chunked(false), _multipart(false), _cgiComplete(false), _isComplete(false),
+	// Sendback
+	_sentSize(0),
+	// public
+	_block(false), _payload(string::npos)
 {
-	_sock = sock;
-	_fdin = -1;
-	_fdout = -1;
-	_multipart = false;
-	_end = false;
-	_mode = 0;
-	_cgiComplete = false;
-
-	multipar = false;
-	multiparseend = false;
-	_disk = disk;
+	_red = false;
+	_retbody = true;
 
 	_idin = "Data/sys/memory/";
 	string characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int k = 0; k < 10; k++)
 		_idin.push_back(characters[roulette() % characters.size()]);
 	_idout = _idin + "_1";
+	_fdout = -1;
 	_idin += "_0";
+	_fdin = -1;
+	_inout[0] = -1;
+	_inout[1] = -1;
 }
 
 Request::~Request() {}

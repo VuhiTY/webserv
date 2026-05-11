@@ -59,14 +59,16 @@ static string pathing(string dirpath, string file, bool dih, bool rel)
 	return (dirpath + file);
 }
 
-string	webserv::listing(string path)
+string	webserv::listing(string dir, string path)
 {
+	if (path.empty())
+		return ("");
 	bool rel = true;// relative pathing is recommended
 	stringstream				ss;
 	map<string, fileInfos>		fn;
 	try { fn = fileInfosFinder(path); }
 	catch (...) { return (""); }
-	string dir = _location;
+	//string dir = _location;
 	ss << "<table class=\"listingTEMPLATE\">\n<tr>\n<th>Name</th>\n<th>Size</th>\n";
 	for (map<string, fileInfos>::iterator it = fn.begin(); it != fn.end(); it++)
 	{

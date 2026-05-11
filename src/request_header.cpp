@@ -46,7 +46,6 @@ void Request::HTTParse()
 	_cookieParse();
 
 	//Check for chunked
-	_lastChunkSaid = string::npos;
 	map<string, string>::iterator it = _headers.find("Transfer-Encoding");
 	if (it != _headers.end() && it->second == "chunked")
 		foundChunk();
@@ -62,12 +61,9 @@ void Request::HTTParse()
 	{
 		if (find_attribute(fulltype, "") == "multipart/form-data")
 			_multipart = true;
-		//_multipart = false;
 	}
 	if (_multipart)
 	{
-		/*string type = find_attribute(fulltype, "");
-		cout << "type = '" << type << "'" << endl;*/
 		string findkey = "boundary=";
 		size_t fboundary_start = fulltype.find(findkey);
 		if (fboundary_start == string::npos)
@@ -77,8 +73,10 @@ void Request::HTTParse()
 		if (fboundary_end == string::npos)
 			fboundary_end = fulltype.size();
 		boundary = fulltype.substr(fboundary_start, fboundary_end - fboundary_start);
-		boundary_end = boundary + "--";
 	}
+	//Check for sessionId cookie
+	_sessionId = map_find(_cookies, "sessionId", "");
+	_fullheader.erase(0, _fullheader.size());
 }
 
 string Request::_HTTParseElement(const char*& buf)

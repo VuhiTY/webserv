@@ -9,62 +9,63 @@
 class Request
 {
 	private:
+
+		// Base info
+		bool				_disk;
+		pollfd 				_sock;
 		string				_method;
 		string				_path;
-		string				_HTTPVersion;
+		string				_lastpath;
 
+		string				_HTTPVersion;
+		string				_buff;
+		bool				_red;
+		int					_code;
+
+		// Request - Header
+		size_t				_headerEnd;
+		string				_fullheader;
 		map<string, string>	_headers;
 		map<string, string>	_cookies;
+		// Request - Body
+		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
+		int 				_mode;
+		bool				_end, _multiparse, _multiparseend;
+		string				_hex, bdend, tocmp, zo, boundary;
+		size_t				_lastChunkSaid;
+		size_t				_bodySize;
+		size_t				_curBodySize;// only works with non chunk, name misleading
 		string				_body;
-
-		bool				_isComplete;
+		vector<Minireq>		_mnreq;
+		string				_idin;
+		int					_fdin;
+		string				_idout;
+		int					_fdout;
+		// Status values
 		bool				_chunked;
 		bool				_multipart;
 		bool				_cgiComplete;
+		bool				_isComplete;
+		// Sendback
 		string				_toSend;
 		size_t				_sentSize;
-		string				_buff;
-		int					_code;
-
-		size_t				_headerEnd;
-		size_t				_curBodySize;
-		size_t				_bodySize;
-		string				_fullheader;
-		string				_idin;
-		string				_idout;
-		pollfd 				_sock;
-		vector<Minireq>		_mnreq;
-
-		int					_fdin;
-		int					_fdout;
-		bool				_disk;
-		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
 
 		string	_HTTParseElement(const char*& buf);
 		void	_cookieParse();
 		void 	_addHeader(string header);
 
 	public:
-		//quick use chunk tracker
-		bool _end;
-		int _mode;
-		string 				_hex;
-		size_t				_lastChunkSaid;
 
-		//quick use miniparse
-
-		int header;
-		int mode;
-		map<string, string> headers;
-		string key;
-		string zo;//zero, one
-		string tt;//two, three
-
-		bool multipar;
-		bool multiparseend;
-		string towrite;
-		string bdend, tocmp;
-		string boundary, boundary_end;
+		vector<string>		_cookie;
+		string				_sessionId;
+		string				_location;
+		string				_redirect;
+		string				_dir;
+		ConfigC				_settings;
+		int					_retbody;
+		bool				_block;
+		size_t				_payload;// from size to 0, triggers 413 and _block
+		int					_inout[2];
 
 		// getters
 		const string& getMethod();
@@ -79,14 +80,17 @@ class Request
 		size_t	getHeaderEnd();
 		size_t	getBodySize();
 		size_t	getCurBodySize();
+		string	getLastPath();
 		string& getBuff();
 		pollfd& getSock();
+		int		getRed();
 		int 	getCode();
 		int 	getFd();
 		int 	getFdin();
 		int 	getFdout();
 		string&	getIdin();
 		string&	getIdout();
+		bool	getDisk();
 		bool	isChunk();
 		bool	isMultipart();
 		bool	isCgiComplete();
@@ -98,11 +102,13 @@ class Request
 		void setCgiComplete(bool cc);
 		void foundChunk();
 		void setHeaderEnd(size_t);
+		void setDisk(bool d);
 	
 		// member functions
 		void killtmp();
 		int printRequest();
 		int isvalid() const;
+		int	handlePATH_cutting(map<string, ConfigC> location);
 		bool isComplete();
 		void complete();
 		void HTTParse();
@@ -124,7 +130,7 @@ class Request
 		char **envpmaker(string, bool);
 
 		// constructors
-		Request();
-		Request(pollfd sock, bool);
+		// Request();
+		Request(pollfd, bool);
 		~Request();
 };
