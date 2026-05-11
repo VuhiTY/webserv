@@ -89,10 +89,6 @@ int webserv::handleRequestsCgi(Request& req)
 
 int webserv::handleRequestsCode(Request& req)
 {
-	//_location = req._location;
-	//redirect = req._redirect;
-	//_settings = req._settings;
-	//int retbody = req._retbody;
 	try
 	{
 		if (req.getCode() == 1)
@@ -180,7 +176,14 @@ int webserv::onReceive(Request& req) // read message and put it into request
 		{
 			req.HTTParse();// parse headers pls
 			req.handlePATH_cutting(c[getSp()]["Location"].getMap());
-			req.setCode(prehandlePATH(req));
+			try
+			{
+				req.setCode(prehandlePATH(req));
+			}
+			catch (...)
+			{
+				req.setCode(405);
+			}
 		}
 	}
 	size_t headerEnd = req.getHeaderEnd();

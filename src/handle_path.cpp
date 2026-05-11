@@ -72,11 +72,9 @@ string abs_rel(string ogpath, string newpath)
 
 int Request::handlePATH_cutting(map<string, ConfigC> location)
 {
-	bool print = true;
-	//string path = _path;
+	bool print = false;
 	_location = _path;
 	_redirect = _path;
-	//map<string, ConfigC> location = c[getSp()]["Location"].getMap();
 	string key = "default";
 	_settings = location[key];
 	string truepath = ".";
@@ -171,10 +169,6 @@ int webserv::handlePATH(Request& req)
 	string _path = req.getLastPath();
 	string method = req.getMethod(); // Easy method
 	bool red = req.getRed();
-	//_location = req._location;
-	//redirect = req._redirect;
-	//_settings = req._settings;
-	//int retbody = req._retbody;
 
 	/* EXECUTION */
 	if (method == "HEAD")
@@ -257,11 +251,7 @@ int webserv::handlePATH(Request& req)
 	}
 
 	code = executeMETHOD(req, method, creation, red);
-	cout << C::y << "Execution of method returned '" << req._redirect << "' : " << code << C::e << endl;
-	//req._location = _location;
-	//req._redirect = redirect;
-	//req._settings = _settings;
-	//req._retbody = retbody;
+	//cout << C::y << "Execution of method returned '" << req._redirect << "' : " << code << C::e << endl;
 	return (code);
 }
 

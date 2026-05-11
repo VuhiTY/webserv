@@ -73,26 +73,6 @@ string	filename_gen(string dir, string filename, string ext, string& creation)
 
 int webserv::handlePOSTwrite(string path, bool rename, string file_data, string& creation)
 {
-	/*if (filename.empty())
-	{
-		ostringstream timestamp;
-		timestamp << static_cast<unsigned>(time(0));
-		filename = abs_rel(req._redirect, "./upload_" + timestamp.str()); // generates a unique name for unnamed stuff
-	}
-	string path;
-	if (!creation.empty())
-		filename = creation;
-	path = filename + ext;
-	int i = 1;
-	while (!access(path.c_str(), F_OK) && creation.empty())
-	{
-		path.clear();
-		ostringstream num;
-		num << "(" << i++ << ")";
-		path = filename + num.str() + ext;
-	} */// if upload name already exist, adds a (copie++) and tries again
-
-	//cout << "writing POST in " << path << endl;
 	if (rename)
 	{
 		//cout << "rename POST in " << path << endl;

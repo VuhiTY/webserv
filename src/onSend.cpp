@@ -220,12 +220,6 @@ int	webserv::onSend(string file, int retbody, Request& req)
 	//cout << "TO : " << m[isock].fd << "\n'" << req.getToSend().data() << "' -" << req.getToSend().size() << endl;
 	// cout << " finished";
 	int wr = send(m[isock].fd, req.getToSend().data(), req.getToSend().size(), 0);
-	if (wr < 0)
-		cerr << "write error" << endl;
-	if (wr < static_cast<int>(req.getToSend().size()))
-		cerr << "write error2" << endl;
-	// if (req.isCgiComplete() == false)
-		// cout << " exit 1" << endl;
 	if (req.isCgiComplete() == false || wr < static_cast<int>(req.getToSend().size()))
 	{
 		req.sizeSent(wr);
