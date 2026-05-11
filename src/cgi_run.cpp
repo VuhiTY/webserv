@@ -133,7 +133,7 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 		if (out_pipe[1] > 1)
 			close(out_pipe[1]);
 		close(in_pipe[0]);
-		if (in_pipe[1] > 1)
+		if (_inout[1] == -1 && in_pipe[1] > 1)
 		{
 			cout << "'lalala" << _body.size() << "'" << endl;
 			size_t n = write(in_pipe[1], _body.c_str(), _body.size());

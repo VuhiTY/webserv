@@ -21,7 +21,6 @@ class Request
 		string				_buff;
 		bool				_red;
 		int					_code;
-		int					_inout[2];
 
 		// Request - Header
 		size_t				_headerEnd;
@@ -66,6 +65,7 @@ class Request
 		int					_retbody;
 		bool				_block;
 		size_t				_payload;// from size to 0, triggers 413 and _block
+		int					_inout[2];
 
 		// getters
 		const string& getMethod();
@@ -90,6 +90,7 @@ class Request
 		int 	getFdout();
 		string&	getIdin();
 		string&	getIdout();
+		bool	getDisk();
 		bool	isChunk();
 		bool	isMultipart();
 		bool	isCgiComplete();

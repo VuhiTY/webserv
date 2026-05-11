@@ -147,6 +147,11 @@ bool Request::isMultipart()
 	return (_multipart);
 }
 
+bool Request::getDisk()
+{
+	return (_disk);
+}
+
 int Request::getCode()
 {
 	return (_code);
