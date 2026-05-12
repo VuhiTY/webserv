@@ -42,6 +42,14 @@ webserv::webserv(ConfigC config) : c(config)
 	map<string, ConfigC> ugly = c.get<map<string, ConfigC> >();
 	check_default(ugly.at("default"));
 	vector<ConfigC> cp = c.getMap().at("port").get<vector<ConfigC> >();
+	/*for (size_t i = 0; i < cp.size(); i++)
+	{
+		for (size_t j = i + 1; j < cp.size(); j++)
+		{
+			if (cp[i].get<string>() == cp[j].get<string>())
+				throw ExInvalidConfig();
+		}
+	}*/
 	for (vector<ConfigC>::iterator it = cp.begin(); it != cp.end(); it++)
 	{
 		ConfigC fport = c["default"];
@@ -83,12 +91,12 @@ int	webserv::init(string p)//implement multiple ports pls
 
 	//res[p] gets created on the spot
 	res[p] = NULL;
-	if (0 > getaddrinfo("127.0.0.1", p.c_str(), &hints, &(res[p]))) //dont forget to freeaddr//NULL can be replaced by "localhost"
+	if (0 != getaddrinfo("127.0.0.1", p.c_str(), &hints, &(res[p]))) //dont forget to freeaddr//NULL can be replaced by "localhost"
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
 	if (0 > bind(s, res[p]->ai_addr, res[p]->ai_addrlen))
-		return (close(s), freeaddrinfo(res[p]), cerr << "bind() failed in init" << endl, 1);
+		return (close(s), freeaddrinfo(res[p]), res[p] = NULL, cerr << "bind() failed in init" << endl, 1);
 	if (0 > listen(s, SOMAXCONN))
-		return (close(s), freeaddrinfo(res[p]), cerr << "listen() failed in init" << endl, 1);
+		return (close(s), freeaddrinfo(res[p]), res[p] = NULL, cerr << "listen() failed in init" << endl, 1);
 	fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK); //for mac
 
 	sl.push_back(s);
