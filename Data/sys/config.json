@@ -25,7 +25,7 @@
 			{
 				"Method": ["GET", "POST", "DELETE"],
 				"root": "/Data/database/",
-				"index": "/Data/based.html",
+				"index": "/Data/tab.html",
 				"redirect": "/Home/"
 			},
 			"/Home/":
@@ -79,10 +79,23 @@
 	},
 	"55000" :
 	{
-		"Home" : "Data/login.html"
-	},
-	"56000" :
-	{
-		"Home" : "Data/Title.html"
+		"MemoryDisk": true,
+		"Location":
+		{
+
+			"default":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"Cgi": false,
+				"Listing": false,
+				"Upload": false
+			},
+			"/":
+			{
+				"Method": ["GET", "POST", "DELETE"],
+				"root": "/Data/database/",
+				"index": "/Data/tab.html"
+			}
+		}
 	}
 }

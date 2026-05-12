@@ -28,7 +28,9 @@ class Request
 		map<string, string>	_headers;
 		map<string, string>	_cookies;
 		// Request - Body
-		static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
+		// static const size_t MAX_IN_MEMORY = 10 * 1024 * 1024;
+		// static const size_t MAX_IN_PIPE = 65535;
+		static const size_t MAX_IN_MEMORY = 65535;
 		int 				_mode;
 		bool				_end, _multiparse, _multiparseend;
 		string				_hex, bdend, tocmp, zo, boundary;

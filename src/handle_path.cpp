@@ -138,33 +138,7 @@ int webserv::prehandlePATH(Request& req)
 	bool block = req._block;
 	req._block = true;
 	if (req._settings.find("Cgi") && req._settings["Cgi"].getNum() == true)
-	{
-		req.setDisk(true);
-		if (req.getDisk())
-			return (req._block = block, 0);
-		/*if (!handleMETHOD(method, req._settings["Method"]))
-			return (500);*/
-		//Cgi needs to launch right away when using pipe
-		if (!handleMETHOD(method, req._settings["Method"]))
-			return (500);
-		// cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;
-		if (req._settings.find("Cgi-Path") == true)
-		{
-			req._redirect = abs_rel(req._redirect, req._settings["Cgi-Path"].getStr());
-			size_t finder = req._redirect.find('/');
-			if (finder == string::npos || finder > 1 || (finder == 1 && req._redirect[0] != '.'))
-				req._redirect = "./" + req._redirect;
-			else if (finder == 0)
-				req._redirect = "." + req._redirect;
-		}
-		if (access(req._redirect.c_str(), X_OK) != 0)
-			return (404);
-		string handla;
-		if (req._settings.find("Cgi-Handla") == true)
-			handla = req._settings["Cgi-Handla"].getStr();
-		_cgi.push_back(cgi(req.execPy(m[isock].fd, req._redirect, handla), m[isock]));
 		return (req._block = block, 0);
-	}
 	else if (_path == "/signup" && handleMETHOD(method, "POST"))
 		return (req._block = block, 0);
 	else if (_path == "/login" && handleMETHOD(method, "POST"))
@@ -197,11 +171,11 @@ int webserv::handlePATH(Request& req)
 	string creation;
 	if (req._settings.find("Cgi") && req._settings["Cgi"].getNum() == true)
 	{
-		if (!req.getDisk())
-		{
-			req.getFd();
-			return (1);
-		}
+		// if (!req.getDisk())
+		// {
+		// 	req.getFd();
+		// 	return (1);
+		// }
 		if (!handleMETHOD(method, req._settings["Method"]))
 			return (500);
 		// cout << "CGI HIT with " << req.getBody().size() << "/" << req.getBuff().size() << endl;

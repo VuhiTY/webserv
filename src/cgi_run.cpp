@@ -115,6 +115,5 @@ pid_t	Request::execPy(int socket, string& retpath, string handla)
 			close(in_pipe[1]);
 		}
 	}
-
 	return pid;
 }

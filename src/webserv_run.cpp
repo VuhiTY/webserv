@@ -87,15 +87,7 @@ void webserv::timeout()
 					// cout << "timeout req" << endl;
 					bool disk = false;
 					if (c[getSp()].find("MemoryDisk"))
-					{
-						if (c[getSp()].find("Cgi"))
-						{
-							if (c[getSp()]["Cgi"].getNum() == true)
-								disk = true;
-						}
-						else
-							disk = c[getSp()]["MemoryDisk"].getNum();
-					}
+						disk = c[getSp()]["MemoryDisk"].getNum();
 					Request req(*it2, disk);
 					req.setCode(408);
 					req.getSock().events |= POLLOUT;

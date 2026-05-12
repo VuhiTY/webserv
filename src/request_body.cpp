@@ -157,6 +157,11 @@ void Request::append(char c)
 	{
 		if (_disk)
 			_fdin = open(_idin.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		else
+		{
+			_payload = 0;
+			return (append(c));
+		}
 		/*else
 		{
 			pipe(_inout);
