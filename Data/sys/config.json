@@ -1,5 +1,5 @@
 {
-	"port" : ["54000", "55000", "56000"],
+	"port" : ["54000", "54000", "54000"],
 	"default" :
 	{
 		"PageIsDirectory": "Data/errors_html/400.html",

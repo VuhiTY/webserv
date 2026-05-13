@@ -90,6 +90,8 @@ int	webserv::init(string p)//implement multiple ports pls
 	hints.ai_socktype = SOCK_STREAM;
 
 	//res[p] gets created on the spot
+	if (res[p] != NULL)
+		return (close(s), cerr << "port reusage refused in init" << endl, 1);
 	res[p] = NULL;
 	if (0 != getaddrinfo("127.0.0.1", p.c_str(), &hints, &(res[p]))) //dont forget to freeaddr//NULL can be replaced by "localhost"
 		return (close(s), cerr << "getaddrinfo() failed in init" << endl, 1);
